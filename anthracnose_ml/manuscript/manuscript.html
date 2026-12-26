@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A data-driven vulnerability framework for pepper anthracnose</title>
+<meta name="claude:search" content="Working manuscript draft for Agricultural Systems: a farm-level vulnerability framework for pepper anthracnose that estimates exposure, sensitivity and adaptive-capacity weights from a 2026 farm survey. Journal-style article with structured abstract, methods, results, figures, tables and references, plus an editorial status panel of pending items. Also known as a research paper or manuscript draft.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141414);--ink:light-dark(#111111,#ececec);--mute:light-dark(#555555,#a8a8a8);--line:light-dark(#d9d9d9,#3a3a3a);--note:light-dark(#fff6d6,#3a3214);--noteline:light-dark(#e6c24a,#8a7420);--accent:light-dark(#1d4f91,#8fb6ef)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Serif 4",Georgia,serif;overflow-x:clip}
+main{max-width:820px;margin:0 auto;padding:32px 20px 80px}
+h1{font:700 34px/1.15 "Source Serif 4",Georgia,serif;margin:8px 0 14px}
+h2{font:700 22px/1.3 "Source Sans 3",system-ui,sans-serif;margin:40px 0 10px;padding-top:8px;border-top:1px solid var(--line)}
+h3{font:600 18px/1.35 "Source Sans 3",system-ui,sans-serif;margin:26px 0 6px}
+h4{font:600 16px/1.4 "Source Sans 3",system-ui,sans-serif;margin:18px 0 4px}
+p{margin:0 0 12px}
+.meta{font:15px/1.5 "Source Sans 3",system-ui,sans-serif;color:var(--mute)}
+nav.scroll{display:flex;gap:16px;overflow-x:auto;padding:10px 0;border-bottom:1px solid var(--line);font:14px "Source Sans 3",system-ui,sans-serif;white-space:nowrap}
+nav.scroll a{color:var(--accent);text-decoration:none;flex:none}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;background:var(--bg);z-index:2}}
+html{scroll-padding-top:56px}
+.box{border:1px solid var(--line);padding:14px 18px;margin:18px 0;border-radius:4px}
+.box h3{margin-top:0}
+.abs dt{font:700 14px "Source Sans 3",system-ui,sans-serif;letter-spacing:.02em;margin-top:8px}
+.abs dd{margin:0 0 4px}
+.status{background:var(--note);border-color:var(--noteline);font:15px/1.55 "Source Sans 3",system-ui,sans-serif}
+.status li{margin-bottom:4px}
+.pending{background:var(--note);border-left:3px solid var(--noteline);padding:6px 10px;margin:10px 0;font:15px/1.5 "Source Sans 3",system-ui,sans-serif}
+.eq{text-align:center;margin:12px 0;font-size:18px}
+.eq span.no{float:right;color:var(--mute);font-size:15px}
+figure{margin:22px 0}
+figure img{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line)}
+figcaption,.tcap{font:15px/1.5 "Source Sans 3",system-ui,sans-serif;color:var(--ink);margin-top:8px}
+.scrollt{overflow-x:auto;margin:10px 0 18px}
+table{border-collapse:collapse;width:100%;font:14.5px/1.4 "Source Sans 3",system-ui,sans-serif}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+thead th{border-bottom:2px solid var(--ink)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+ol.refs{padding-left:0;list-style:none}
+ol.refs li{padding-left:2em;text-indent:-2em;margin-bottom:6px;font-size:15.5px}
+a{color:var(--accent)}
+sub,sup{font-size:.72em}
+@media(max-width:600px){body{font-size:16px}h1{font-size:28px}table{font-size:13px}}
+</style>
+</head>
+<body>
+<main>
+
+<div class="box status" id="status">
+<h3>편집 현황 (투고 전 삭제)</h3>
+<p>버전 0.1 · 2026-12-26 · 대상 학술지: <i>Agricultural Systems</i> · 모든 자료는 2026년 한 해에 수집된 141개 필지 설문 자료입니다. ID의 "-1" 필지는 품종이 다른 인근 필지로, 독립 관측으로 분석했습니다.</p>
+<p><b>아직 남은 일</b></p>
+<ul>
+<li><b>P1 · 민감도 변수 선정 분석</b>: 후보 구조 변수 조합을 취약성 모형으로 비교 (원자료 필요). 3.3.2절.</li>
+<li><b>P2 · 동일 가중치 지수와 비교</b> (원자료 필요). 2.9절, 3.6절.</li>
+<li><b>P3 · 취약성 지수의 교차검증 성능과 보정(calibration)</b>: 지금 AUC 0.839는 학습 자료 기준입니다 (원자료 필요). 3.6절.</li>
+<li><b>P4 · 노출값 산출식 설명</b>: 정식일~8월 15일 기간, 필지별 계산이라는 점 외 구체적 식은 저자 확인 필요. 2.3절.</li>
+<li><b>P5 · 조사 설계</b>: 조사 지역, 표본 추출 방법, 피해도 조사 방법·시기 (저자 확인 필요). 2.1–2.2절.</li>
+<li><b>P6 · 서지 정보</b>: 저자, 소속, 사사, CRediT, 자료 공개 (저자 확인 필요). PubMed에서 확인한 참고문헌 외의 고전 문헌(통계·방법론)은 원문 대조 필요.</li>
+</ul>
+<p>원자료(v4 엑셀)가 새 작업 환경에 없어 P1–P3은 원자료를 다시 올려 주시면 분석해 반영합니다. 본문의 수치는 보고서(v4)에 기록된 결과에서 가져왔습니다.</p>
+</div>
+
+<p class="meta">Research article · Target journal: <i>Agricultural Systems</i></p>
+<h1>A data-driven vulnerability framework for pepper anthracnose: estimating exposure, sensitivity and adaptive capacity from farm surveys</h1>
+<p class="meta">Authors and affiliations to be added</p>
+
+<nav class="scroll" aria-label="Sections">
+<a href="#highlights">Highlights</a><a href="#abstract">Abstract</a><a href="#intro">1 Introduction</a><a href="#methods">2 Methods</a><a href="#results">3 Results</a><a href="#discussion">4 Discussion</a><a href="#conclusions">5 Conclusions</a><a href="#refs">References</a>
+</nav>
+
+<div class="box" id="highlights">
+<h3>Highlights</h3>
+<ul>
+<li>Anthracnose vulnerability weights were estimated from farm data, not assigned</li>
+<li>Machine learning screened candidates; a structured likelihood model set the weights</li>
+<li>Weather exposure raised risk only on farms that carried inoculum from last season</li>
+<li>Spraying shortly before rain mattered more than the number of fungicide sprays</li>
+<li>Two practices could cut occurrence risk by up to 32 percentage points</li>
+</ul>
+</div>
+
+<div class="box abs" id="abstract">
+<h3>Abstract</h3>
+<dl>
+<dt>CONTEXT</dt>
+<dd>Anthracnose, caused by <i>Colletotrichum</i> spp., is a major constraint on pepper production. Weather-based risk models describe when conditions favour infection, but they ignore how farm conditions and management shape the risk a given farm faces. Vulnerability frameworks that combine exposure, sensitivity and adaptive capacity can capture both, yet their component weights are usually assigned by experts or set equal, and their multiplicative structure is rarely tested.</dd>
+<dt>OBJECTIVE</dt>
+<dd>To build a farm-level vulnerability framework for pepper anthracnose in which the variables, the structure and the weights of exposure, sensitivity and adaptive capacity are all derived from field data.</dd>
+<dt>METHODS</dt>
+<dd>We surveyed 141 pepper fields in a single season (2026) and defined occurrence as total severity above 3%. A three-stage pipeline combined machine learning and statistical modelling. First, random-forest and related classifiers with in-fold variable selection and nested cross-validation screened 45 candidate predictors, and SHAP values and stability selection identified candidate variables and their direction. Second, candidates were assigned to exposure, sensitivity or adaptive capacity by explicit rules. Third, a multiplicative infection-pressure model, P = 1 − exp[−λ·E<sup>α</sup>·S·(1 − A)], was fitted by maximum likelihood, with bounded weights and bootstrap intervals. Alternative component sets and structural assumptions were compared by cross-validated AUC, AIC and likelihood-ratio tests. Scenarios were computed by g-computation and variable importance by exact probability-scale Shapley values.</dd>
+<dt>RESULTS AND CONCLUSIONS</dt>
+<dd>A single process-based exposure index carried nearly all the information of ten weather variables (AUC 0.792 vs 0.806). Spray timing before rain replaced spray intensity in adaptive capacity: the best set, days since the last spray before rain plus a weed mat, gave the highest cross-validated AUC (0.759) and lowest AIC (148.3). Exposure acted only through the presence of inoculum (exposure exponent α = 0.06; disease-last-year × exposure coefficient 1.49, 95% interval 0.04–2.77), and a linear exposure term fitted poorly (AUC 0.64). Estimated weights were 0.84 for spray timing and 0.50 for the weed mat. On farms with disease last year at high exposure, both practices at their best lowered the predicted occurrence probability from 56.6% to 24.8%.</dd>
+<dt>SIGNIFICANCE</dt>
+<dd>Estimating, rather than assigning, vulnerability weights exposes structural features that expert weighting would miss, here the dependence of weather risk on local inoculum, and turns a vulnerability index into farm-specific, quantified management advice.</dd>
+</dl>
+<p class="meta"><b>Keywords:</b> <i>Colletotrichum</i>; Capsicum annuum; vulnerability assessment; adaptive capacity; machine learning; disease risk</p>
+</div>
+
+<h2 id="intro">1. Introduction</h2>
+<p>Anthracnose of pepper (<i>Capsicum annuum</i>), caused by a complex of <i>Colletotrichum</i> species, is one of the main economic constraints on chilli and pepper production worldwide, producing fruit rot both in the field and after harvest (Than et al., 2008; Saxena et al., 2016). Its epidemics are driven by rain: conidia are released from infected fruit and debris and dispersed in splash droplets over short distances (Ntahimpera et al., 1997, 1999), while temperature governs germination, infection and sporulation (Salotti et al., 2022). Commercial cultivars with strong resistance remain scarce (Than et al., 2008; Ridzuan et al., 2018), so growers rely on repeated fungicide applications and cultural practices.</p>
+<p>Most plant disease prediction systems are built on the weather requirements of the pathogen, while inoculum survival and dispersal are considered less often (De Wolf and Isard, 2007). Such models describe when conditions favour infection across a region, but two farms under the same weather can face very different risk depending on whether inoculum survived from the previous season, on what surrounds the field and on how it is managed. For decisions at the farm level, what matters is not only the weather hazard but also how vulnerable a particular farm is to it.</p>
+<p>The vulnerability concept developed in climate-change and sustainability research offers a structure for this problem. A system's vulnerability depends on its exposure to a stress, its sensitivity to that stress and its capacity to adapt (Turner et al., 2003; Füssel and Klein, 2006; IPCC, 2014). Indicator-based vulnerability indices built on this idea are widely used, but they share two weaknesses. Their indicators are usually combined with weights set by experts or set equal, and the results can be highly sensitive to those choices (Tate, 2012). And the functional form linking the components, often a product or a sum, is assumed rather than tested against outcomes (Hinkel, 2011). An index can therefore look reasonable while misrepresenting how risk actually arises.</p>
+<p>Farm surveys that record both disease outcomes and management offer a way out: if exposure, sensitivity and adaptive capacity are written into a probability model of disease occurrence, the outcome itself can select the variables, test the structure and estimate the weights. Machine learning (ML) can help with the first step, because it screens many correlated candidate variables without strong assumptions, but variable importance from ML models is not a valid basis for effect sizes or component weights. A pipeline that uses ML where it is strong and a structured statistical model where interpretability and inference matter is therefore attractive.</p>
+<p>Here we develop such a framework for pepper anthracnose using a single-season survey of 141 pepper fields. Our objectives were (i) to select the variables representing exposure, sensitivity and adaptive capacity with explicit, reproducible criteria; (ii) to test the assumed multiplicative structure and estimate the component weights from the data; and (iii) to quantify how much management practices can reduce occurrence risk for farms in different situations.</p>
+
+<h2 id="methods">2. Materials and methods</h2>
+
+<h3>2.1. Survey and data</h3>
+<p>We surveyed 141 pepper fields in 2026. All data come from this single season. Some growers cultivated a second field nearby with a different cultivar; these fields were managed and assessed separately and were treated as independent observations. For each field, growers reported cultivation conditions, field history, surroundings and the dates and products of every fungicide application, and disease severity was assessed on the field.</p>
+<div class="pending">[PENDING P5] Survey region, sampling of farms, timing and protocol of severity assessment, and how the field-level weather data were obtained.</div>
+
+<h3>2.2. Outcome: anthracnose occurrence</h3>
+<p>Total anthracnose severity (proportion of fruit affected) was recorded for every field. Because mild symptoms are hard to separate from no disease, and because the operational question is whether a field suffers economically relevant damage, we defined occurrence as severity above a threshold. Thresholds from 0 to 3% (steps of 0.5%) were compared by the cross-validated AUC of the occurrence models in Section 2.5, and 3% gave the best discrimination (AUC 0.806 vs 0.767 at 0%). Fields with severity at or below 3% had predictor profiles similar to disease-free fields. Of the 141 fields, 60 showed any symptoms and 40 (28%) exceeded 3%.</p>
+
+<h3>2.3. Candidate predictors</h3>
+<p>Forty-five candidate predictors were available for the occurrence models: cultivation conditions (e.g. cultivar resistance class, planting density, transplanting date, farm size as the number of plants), field history and surroundings (anthracnose in the previous season, continuous cropping, a pepper field within 50 m), cultural practices (weed mat, irrigation, top-dressing), fungicide use (monthly spray counts, spray days, counts by mode of action), rain-spray timing in July–August (maximum days since the last spray before a rain event; maximum delay of a spray after rain), ten weather variables (June and July–August mean temperature, mean relative humidity, cumulative rainfall and rainy days, and two infrared-area variables) and an exposure index. The exposure index summarises the weather favourability for anthracnose at each field over the period from transplanting to 15 August on a 0–1 scale. Variables recorded only on diseased fields (date of first symptoms, removal of infected fruit) were excluded.</p>
+<div class="pending">[PENDING P4] Formula and data sources of the exposure index.</div>
+
+<h3>2.4. Analytical framework</h3>
+<p>The analysis followed three stages (Fig. 1). Stage 1 used ML to establish that occurrence is predictable from the survey variables and to identify candidate variables and their direction. Stage 2 assigned candidates to exposure (E), sensitivity (S) or adaptive capacity (A) by explicit rules. Stage 3 fitted a structured vulnerability model by maximum likelihood, which selected the final adaptive-capacity set, tested structural assumptions and estimated the weights. Stage 3 was also used for scenario and attribution analyses. ML thus proposed candidates, while every decision that sets an effect size or a weight was made by the statistical model with criteria fixed before estimation.</p>
+<figure>
+<img src="figures/fig1_flow.png" alt="Flow chart of the ten analysis steps, grouped into occurrence modelling, variable selection, vulnerability model and use, each tagged ML, Stats or Design.">
+<figcaption><b>Fig. 1.</b> Analysis pipeline. Steps 1–3 (ML) define occurrence and screen candidate variables; step 4 (design) assigns variables to exposure, sensitivity and adaptive capacity; steps 5–8 and 10 are statistical; step 9 applies an ML interpretation method (Shapley values) to the statistical model.</figcaption>
+</figure>
+
+<h3>2.5. Stage 1: machine-learning screening</h3>
+<p>Occurrence classifiers were trained on three predictor sets: all 45 variables, the set without the ten weather variables (exposure index as the only weather information, 35 variables) and the set without the exposure index (44 variables). For each set, four variable-selection methods (mean rank of importance across models, random-forest SHAP ranking, recursive feature elimination and Boruta) were crossed with six classifiers (regularised logistic regression, XGBoost, random forests and extremely randomised trees with different leaf sizes) and numbers of retained variables (k). Variable selection was repeated inside every training fold (repeated stratified five-fold cross-validation, six repeats), so the reported AUC includes the selection step (Varma and Simon, 2006). The final configuration was the one with the fewest variables within 0.005 AUC of the best. Variable importance and direction in the final model were described with mean absolute SHAP values (Lundberg and Lee, 2017) and the rank correlation between each variable's value and its SHAP value. Stability selection (Meinshausen and Bühlmann, 2010), with 500 half-size subsamples and an L1-penalised logistic path limited to an average of five selected variables, gave a selection frequency for every candidate.</p>
+
+<h3>2.6. Stage 2: assigning variables to vulnerability components</h3>
+<p>Variables were assigned with three rules fixed before the vulnerability model was fitted. Exposure is the weather-driven favourability for infection, outside the grower's control. Sensitivity comprises field conditions that cannot be changed within a season but alter how strongly a field responds to exposure, each with a documented epidemiological pathway. Adaptive capacity comprises practices a grower can change within the season. In the terms of IPCC (2014), our exposure corresponds to the climatic hazard; we keep the term exposure, as in indicator-based vulnerability studies (Turner et al., 2003; Füssel and Klein, 2006).</p>
+
+<h4>2.6.1. Exposure: one index instead of ten weather variables</h4>
+<p>We compared the ML occurrence models with the exposure index alone, with the ten weather variables without the index and with both (Section 2.5), and examined how the index's odds ratio changed when weather variables were added to a pre-specified logistic model (Firth's penalised likelihood; Firth, 1993). If the index carries most of the weather information, it should match the weather variables in discrimination and its effect should be absorbed when they are added.</p>
+
+<h4>2.6.2. Sensitivity</h4>
+<p>Sensitivity candidates had to meet two a priori criteria: they cannot be changed by the grower within the season, and they act through a known part of the disease cycle. Anthracnose in the previous season indicates inoculum carried over on infected fruit and debris; continuous cropping indicates inoculum accumulating in the field; and a pepper field within 50 m is an external inoculum source within the range of splash and short-distance dispersal (Ntahimpera et al., 1997). Farm size (log number of plants) was included as an adjustment for differences in scale and management organisation. Cultivar resistance class was not used as a sensitivity component because cultivars with reliable field resistance to anthracnose are scarce (Than et al., 2008; Ridzuan et al., 2018).</p>
+<div class="pending">[PENDING P1] Data-based check of the sensitivity set: compare candidate sensitivity sets (including cultivar resistance class, planting density and transplanting date) in the vulnerability model by cross-validated AUC, AIC and bootstrap coefficient intervals, as done for adaptive capacity.</div>
+
+<h4>2.6.3. Adaptive capacity</h4>
+<p>Management practices are numerous and strongly correlated (pairwise correlations of 0.6–0.9 among spray variables), so ML importance alone is a poor guide to independent components. We therefore compared nine candidate sets inside the vulnerability model of Section 2.7: the four practices ranked highest by SHAP; representatives of spray intensity (spray days, or the first principal component of six spray variables); rain-spray timing; the weed mat; and combinations of these (Table 2). Sets were compared by repeated stratified five-fold cross-validated AUC and log-loss (ten repeats), AIC on the full data and bootstrap intervals of the weights (200 resamples). The preferred set had the best AUC and AIC and weights whose 95% intervals all excluded zero.</p>
+
+<h3>2.7. Stage 3: vulnerability model</h3>
+<p>The probability that field <i>i</i> exceeds 3% severity was modelled as the outcome of an infection pressure <i>H</i><sub>i</sub>:</p>
+<p class="eq">P<sub>i</sub> = 1 − exp(−H<sub>i</sub>),&nbsp;&nbsp; H<sub>i</sub> = h<sub>0</sub> + λ · E<sub>i</sub><sup>α</sup> · S<sub>i</sub> · (1 − A<sub>i</sub>)<span class="no">(1)</span></p>
+<p class="eq">S<sub>i</sub> = exp(Σ<sub>k</sub> θ<sub>k</sub> s<sub>ik</sub> + θ<sub>x</sub> · L<sub>i</sub> · E<sub>i</sub> + β · Z<sub>i</sub>)<span class="no">(2)</span></p>
+<p class="eq">A<sub>i</sub> = 1 − Π<sub>j</sub> (1 − w<sub>j</sub> a<sub>ij</sub>)<span class="no">(3)</span></p>
+<p>where E is the exposure index, s<sub>k</sub> are binary sensitivity indicators, L is anthracnose in the previous season, Z is standardised log farm size, and a<sub>j</sub> are practice scores between 0 (worst) and 1 (best). The term θ<sub>x</sub>·L·E lets the effect of exposure depend on local inoculum. Equation (3) assumes that practices act independently; a synergy term δ·a<sub>j</sub>a<sub>k</sub> was tested. Continuous practices were scored linearly between the 5th and 95th percentiles of the sample (for days since the last spray before rain, ≥27 days = 0 and ≤2 days = 1); the weed mat was scored 0/1.</p>
+<p>All parameters were estimated jointly by maximum likelihood (L-BFGS-B, best of eight random starts). Practice weights w<sub>j</sub> were bounded to [0, 1], so each reads as the share of infection pressure removed when the practice moves from worst to best; sensitivity coefficients θ were constrained to be non-negative. With 40 events, a small ridge penalty (0.05) was applied to θ, θ<sub>x</sub> and β, but not to w. Intervals came from 300 bootstrap resamples of fields, re-estimating all parameters each time.</p>
+
+<h3>2.8. Structural tests and model comparison</h3>
+<p>Three structural assumptions were tested: a linear effect of exposure (α = 1), the absence of an inoculum-dependent exposure effect (θ<sub>x</sub> = 0) and independent action of practices (δ = 0), each by likelihood-ratio test and cross-validated AUC. The multiplicative model was compared with a logistic model containing the same variables and exposure × practice interactions.</p>
+
+<h3>2.9. Equal-weight benchmark</h3>
+<p>To quantify the value of estimated weights, the vulnerability index was also computed with equal weights: each component indicator was rescaled to 0–1 and combined with equal weights within and across components, the common default in indicator-based assessments (Tate, 2012). The two indices were compared by cross-validated AUC and calibration.</p>
+<div class="pending">[PENDING P2] Equal-weight index computation and comparison.</div>
+
+<h3>2.10. Validation</h3>
+<p>Because all data come from one season, validation was internal. Discrimination was assessed by repeated stratified cross-validation in which every data-dependent step, including adaptive-set selection, was repeated in each training fold. Calibration was assessed with calibration plots, calibration slope and the Brier score.</p>
+<div class="pending">[PENDING P3] Cross-validated AUC and calibration of the final vulnerability index (the current value, 0.839, is on the training data).</div>
+
+<h3>2.11. Scenarios and variable importance</h3>
+<p>Practice scenarios were computed by g-computation (Robins, 1986): the exposure of all 141 fields was set to 0.1, 0.5 or 0.9, each field kept its own sensitivity and practices ("current practice"), and the named practice was then set to its best level; predicted probabilities were averaged over fields, with bootstrap intervals for the reductions. Scenarios were also computed with disease last year set to 1 and to 0 for all fields. Variable importance was quantified by exact interventional Shapley values on the probability scale (Shapley, 1953; Lundberg and Lee, 2017), computed over all 2<sup>7</sup> coalitions of the seven model variables with the 141 fields as background, and summarised as the mean absolute value per variable. The vulnerability index was V = E<sub>eff</sub> × S × (1 − A), with effective exposure E<sub>eff</sub> = E<sup>α</sup>·exp(θ<sub>x</sub>·L·E) and both E<sub>eff</sub> and S rescaled to 0–1 by their sample maxima.</p>
+
+<h3>2.12. Software</h3>
+<p>Analyses were run in Python with scikit-learn, XGBoost, SHAP, statsmodels and SciPy. Code is available at [repository to be added].</p>
+
+<h2 id="results">3. Results</h2>
+
+<h3>3.1. Disease occurrence and practices</h3>
+<p>Forty of the 141 fields (28%) exceeded 3% severity. A weed mat was used on 53% of fields; the median of the July–August maximum days since the last spray before rain was 8 days (interquartile range 5–14), and only 7% of fields reached the best level of 2 days or fewer. Anthracnose had occurred in the previous season on 43% of fields.</p>
+
+<h3>3.2. Machine-learning screening</h3>
+<p>Occurrence was predictable from the survey variables. With selection inside the cross-validation, the model with all 45 variables reached AUC 0.806, the exposure-only model 0.792 and the model without exposure 0.800 (Table 1). In the exposure-only model, the largest mean absolute SHAP values were for days since the last spray before rain, the exposure index and farm size, followed by several spray-intensity variables (July spray count, spray days, protectant sprays) (Fig. 2). Spray-intensity variables lowered predicted risk, while longer intervals before rain, higher exposure and disease last year raised it.</p>
+<figure>
+<img src="figures/fig2_shap_screening.png" alt="Horizontal bars of mean absolute SHAP values for the top 15 variables of the exposure-only occurrence model.">
+<figcaption><b>Fig. 2.</b> Stage 1 screening. Mean absolute SHAP values (occurrence probability) of the 15 most important variables in the exposure-only random-forest occurrence model. Colour gives the direction from the rank correlation between each variable's value and its SHAP value.</figcaption>
+</figure>
+
+<h3>3.3. Selection of vulnerability components</h3>
+<h4>3.3.1. Exposure</h4>
+<p>The exposure index alone matched the ten weather variables closely (Table 1). Removing all weather variables and keeping only the index reduced AUC by 0.014 relative to the full model, and conversely, removing the index and keeping the weather variables gave almost the same AUC (0.800): the two sources substitute for each other. In the pre-specified logistic model, the index's odds ratio was 1.43 per SD (p = 0.09) without weather variables but fell to 1.03 (p = 0.91) when cumulative July–August rainfall and June mean temperature were added, confirming that it carries the same information. Adding these two weather variables to the index raised AUC only modestly (0.808), and choosing the best of 45 weather pairs from the data gave almost no gain under nested cross-validation (0.781 vs 0.779 without a pair). We therefore represented exposure by the single index, which keeps the model parsimonious with 40 events, avoids collinearity among the weather variables and has a direct process interpretation.</p>
+<div class="scrollt"><table>
+<caption class="tcap" style="caption-side:top;text-align:left"><b>Table 1.</b> Discrimination of occurrence models with different weather information (AUC from repeated cross-validation including variable selection).</caption>
+<thead><tr><th>Predictor set</th><th class="n">Candidates</th><th>Final configuration</th><th class="n">AUC</th></tr></thead>
+<tbody>
+<tr><td>All variables (10 weather + exposure index)</td><td class="n">45</td><td>RF-SHAP · ExtraTrees · k = 25</td><td class="n">0.806</td></tr>
+<tr><td>Exposure index only (no weather variables)</td><td class="n">35</td><td>RF-SHAP · random forest · k = 25</td><td class="n">0.792</td></tr>
+<tr><td>Weather variables only (no exposure index)</td><td class="n">44</td><td>RF-SHAP · random forest · k = 20</td><td class="n">0.800</td></tr>
+<tr><td>Exposure index + June mean temperature + Jul–Aug rainfall</td><td class="n">37</td><td>RFE · random forest · k = 37</td><td class="n">0.808</td></tr>
+</tbody></table></div>
+
+<h4>3.3.2. Sensitivity</h4>
+<p>The three sensitivity indicators and the farm-size adjustment entered the vulnerability model with coefficients in the expected direction (Table 4). Disease last year had a main-effect coefficient of zero and acted only through its interaction with exposure (Section 3.4). Continuous cropping (θ = 0.15) and a nearby pepper field (θ = 0.41) had positive but imprecise coefficients, and larger farms had lower risk (β = −0.46 per SD of log farm size, S multiplied by 0.63).</p>
+<div class="pending">[PENDING P1] Comparison table of candidate sensitivity sets and its interpretation.</div>
+
+<h4>3.3.3. Adaptive capacity</h4>
+<p>The set of days since the last spray before rain and the weed mat (S9) had the best cross-validated AUC (0.759) and lowest AIC (148.3), and it was the only set in which both weights had 95% intervals excluding zero (Table 2). Whenever rain-spray timing was in the model, the weights of spray-intensity variables (spray days, July spray count, intensity index) were estimated at zero. Without timing, intensity took over part of the effect (weights 0.34–0.37) but performance fell to AUC 0.70 (S7, S8). The set taken directly from the SHAP ranking (S2) performed worst (AIC 155.8): the six spray variables repeat the same information, and the random forest spreads importance among them, so several reach the top of the ranking individually.</p>
+<div class="scrollt"><table>
+<caption class="tcap" style="caption-side:top;text-align:left"><b>Table 2.</b> Comparison of adaptive-capacity candidate sets in the vulnerability model. Weights marked ✓ have 95% bootstrap intervals excluding zero.</caption>
+<thead><tr><th>Set</th><th>Practices (weight w)</th><th class="n">CV AUC</th><th class="n">CV log-loss</th><th class="n">AIC</th></tr></thead>
+<tbody>
+<tr><td>S1</td><td>Days before rain 0.82, delay after rain 0.00, weed mat 0.51 ✓, protectant sprays 0.12</td><td class="n">0.739</td><td class="n">0.558</td><td class="n">152.3</td></tr>
+<tr><td>S2</td><td>Top-4 by SHAP: days before rain 0.88, July spray count 0.00, delay after rain 0.00, spray days 0.00</td><td class="n">0.738</td><td class="n">0.530</td><td class="n">155.8</td></tr>
+<tr><td>S3</td><td>Spray days 0.00, days before rain 0.84, weed mat 0.50</td><td class="n">0.759</td><td class="n">0.535</td><td class="n">150.3</td></tr>
+<tr><td>S4</td><td>Intensity index 0.00, days before rain 0.84, weed mat 0.50</td><td class="n">0.759</td><td class="n">0.535</td><td class="n">150.3</td></tr>
+<tr><td>S5</td><td>S4 + delay after rain 0.00</td><td class="n">0.758</td><td class="n">0.539</td><td class="n">152.3</td></tr>
+<tr><td>S6</td><td>S3 + protectant sprays 0.12</td><td class="n">0.740</td><td class="n">0.556</td><td class="n">152.3</td></tr>
+<tr><td>S7</td><td>Intensity index 0.37, weed mat 0.58</td><td class="n">0.704</td><td class="n">0.574</td><td class="n">154.1</td></tr>
+<tr><td>S8</td><td>Spray days 0.34, weed mat 0.58</td><td class="n">0.703</td><td class="n">0.575</td><td class="n">154.2</td></tr>
+<tr><td><b>S9</b></td><td><b>Days before rain 0.84 ✓, weed mat 0.50 ✓</b></td><td class="n"><b>0.759</b></td><td class="n"><b>0.535</b></td><td class="n"><b>148.3</b></td></tr>
+</tbody></table></div>
+
+<h3>3.4. Structure: exposure acts through inoculum</h3>
+<p>The exposure exponent was close to zero (α = 0.06), and almost all of the effect of exposure entered through the disease-last-year × exposure term (θ<sub>x</sub> = 1.49, 95% interval 0.04–2.77). Forcing a linear exposure effect (α = 1) degraded the model markedly (cross-validated AUC 0.643 vs 0.759; Table 3). Fields with high exposure and disease last year had an observed occurrence rate of 74% (predicted 66%), whereas fields without disease last year had a predicted probability of 22–24% whether exposure was 0.1 or 0.9. No synergy or overlap between the two practices was detected (p = 0.95), so the independent-action rule was retained. The multiplicative model matched or slightly exceeded the logistic model with exposure × practice interactions (0.759 vs 0.743).</p>
+<div class="scrollt"><table>
+<caption class="tcap" style="caption-side:top;text-align:left"><b>Table 3.</b> Cross-validated performance of alternative model structures (repeated stratified five-fold, ten repeats).</caption>
+<thead><tr><th>Model</th><th class="n">CV AUC</th><th class="n">CV log-loss</th></tr></thead>
+<tbody>
+<tr><td>Multiplicative vulnerability model (Eq. 1–3)</td><td class="n">0.759 ± 0.027</td><td class="n">0.535</td></tr>
+<tr><td>Multiplicative model with linear exposure (α = 1)</td><td class="n">0.643 ± 0.029</td><td class="n">0.632</td></tr>
+<tr><td>Logistic model with exposure × practice interactions</td><td class="n">0.743 ± 0.025</td><td class="n">0.517</td></tr>
+</tbody></table></div>
+
+<h3>3.5. Estimated weights</h3>
+<p>The estimated weights were 0.84 for spray timing (95% interval 0.04–1.00) and 0.50 for the weed mat (0.00–0.99) (Table 4): moving spray timing from the worst to the best level removes 84% of the infection pressure, and both practices at their best remove 92% (1 − 0.16 × 0.50). Within adaptive capacity, a Shapley decomposition attributed 72% to spray timing and 28% to the weed mat. The intervals are wide, so the estimates are best read as an ordering, timing before weed mat, rather than as exact magnitudes. The resulting vulnerability formula is</p>
+<p class="eq">V = E<sub>eff</sub> × S × (1 − A), &nbsp; A = 1 − (1 − 0.84 a<sub>spray</sub>)(1 − 0.50 a<sub>mat</sub>)<span class="no">(4)</span></p>
+<p class="eq">E<sub>eff</sub> = E<sup>0.06</sup> · exp(1.49 · L · E) / max, &nbsp; S = exp(0.15 C + 0.41 N − 0.46 Z) / max<span class="no">(5)</span></p>
+<div class="scrollt"><table>
+<caption class="tcap" style="caption-side:top;text-align:left"><b>Table 4.</b> Maximum-likelihood estimates of the vulnerability model with 95% bootstrap intervals (300 resamples).</caption>
+<thead><tr><th>Component</th><th>Parameter</th><th class="n">Estimate</th><th class="n">95% interval</th><th>Interpretation</th></tr></thead>
+<tbody>
+<tr><td>Adaptive capacity</td><td>w, days since spray before rain</td><td class="n">0.84</td><td class="n">0.04–1.00</td><td>Share of infection pressure removed at best (≤2 days)</td></tr>
+<tr><td>Adaptive capacity</td><td>w, weed mat</td><td class="n">0.50</td><td class="n">0.00–0.99</td><td>Share removed when used</td></tr>
+<tr><td>Exposure</td><td>α, exposure exponent</td><td class="n">0.06</td><td class="n">0.01–5.00</td><td>Near 0: no effect of exposure on its own</td></tr>
+<tr><td>Exposure</td><td>θ<sub>x</sub>, disease last year × exposure</td><td class="n">1.49</td><td class="n">0.04–2.77</td><td>Effect of exposure where inoculum is present</td></tr>
+<tr><td>Sensitivity</td><td>θ, continuous cropping</td><td class="n">0.15</td><td class="n">0.00–2.67</td><td></td></tr>
+<tr><td>Sensitivity</td><td>θ, pepper field within 50 m</td><td class="n">0.41</td><td class="n">0.00–3.60</td><td></td></tr>
+<tr><td>Sensitivity</td><td>θ, disease last year (main effect)</td><td class="n">0.00</td><td class="n">0.00–1.25</td><td>Acts only with exposure</td></tr>
+<tr><td>Adjustment</td><td>β, farm size (per SD)</td><td class="n">−0.46</td><td class="n">–</td><td>Larger farms, lower risk</td></tr>
+</tbody></table></div>
+
+<h3>3.6. Index performance and the equal-weight benchmark</h3>
+<p>On the training data, the index with effective exposure and sensitivity discriminated occurrence far better than simpler forms (AUC 0.839, against 0.634 for exposure × (1 − A) and 0.683 for exposure × S × (1 − A)). Mean adaptive capacity was lower on diseased fields (0.55) than on disease-free fields (0.73).</p>
+<div class="pending">[PENDING P2, P3] Cross-validated AUC and calibration of the final index, and comparison with the equal-weight index.</div>
+
+<h3>3.7. Practice scenarios</h3>
+<p>With exposure set to 0.9 for all fields, the predicted occurrence probability under current practice was 38.9%; keeping the days since the last spray before rain at two or fewer lowered it by 18.2 pp, the weed mat by 6.5 pp and both by 22.8 pp (59%; 95% interval of the reduction 9.6–43.7 pp). The effect differed sharply with field history (Fig. 3). On fields with disease last year, current-practice risk rose from 24.7% at exposure 0.1 to 56.6% at 0.9, and both practices at their best lowered it to 24.8% at 0.9 (−31.8 pp). On fields without disease last year, risk stayed near 22–24% across exposure, and both practices lowered it by 15.5–16.9 pp. Moving a practice from its worst to its best level reduced risk most steeply between exposure 0 and 0.3, with little change above (Fig. 4).</p>
+<figure>
+<img src="figures/fig3_scenarios.png" alt="Two panels of predicted occurrence probability against exposure for current practice and three improved-practice scenarios, for farms with and without anthracnose last year.">
+<figcaption><b>Fig. 3.</b> Predicted occurrence probability by exposure level and practice scenario, for fields with (left) and without (right) anthracnose in the previous season (g-computation over 141 fields). Labels give the change from current practice at exposure 0.9; the band is the 95% interval for current practice.</figcaption>
+</figure>
+<figure>
+<img src="figures/fig4_effect_curve.png" alt="Lines of the reduction in occurrence probability against exposure for both practices, spray timing and weed mat.">
+<figcaption><b>Fig. 4.</b> Mean reduction in occurrence probability when a practice moves from its worst (score 0) to its best level (score 1), across exposure. Unlike Fig. 3, which starts from current practice, this shows the full range of each practice.</figcaption>
+</figure>
+
+<h3>3.8. Variable importance</h3>
+<p>Spray timing made the largest contribution to differences in predicted risk among fields (mean absolute Shapley value 8.5 pp), followed by farm size (7.7 pp), exposure (7.5 pp), disease last year (6.8 pp) and the weed mat (6.7 pp); a nearby pepper field (2.8 pp) and continuous cropping (1.3 pp) contributed little (Fig. 5). The contribution of exposure changed sign with its level, −6.5 pp on low-exposure and +10.9 pp on high-exposure fields, and the exposure × disease-last-year interaction was by far the largest joint contribution (6.8 pp).</p>
+<figure>
+<img src="figures/fig5_shapley.png" alt="Horizontal bars of mean absolute Shapley values for the seven variables of the vulnerability model.">
+<figcaption><b>Fig. 5.</b> Shapley-based variable importance in the vulnerability model: mean absolute probability-scale Shapley value across fields (percentage points), from the gap between each field's predicted probability and the sample mean (28.1%).</figcaption>
+</figure>
+
+<h2 id="discussion">4. Discussion</h2>
+
+<h3>4.1. Weather risk depends on local inoculum</h3>
+<p>The clearest result of estimating the structure rather than assuming it is that exposure mattered only on fields that carried inoculum from the previous season. A conventional index that multiplies exposure linearly with other components would have fitted the data poorly (AUC 0.64) and would have assigned high vulnerability to high-exposure fields regardless of their history. The finding is consistent with the anthracnose disease cycle: <i>Colletotrichum</i> survives on infected fruit and plant debris, and rain-splash dispersal moves conidia only over short distances (Ntahimpera et al., 1997), so favourable weather produces epidemics mainly where local inoculum is available. For risk communication this means that weather-based warnings should be targeted at fields with a recent anthracnose history.</p>
+
+<h3>4.2. Spray timing, not spray number</h3>
+<p>Among management practices, what mattered was whether fungicide was on the plants shortly before rain, not how often growers sprayed. Spray-intensity variables ranked high in the ML screening but received zero weight whenever rain-spray timing was in the model, and growers who sprayed more often also tended to have shorter intervals before rain (rank correlation −0.57 to −0.63). This agrees with the protectant mode of action of many anthracnose fungicides, which must be present before infection events. The weed mat's effect is consistent with reduced splash dispersal from the soil surface: ground cover significantly reduced splash dispersal of <i>Colletotrichum acutatum</i> conidia in rain simulations (Ntahimpera et al., 1998).</p>
+
+<h3>4.3. Estimated versus assigned weights</h3>
+<p>Indicator-based vulnerability indices are sensitive to the weighting scheme (Tate, 2012), and expert or equal weights leave that sensitivity untested. Estimating the weights inside a probability model of the outcome makes them interpretable (shares of infection pressure removed), testable (bootstrap intervals, likelihood-ratio tests) and comparable to alternatives. Here, the estimated structure also showed that the originally proposed form, exposure × (1 − adaptive capacity), discriminated poorly (AUC 0.63), while the estimated form reached 0.84 on the training data.</p>
+<div class="pending">[PENDING P2] Discussion of the equal-weight comparison.</div>
+
+<h3>4.4. Roles of machine learning and statistical modelling</h3>
+<p>ML was useful for establishing that occurrence is predictable and for proposing candidates among many correlated variables, but taking its ranking at face value would have led to the worst adaptive-capacity set (S2). Random forests spread importance among redundant variables and tend to rate binary variables low, so SHAP rankings identify which group of variables matters rather than which independent components to keep. The pipeline therefore used ML for screening and a structured model, with criteria fixed in advance, for selection, effect sizes and scenarios; the Shapley decomposition was then used to interpret the statistical model itself.</p>
+
+<h3>4.5. Limitations</h3>
+<p>First, the data come from a single season and 40 occurrence events, so the weight intervals are wide (the weed-mat interval reaches zero) and validation is internal; the framework should be re-estimated as data from further seasons and regions become available. Second, the survey is observational: the scenario reductions are associations predicted by the model, not causal effects, and growers who adopt good timing may differ in other ways. Third, fungicide timing and other practices were self-reported. Fourth, farm size acted as an adjustment whose mechanism (e.g. management organisation or professional spraying) cannot be identified from these data. Fifth, a small number of weather variables added modest information beyond the exposure index; a refined exposure index could capture it.</p>
+
+<h3>4.6. Implications for farm advice</h3>
+<p>The framework yields field-specific advice. Fields with anthracnose in the previous season and high exposure carry the highest risk and gain most from adaptive practices: keeping fungicide cover in place shortly before forecast rain and using a weed mat could lower their predicted occurrence probability by about 32 percentage points. Because the index is computed from a few routinely collected variables, it can be used for farm self-assessment and for prioritising extension visits.</p>
+
+<h2 id="conclusions">5. Conclusions</h2>
+<p>We developed a farm-level vulnerability framework for pepper anthracnose in which variable selection, structure and weights were derived from field data. Exposure acted only where inoculum was present, spray timing before rain outweighed spray intensity, and two practices substantially lowered predicted risk on the most vulnerable fields. Estimating, rather than assigning, the components of a vulnerability index makes it both more accurate and more informative for management.</p>
+
+<h2>Declarations</h2>
+<p><b>CRediT authorship contribution statement.</b> To be added.</p>
+<p><b>Declaration of competing interest.</b> To be added.</p>
+<p><b>Data availability.</b> To be added.</p>
+<p><b>Acknowledgements.</b> To be added.</p>
+
+<h2 id="refs">References</h2>
+<ol class="refs">
+<li>De Wolf, E.D., Isard, S.A., 2007. Disease cycle approach to plant disease prediction. Annu. Rev. Phytopathol. 45, 203–220. <a href="https://doi.org/10.1146/annurev.phyto.44.070505.143329">https://doi.org/10.1146/annurev.phyto.44.070505.143329</a></li>
+<li>Firth, D., 1993. Bias reduction of maximum likelihood estimates. Biometrika 80, 27–38. <a href="https://doi.org/10.1093/biomet/80.1.27">https://doi.org/10.1093/biomet/80.1.27</a></li>
+<li>Füssel, H.-M., Klein, R.J.T., 2006. Climate change vulnerability assessments: an evolution of conceptual thinking. Clim. Change 75, 301–329. <a href="https://doi.org/10.1007/s10584-006-0329-3">https://doi.org/10.1007/s10584-006-0329-3</a></li>
+<li>Hinkel, J., 2011. "Indicators of vulnerability and adaptive capacity": towards a clarification of the science–policy interface. Glob. Environ. Change 21, 198–208. <a href="https://doi.org/10.1016/j.gloenvcha.2010.08.002">https://doi.org/10.1016/j.gloenvcha.2010.08.002</a></li>
+<li>IPCC, 2014. Summary for policymakers, in: Field, C.B. et al. (Eds.), Climate Change 2014: Impacts, Adaptation, and Vulnerability. Part A: Global and Sectoral Aspects. Cambridge University Press, Cambridge, pp. 1–32.</li>
+<li>Lundberg, S.M., Lee, S.-I., 2017. A unified approach to interpreting model predictions. Adv. Neural Inf. Process. Syst. 30, 4765–4774.</li>
+<li>Meinshausen, N., Bühlmann, P., 2010. Stability selection. J. R. Stat. Soc. Ser. B 72, 417–473. <a href="https://doi.org/10.1111/j.1467-9868.2010.00740.x">https://doi.org/10.1111/j.1467-9868.2010.00740.x</a></li>
+<li>Ntahimpera, N., Madden, L.V., Wilson, L.L., 1997. Effect of rain distribution alteration on splash dispersal of <i>Colletotrichum acutatum</i>. Phytopathology 87, 649–655. <a href="https://doi.org/10.1094/PHYTO.1997.87.6.649">https://doi.org/10.1094/PHYTO.1997.87.6.649</a></li>
+<li>Ntahimpera, N., Ellis, M.A., Wilson, L.L., Madden, L.V., 1998. Effects of a cover crop on splash dispersal of <i>Colletotrichum acutatum</i> conidia. Phytopathology 88, 536–543. <a href="https://doi.org/10.1094/PHYTO.1998.88.6.536">https://doi.org/10.1094/PHYTO.1998.88.6.536</a></li>
+<li>Ntahimpera, N., Wilson, L.L., Ellis, M.A., Madden, L.V., 1999. Comparison of rain effects on splash dispersal of three <i>Colletotrichum</i> species infecting strawberry. Phytopathology 89, 555–563. <a href="https://doi.org/10.1094/PHYTO.1999.89.7.555">https://doi.org/10.1094/PHYTO.1999.89.7.555</a></li>
+<li>Ridzuan, R., Rafii, M.Y., Ismail, S.I., Mohammad Yusoff, M., Miah, G., Usman, M., 2018. Breeding for anthracnose disease resistance in chili: progress and prospects. Int. J. Mol. Sci. 19, 3122. <a href="https://doi.org/10.3390/ijms19103122">https://doi.org/10.3390/ijms19103122</a></li>
+<li>Robins, J., 1986. A new approach to causal inference in mortality studies with a sustained exposure period: application to control of the healthy worker survivor effect. Math. Model. 7, 1393–1512. <a href="https://doi.org/10.1016/0270-0255(86)90088-6">https://doi.org/10.1016/0270-0255(86)90088-6</a></li>
+<li>Salotti, I., Ji, T., Rossi, V., 2022. Temperature requirements of <i>Colletotrichum</i> spp. belonging to different clades. Front. Plant Sci. 13, 953760. <a href="https://doi.org/10.3389/fpls.2022.953760">https://doi.org/10.3389/fpls.2022.953760</a></li>
+<li>Saxena, A., Raghuwanshi, R., Gupta, V.K., Singh, H.B., 2016. Chilli anthracnose: the epidemiology and management. Front. Microbiol. 7, 1527. <a href="https://doi.org/10.3389/fmicb.2016.01527">https://doi.org/10.3389/fmicb.2016.01527</a></li>
+<li>Shapley, L.S., 1953. A value for n-person games, in: Kuhn, H.W., Tucker, A.W. (Eds.), Contributions to the Theory of Games II. Princeton University Press, Princeton, pp. 307–317.</li>
+<li>Tate, E., 2012. Social vulnerability indices: a comparative assessment using uncertainty and sensitivity analysis. Nat. Hazards 63, 325–347. <a href="https://doi.org/10.1007/s11069-012-0152-2">https://doi.org/10.1007/s11069-012-0152-2</a></li>
+<li>Than, P.P., Prihastuti, H., Phoulivong, S., Taylor, P.W.J., Hyde, K.D., 2008. Chilli anthracnose disease caused by <i>Colletotrichum</i> species. J. Zhejiang Univ. Sci. B 9, 764–778. <a href="https://doi.org/10.1631/jzus.B0860007">https://doi.org/10.1631/jzus.B0860007</a></li>
+<li>Turner, B.L., Kasperson, R.E., Matson, P.A., McCarthy, J.J., Corell, R.W., Christensen, L., Eckley, N., Kasperson, J.X., Luers, A., Martello, M.L., Polsky, C., Pulsipher, A., Schiller, A., 2003. A framework for vulnerability analysis in sustainability science. Proc. Natl. Acad. Sci. U.S.A. 100, 8074–8079. <a href="https://doi.org/10.1073/pnas.1231335100">https://doi.org/10.1073/pnas.1231335100</a></li>
+<li>Varma, S., Simon, R., 2006. Bias in error estimation when using cross-validation for model selection. BMC Bioinformatics 7, 91. <a href="https://doi.org/10.1186/1471-2105-7-91">https://doi.org/10.1186/1471-2105-7-91</a></li>
+</ol>
+
+</main>
+</body>
+</html>
