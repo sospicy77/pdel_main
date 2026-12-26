@@ -4,6 +4,7 @@ the flow chart and scenario chart. White background, publication style; PNG (300
   fig2_shap_screening   mean |SHAP| of the exposure-only occurrence model (ML screening, top 15)
   fig4_effect_curve     reduction in occurrence probability (worst → best practice) across exposure
   fig5_shapley          mean |probability-scale Shapley value| of the vulnerability model
+  fig6_calibration      calibration of out-of-fold occurrence probabilities (needs results_v4/ms)
 
 Usage: python make_figures.py   (run from anthracnose_ml/manuscript)
 """
@@ -95,6 +96,30 @@ def main():
     for s in ("top", "right", "left"):
         ax.spines[s].set_visible(False)
     save(fig, "fig4_effect_curve")
+    # Fig. 6: calibration of the out-of-fold occurrence probability (run_ms_analyses → results_v4/ms)
+    ms = os.path.join(SRC, "results_v4", "ms", "ms_analyses.json")
+    if os.path.exists(ms):
+        import json
+        r = json.load(open(ms))["P2_P3"]
+        b = r["calib_bins"]
+        cal = r["fixed_P_calibration"]
+        fig, ax = plt.subplots(figsize=(4.8, 4.6), facecolor="white")
+        ax.plot([0, 1], [0, 1], color=GRID, lw=1.5, zorder=1)
+        ax.plot([x["pred"] for x in b], [x["obs"] for x in b], color="#2a78d6", lw=2, marker="o", ms=8, mec="white", mew=1.5, zorder=3)
+        for x in b:
+            ax.annotate(f"n={x['n']}", (x["pred"], x["obs"]), xytext=(6, -12), textcoords="offset points", fontsize=9, color=INK2)
+        ax.set_xlim(0, 0.8)
+        ax.set_ylim(0, 0.8)
+        ax.set_xlabel("Predicted occurrence probability (out-of-fold)")
+        ax.set_ylabel("Observed occurrence rate")
+        ax.text(0.03, 0.74, f"AUC {r['oof_auc']['fixed_P'][0]:.2f} · Brier {cal['brier']:.3f}\n"
+                f"calibration slope {cal['slope']:.2f}", fontsize=10, color=INK, va="top")
+        ax.grid(color=GRID, lw=0.8)
+        ax.set_axisbelow(True)
+        ax.tick_params(length=0)
+        for s in ("top", "right"):
+            ax.spines[s].set_visible(False)
+        save(fig, "fig6_calibration")
     # copies of figures made earlier
     for src, dst in [("vuln_flow.svg", "fig1_flow.svg"), ("vuln_flow.png", "fig1_flow.png"),
                      ("scenario_by_last_year.svg", "fig3_scenarios.svg"), ("scenario_by_last_year.png", "fig3_scenarios.png")]:
