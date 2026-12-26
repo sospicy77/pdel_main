@@ -52,17 +52,19 @@ sub,sup{font-size:.72em}
 
 <div class="box status" id="status">
 <h3>편집 현황 (투고 전 삭제)</h3>
-<p>버전 0.1 · 2026-12-26 · 대상 학술지: <i>Agricultural Systems</i> · 모든 자료는 2026년 한 해에 수집된 141개 필지 설문 자료입니다. ID의 "-1" 필지는 품종이 다른 인근 필지로, 독립 관측으로 분석했습니다.</p>
+<p>버전 0.2 · 2026-12-26 · 대상 학술지: <i>Agricultural Systems</i> · 모든 자료는 2026년 한 해에 수집된 141개 필지 설문 자료입니다. ID의 "-1" 필지는 품종이 다른 인근 필지로, 독립 관측으로 분석했습니다.</p>
+<p><b>v0.2에서 반영한 것:</b> P1 민감도 변수 비교(3.3.2절, Table 3), P2 동일 가중치 비교, P3 교차검증 성능·보정(3.6절, Table 6, Fig. 6).</p>
+<p><b>결정이 필요한 것</b></p>
+<ul>
+<li><b>D1 · 민감도 변수:</b> 자료로 보면 연작·인근 고추밭을 빼고 "작년 발생(노출값과의 상호작용) + 재배 규모"만 둔 모형이 조금 더 좋습니다(CV AUC 0.781 vs 0.759, AIC 145.2 vs 148.3). 차이가 반복 간 변동(±0.024) 안이라, 지금 원고는 <b>사전에 정한 세트를 유지하고 비교 결과를 투명하게 보고</b>하는 쪽으로 썼습니다. 단순한 세트로 바꾸면 가중치·시나리오·그림을 다시 계산해야 합니다.</li>
+<li><b>D2 · 자료 버전:</b> 취약성 모형, P1, P2, P3(고정 사양)은 업로드한 v2 파일과 복원한 v4에서 결과가 완전히 같아 v2로 계산했습니다. 다만 1단계 ML 스크리닝(Fig. 2, Table 1), 적응력 후보 비교의 S1·S6 행(Table 2), 학습 fold 안 적응력 재선택(3.6절)은 보호살균제 횟수가 들어가 v2와 v4가 다르며, 원고에는 v4 결과를 썼습니다. v2로 하면 재선택에서 보호살균제를 포함한 조합(S1·S6)이 50번 중 41번 뽑힙니다. 논문은 한 자료로 일관되어야 하므로 최종 자료를 정해 주셔야 합니다.</li>
+</ul>
 <p><b>아직 남은 일</b></p>
 <ul>
-<li><b>P1 · 민감도 변수 선정 분석</b>: 후보 구조 변수 조합을 취약성 모형으로 비교 (원자료 필요). 3.3.2절.</li>
-<li><b>P2 · 동일 가중치 지수와 비교</b> (원자료 필요). 2.9절, 3.6절.</li>
-<li><b>P3 · 취약성 지수의 교차검증 성능과 보정(calibration)</b>: 지금 AUC 0.839는 학습 자료 기준입니다 (원자료 필요). 3.6절.</li>
-<li><b>P4 · 노출값 산출식 설명</b>: 정식일~8월 15일 기간, 필지별 계산이라는 점 외 구체적 식은 저자 확인 필요. 2.3절.</li>
-<li><b>P5 · 조사 설계</b>: 조사 지역, 표본 추출 방법, 피해도 조사 방법·시기 (저자 확인 필요). 2.1–2.2절.</li>
-<li><b>P6 · 서지 정보</b>: 저자, 소속, 사사, CRediT, 자료 공개 (저자 확인 필요). PubMed에서 확인한 참고문헌 외의 고전 문헌(통계·방법론)은 원문 대조 필요.</li>
+<li><b>P4 · 노출값 산출식</b> (저자 확인). 2.3절.</li>
+<li><b>P5 · 조사 설계</b>: 지역, 표본 추출, 피해도 조사 방법·시기 (저자 확인). 2.1–2.2절.</li>
+<li><b>P6 · 서지 정보</b>: 저자, 소속, 사사, CRediT, 자료 공개. PubMed로 확인하지 않은 고전 문헌은 원문 대조 필요.</li>
 </ul>
-<p>원자료(v4 엑셀)가 새 작업 환경에 없어 P1–P3은 원자료를 다시 올려 주시면 분석해 반영합니다. 본문의 수치는 보고서(v4)에 기록된 결과에서 가져왔습니다.</p>
 </div>
 
 <p class="meta">Research article · Target journal: <i>Agricultural Systems</i></p>
@@ -94,7 +96,7 @@ sub,sup{font-size:.72em}
 <dt>METHODS</dt>
 <dd>We surveyed 141 pepper fields in a single season (2026) and defined occurrence as total severity above 3%. A three-stage pipeline combined machine learning and statistical modelling. First, random-forest and related classifiers with in-fold variable selection and nested cross-validation screened 45 candidate predictors, and SHAP values and stability selection identified candidate variables and their direction. Second, candidates were assigned to exposure, sensitivity or adaptive capacity by explicit rules. Third, a multiplicative infection-pressure model, P = 1 − exp[−λ·E<sup>α</sup>·S·(1 − A)], was fitted by maximum likelihood, with bounded weights and bootstrap intervals. Alternative component sets and structural assumptions were compared by cross-validated AUC, AIC and likelihood-ratio tests. Scenarios were computed by g-computation and variable importance by exact probability-scale Shapley values.</dd>
 <dt>RESULTS AND CONCLUSIONS</dt>
-<dd>A single process-based exposure index carried nearly all the information of ten weather variables (AUC 0.792 vs 0.806). Spray timing before rain replaced spray intensity in adaptive capacity: the best set, days since the last spray before rain plus a weed mat, gave the highest cross-validated AUC (0.759) and lowest AIC (148.3). Exposure acted only through the presence of inoculum (exposure exponent α = 0.06; disease-last-year × exposure coefficient 1.49, 95% interval 0.04–2.77), and a linear exposure term fitted poorly (AUC 0.64). Estimated weights were 0.84 for spray timing and 0.50 for the weed mat. On farms with disease last year at high exposure, both practices at their best lowered the predicted occurrence probability from 56.6% to 24.8%.</dd>
+<dd>A single process-based exposure index carried nearly all the information of ten weather variables (AUC 0.792 vs 0.806). Spray timing before rain replaced spray intensity in adaptive capacity: the best set, days since the last spray before rain plus a weed mat, gave the highest cross-validated AUC (0.759) and lowest AIC (148.3). Exposure acted only through the presence of inoculum (exposure exponent α = 0.06; disease-last-year × exposure coefficient 1.49, 95% interval 0.04–2.77), and a linear exposure term fitted poorly (AUC 0.64). Estimated weights were 0.84 for spray timing and 0.50 for the weed mat. In repeated cross-validation the index reached AUC 0.77, against 0.71–0.72 for equal-weight indices built from the same indicators. On farms with disease last year at high exposure, both practices at their best lowered the predicted occurrence probability from 56.6% to 24.8%.</dd>
 <dt>SIGNIFICANCE</dt>
 <dd>Estimating, rather than assigning, vulnerability weights exposes structural features that expert weighting would miss, here the dependence of weather risk on local inoculum, and turns a vulnerability index into farm-specific, quantified management advice.</dd>
 </dl>
@@ -139,10 +141,10 @@ sub,sup{font-size:.72em}
 
 <h4>2.6.2. Sensitivity</h4>
 <p>Sensitivity candidates had to meet two a priori criteria: they cannot be changed by the grower within the season, and they act through a known part of the disease cycle. Anthracnose in the previous season indicates inoculum carried over on infected fruit and debris; continuous cropping indicates inoculum accumulating in the field; and a pepper field within 50 m is an external inoculum source within the range of splash and short-distance dispersal (Ntahimpera et al., 1997). Farm size (log number of plants) was included as an adjustment for differences in scale and management organisation. Cultivar resistance class was not used as a sensitivity component because cultivars with reliable field resistance to anthracnose are scarce (Than et al., 2008; Ridzuan et al., 2018).</p>
-<div class="pending">[PENDING P1] Data-based check of the sensitivity set: compare candidate sensitivity sets (including cultivar resistance class, planting density and transplanting date) in the vulnerability model by cross-validated AUC, AIC and bootstrap coefficient intervals, as done for adaptive capacity.</div>
+<p>The a priori set was then checked against the data. Candidate sensitivity sets were compared inside the vulnerability model of Section 2.7 with the adaptive-capacity set fixed: the selected set, sets dropping one component at a time, and sets adding cultivar resistance class (oriented so that lower resistance means higher risk) or planting density (higher density means a wetter canopy). Continuous candidates were standardised. Sets were compared by repeated cross-validated AUC (five folds, ten repeats), AIC and bootstrap intervals of the coefficients (200 resamples).</p>
 
 <h4>2.6.3. Adaptive capacity</h4>
-<p>Management practices are numerous and strongly correlated (pairwise correlations of 0.6–0.9 among spray variables), so ML importance alone is a poor guide to independent components. We therefore compared nine candidate sets inside the vulnerability model of Section 2.7: the four practices ranked highest by SHAP; representatives of spray intensity (spray days, or the first principal component of six spray variables); rain-spray timing; the weed mat; and combinations of these (Table 2). Sets were compared by repeated stratified five-fold cross-validated AUC and log-loss (ten repeats), AIC on the full data and bootstrap intervals of the weights (200 resamples). The preferred set had the best AUC and AIC and weights whose 95% intervals all excluded zero.</p>
+<p>Management practices are numerous and strongly correlated (pairwise correlations of 0.6–0.9 among spray variables), so ML importance alone is a poor guide to independent components. We therefore compared nine candidate sets inside the vulnerability model of Section 2.7: the four practices ranked highest by SHAP; representatives of spray intensity (spray days, or the first principal component of six spray variables); rain-spray timing; the weed mat; and combinations of these (Table 3). Sets were compared by repeated stratified five-fold cross-validated AUC and log-loss (ten repeats), AIC on the full data and bootstrap intervals of the weights (200 resamples). The preferred set had the best AUC and AIC and weights whose 95% intervals all excluded zero.</p>
 
 <h3>2.7. Stage 3: vulnerability model</h3>
 <p>The probability that field <i>i</i> exceeds 3% severity was modelled as the outcome of an infection pressure <i>H</i><sub>i</sub>:</p>
@@ -156,12 +158,10 @@ sub,sup{font-size:.72em}
 <p>Three structural assumptions were tested: a linear effect of exposure (α = 1), the absence of an inoculum-dependent exposure effect (θ<sub>x</sub> = 0) and independent action of practices (δ = 0), each by likelihood-ratio test and cross-validated AUC. The multiplicative model was compared with a logistic model containing the same variables and exposure × practice interactions.</p>
 
 <h3>2.9. Equal-weight benchmark</h3>
-<p>To quantify the value of estimated weights, the vulnerability index was also computed with equal weights: each component indicator was rescaled to 0–1 and combined with equal weights within and across components, the common default in indicator-based assessments (Tate, 2012). The two indices were compared by cross-validated AUC and calibration.</p>
-<div class="pending">[PENDING P2] Equal-weight index computation and comparison.</div>
+<p>To quantify the value of estimated weights, the vulnerability index was also computed with equal weights, the common default in indicator-based assessments (Tate, 2012). The same indicators and directions were used: exposure E; sensitivity S<sub>eq</sub> as the mean of disease last year, continuous cropping, nearby pepper field and inverted min–max farm size; and adaptive capacity A<sub>eq</sub> as the mean of the two practice scores. Two equal-weight forms were computed, multiplicative (E × S<sub>eq</sub> × (1 − A<sub>eq</sub>)) and additive (the mean of E, S<sub>eq</sub> and 1 − A<sub>eq</sub>). Because they involve no fitted parameters, their AUC on all fields is already an out-of-sample measure and was compared with the cross-validated AUC of the estimated-weight index.</p>
 
 <h3>2.10. Validation</h3>
-<p>Because all data come from one season, validation was internal. Discrimination was assessed by repeated stratified cross-validation in which every data-dependent step, including adaptive-set selection, was repeated in each training fold. Calibration was assessed with calibration plots, calibration slope and the Brier score.</p>
-<div class="pending">[PENDING P3] Cross-validated AUC and calibration of the final vulnerability index (the current value, 0.839, is on the training data).</div>
+<p>Because all data come from one season, validation was internal, by repeated stratified five-fold cross-validation (ten repeats). Two versions were evaluated: the final specification refitted in each training fold, and the full pipeline, in which the adaptive-capacity set was also re-selected among the nine candidates by AIC within each training fold. Out-of-fold predictions were used for the AUC of the index V and of the model probability P, the Brier score, and the calibration intercept and slope (logistic recalibration of the out-of-fold probability). Unsupervised transformations (practice-score anchors, farm-size standardisation and the spray-intensity component) were computed once on all fields.</p>
 
 <h3>2.11. Scenarios and variable importance</h3>
 <p>Practice scenarios were computed by g-computation (Robins, 1986): the exposure of all 141 fields was set to 0.1, 0.5 or 0.9, each field kept its own sensitivity and practices ("current practice"), and the named practice was then set to its best level; predicted probabilities were averaged over fields, with bootstrap intervals for the reductions. Scenarios were also computed with disease last year set to 1 and to 0 for all fields. Variable importance was quantified by exact interventional Shapley values on the probability scale (Shapley, 1953; Lundberg and Lee, 2017), computed over all 2<sup>7</sup> coalitions of the seven model variables with the 141 fields as background, and summarised as the mean absolute value per variable. The vulnerability index was V = E<sub>eff</sub> × S × (1 − A), with effective exposure E<sub>eff</sub> = E<sup>α</sup>·exp(θ<sub>x</sub>·L·E) and both E<sub>eff</sub> and S rescaled to 0–1 by their sample maxima.</p>
@@ -195,13 +195,26 @@ sub,sup{font-size:.72em}
 </tbody></table></div>
 
 <h4>3.3.2. Sensitivity</h4>
-<p>The three sensitivity indicators and the farm-size adjustment entered the vulnerability model with coefficients in the expected direction (Table 4). Disease last year had a main-effect coefficient of zero and acted only through its interaction with exposure (Section 3.4). Continuous cropping (θ = 0.15) and a nearby pepper field (θ = 0.41) had positive but imprecise coefficients, and larger farms had lower risk (β = −0.46 per SD of log farm size, S multiplied by 0.63).</p>
-<div class="pending">[PENDING P1] Comparison table of candidate sensitivity sets and its interpretation.</div>
+<p>The three sensitivity indicators and the farm-size adjustment entered the vulnerability model with coefficients in the expected direction (Table 5). Disease last year had a main-effect coefficient of zero and acted only through its interaction with exposure (Section 3.4). Continuous cropping (θ = 0.15) and a nearby pepper field (θ = 0.41) had positive but imprecise coefficients, and larger farms had lower risk (β = −0.46 per SD of log farm size, S multiplied by 0.63).</p>
+<p>The data-based comparison (Table 2) gave three results. Farm size was the component most clearly supported: removing it raised AIC by 3.6 and lowered cross-validated AUC, and its bootstrap interval was entirely negative. Cultivar resistance class and planting density received coefficients of zero and worsened AIC, which supports leaving them out. Continuous cropping and a nearby pepper field, by contrast, were not supported by the data: dropping either one, or both, gave a slightly higher cross-validated AUC and lower AIC, and the simplest set (disease last year through its interaction with exposure, plus farm size) performed best (AUC 0.781, AIC 145.2). These differences are within the variability across cross-validation repeats (SD ≈ 0.024), so we retained the a priori set, whose components have documented epidemiological pathways, and report the simpler alternative as a sensitivity analysis. Under the simpler set, the exposure and farm-size terms were essentially unchanged (θ<sub>x</sub> = 1.51, β = −0.50).</p>
+<div class="scrollt"><table>
+<caption class="tcap" style="caption-side:top;text-align:left"><b>Table 2.</b> Comparison of sensitivity sets in the vulnerability model (adaptive capacity fixed to spray timing and weed mat). CV AUC is the mean ± SD over ten repeats of five-fold cross-validation.</caption>
+<thead><tr><th>Set</th><th>Sensitivity components</th><th class="n">CV AUC</th><th class="n">AIC</th><th>Coefficients (95% bootstrap interval)</th></tr></thead>
+<tbody>
+<tr><td><b>T0</b></td><td><b>Selected: disease last year, continuous cropping, nearby field, farm size</b></td><td class="n"><b>0.759 ± 0.027</b></td><td class="n"><b>148.3</b></td><td>Continuous cropping 0.15 (0–2.69); nearby field 0.41 (0–3.68); farm size −0.46 (−3.00 to −0.00)</td></tr>
+<tr><td>T1</td><td>Without continuous cropping</td><td class="n">0.765 ± 0.027</td><td class="n">146.4</td><td>Nearby field 0.37 (0–1.99)</td></tr>
+<tr><td>T2</td><td>Without nearby field</td><td class="n">0.775 ± 0.023</td><td class="n">147.2</td><td>Continuous cropping 0.03 (0–1.27)</td></tr>
+<tr><td>T3</td><td>Without farm size</td><td class="n">0.755 ± 0.019</td><td class="n">151.9</td><td>Continuous cropping 0.37; nearby field 0.63</td></tr>
+<tr><td>T4</td><td>Disease last year + farm size only</td><td class="n">0.781 ± 0.024</td><td class="n">145.2</td><td>Farm size −0.50 (−3.00 to −0.09)</td></tr>
+<tr><td>T5</td><td>T0 + low cultivar resistance</td><td class="n">0.747 ± 0.034</td><td class="n">150.3</td><td>Low resistance 0.00 (0–1.28)</td></tr>
+<tr><td>T6</td><td>T0 + planting density</td><td class="n">0.754 ± 0.027</td><td class="n">150.3</td><td>Planting density 0.00 (0–0.53)</td></tr>
+<tr><td>T7</td><td>T0 + both</td><td class="n">0.745 ± 0.025</td><td class="n">152.3</td><td>Both 0.00</td></tr>
+</tbody></table></div>
 
 <h4>3.3.3. Adaptive capacity</h4>
-<p>The set of days since the last spray before rain and the weed mat (S9) had the best cross-validated AUC (0.759) and lowest AIC (148.3), and it was the only set in which both weights had 95% intervals excluding zero (Table 2). Whenever rain-spray timing was in the model, the weights of spray-intensity variables (spray days, July spray count, intensity index) were estimated at zero. Without timing, intensity took over part of the effect (weights 0.34–0.37) but performance fell to AUC 0.70 (S7, S8). The set taken directly from the SHAP ranking (S2) performed worst (AIC 155.8): the six spray variables repeat the same information, and the random forest spreads importance among them, so several reach the top of the ranking individually.</p>
+<p>The set of days since the last spray before rain and the weed mat (S9) had the best cross-validated AUC (0.759) and lowest AIC (148.3), and it was the only set in which both weights had 95% intervals excluding zero (Table 3). Whenever rain-spray timing was in the model, the weights of spray-intensity variables (spray days, July spray count, intensity index) were estimated at zero. Without timing, intensity took over part of the effect (weights 0.34–0.37) but performance fell to AUC 0.70 (S7, S8). The set taken directly from the SHAP ranking (S2) performed worst (AIC 155.8): the six spray variables repeat the same information, and the random forest spreads importance among them, so several reach the top of the ranking individually.</p>
 <div class="scrollt"><table>
-<caption class="tcap" style="caption-side:top;text-align:left"><b>Table 2.</b> Comparison of adaptive-capacity candidate sets in the vulnerability model. Weights marked ✓ have 95% bootstrap intervals excluding zero.</caption>
+<caption class="tcap" style="caption-side:top;text-align:left"><b>Table 3.</b> Comparison of adaptive-capacity candidate sets in the vulnerability model. Weights marked ✓ have 95% bootstrap intervals excluding zero.</caption>
 <thead><tr><th>Set</th><th>Practices (weight w)</th><th class="n">CV AUC</th><th class="n">CV log-loss</th><th class="n">AIC</th></tr></thead>
 <tbody>
 <tr><td>S1</td><td>Days before rain 0.82, delay after rain 0.00, weed mat 0.51 ✓, protectant sprays 0.12</td><td class="n">0.739</td><td class="n">0.558</td><td class="n">152.3</td></tr>
@@ -216,9 +229,9 @@ sub,sup{font-size:.72em}
 </tbody></table></div>
 
 <h3>3.4. Structure: exposure acts through inoculum</h3>
-<p>The exposure exponent was close to zero (α = 0.06), and almost all of the effect of exposure entered through the disease-last-year × exposure term (θ<sub>x</sub> = 1.49, 95% interval 0.04–2.77). Forcing a linear exposure effect (α = 1) degraded the model markedly (cross-validated AUC 0.643 vs 0.759; Table 3). Fields with high exposure and disease last year had an observed occurrence rate of 74% (predicted 66%), whereas fields without disease last year had a predicted probability of 22–24% whether exposure was 0.1 or 0.9. No synergy or overlap between the two practices was detected (p = 0.95), so the independent-action rule was retained. The multiplicative model matched or slightly exceeded the logistic model with exposure × practice interactions (0.759 vs 0.743).</p>
+<p>The exposure exponent was close to zero (α = 0.06), and almost all of the effect of exposure entered through the disease-last-year × exposure term (θ<sub>x</sub> = 1.49, 95% interval 0.04–2.77). Forcing a linear exposure effect (α = 1) degraded the model markedly (cross-validated AUC 0.643 vs 0.759; Table 4). Fields with high exposure and disease last year had an observed occurrence rate of 74% (predicted 66%), whereas fields without disease last year had a predicted probability of 22–24% whether exposure was 0.1 or 0.9. No synergy or overlap between the two practices was detected (p = 0.95), so the independent-action rule was retained. The multiplicative model matched or slightly exceeded the logistic model with exposure × practice interactions (0.759 vs 0.743).</p>
 <div class="scrollt"><table>
-<caption class="tcap" style="caption-side:top;text-align:left"><b>Table 3.</b> Cross-validated performance of alternative model structures (repeated stratified five-fold, ten repeats).</caption>
+<caption class="tcap" style="caption-side:top;text-align:left"><b>Table 4.</b> Cross-validated performance of alternative model structures (repeated stratified five-fold, ten repeats).</caption>
 <thead><tr><th>Model</th><th class="n">CV AUC</th><th class="n">CV log-loss</th></tr></thead>
 <tbody>
 <tr><td>Multiplicative vulnerability model (Eq. 1–3)</td><td class="n">0.759 ± 0.027</td><td class="n">0.535</td></tr>
@@ -227,11 +240,11 @@ sub,sup{font-size:.72em}
 </tbody></table></div>
 
 <h3>3.5. Estimated weights</h3>
-<p>The estimated weights were 0.84 for spray timing (95% interval 0.04–1.00) and 0.50 for the weed mat (0.00–0.99) (Table 4): moving spray timing from the worst to the best level removes 84% of the infection pressure, and both practices at their best remove 92% (1 − 0.16 × 0.50). Within adaptive capacity, a Shapley decomposition attributed 72% to spray timing and 28% to the weed mat. The intervals are wide, so the estimates are best read as an ordering, timing before weed mat, rather than as exact magnitudes. The resulting vulnerability formula is</p>
+<p>The estimated weights were 0.84 for spray timing (95% interval 0.04–1.00) and 0.50 for the weed mat (0.00–0.99) (Table 5): moving spray timing from the worst to the best level removes 84% of the infection pressure, and both practices at their best remove 92% (1 − 0.16 × 0.50). Within adaptive capacity, a Shapley decomposition attributed 72% to spray timing and 28% to the weed mat. The intervals are wide, so the estimates are best read as an ordering, timing before weed mat, rather than as exact magnitudes. The resulting vulnerability formula is</p>
 <p class="eq">V = E<sub>eff</sub> × S × (1 − A), &nbsp; A = 1 − (1 − 0.84 a<sub>spray</sub>)(1 − 0.50 a<sub>mat</sub>)<span class="no">(4)</span></p>
 <p class="eq">E<sub>eff</sub> = E<sup>0.06</sup> · exp(1.49 · L · E) / max, &nbsp; S = exp(0.15 C + 0.41 N − 0.46 Z) / max<span class="no">(5)</span></p>
 <div class="scrollt"><table>
-<caption class="tcap" style="caption-side:top;text-align:left"><b>Table 4.</b> Maximum-likelihood estimates of the vulnerability model with 95% bootstrap intervals (300 resamples).</caption>
+<caption class="tcap" style="caption-side:top;text-align:left"><b>Table 5.</b> Maximum-likelihood estimates of the vulnerability model with 95% bootstrap intervals (300 resamples).</caption>
 <thead><tr><th>Component</th><th>Parameter</th><th class="n">Estimate</th><th class="n">95% interval</th><th>Interpretation</th></tr></thead>
 <tbody>
 <tr><td>Adaptive capacity</td><td>w, days since spray before rain</td><td class="n">0.84</td><td class="n">0.04–1.00</td><td>Share of infection pressure removed at best (≤2 days)</td></tr>
@@ -245,8 +258,23 @@ sub,sup{font-size:.72em}
 </tbody></table></div>
 
 <h3>3.6. Index performance and the equal-weight benchmark</h3>
-<p>On the training data, the index with effective exposure and sensitivity discriminated occurrence far better than simpler forms (AUC 0.839, against 0.634 for exposure × (1 − A) and 0.683 for exposure × S × (1 − A)). Mean adaptive capacity was lower on diseased fields (0.55) than on disease-free fields (0.73).</p>
-<div class="pending">[PENDING P2, P3] Cross-validated AUC and calibration of the final index, and comparison with the equal-weight index.</div>
+<p>On the training data, the index with effective exposure and sensitivity discriminated occurrence far better than simpler forms (AUC 0.839, against 0.634 for exposure × (1 − A) and 0.683 for exposure × S × (1 − A)); these training values are optimistic and are given only to compare forms. Mean adaptive capacity was lower on diseased fields (0.55) than on disease-free fields (0.73).</p>
+<p>Out of sample, the model probability reached AUC 0.774 ± 0.013 and the index V 0.771 ± 0.016 (Table 6). Repeating the adaptive-set selection inside each training fold changed nothing: spray timing and the weed mat (S9) were selected in all 50 training folds, so the full-pipeline estimates equal those of the fixed specification. Both indices with equal weights discriminated clearly worse (AUC 0.711 multiplicative, 0.718 additive). The out-of-fold Brier score was 0.173, against 0.203 for a constant prediction at the observed rate. Calibration-in-the-large was good (intercept 0.01), but the calibration slope of 0.75 shows that predictions were somewhat too extreme: the top fifth of fields had a mean predicted probability of 0.71 and an observed rate of 0.54 (Fig. 6).</p>
+<div class="scrollt"><table>
+<caption class="tcap" style="caption-side:top;text-align:left"><b>Table 6.</b> Discrimination and calibration of the vulnerability index. Cross-validated values are mean ± SD of out-of-fold results over ten repeats of five-fold cross-validation; equal-weight indices have no fitted parameters.</caption>
+<thead><tr><th>Index</th><th class="n">AUC</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td>Estimated weights, model probability P</td><td class="n">0.774 ± 0.013</td><td>Out-of-fold; Brier 0.173 (null 0.203); calibration slope 0.75</td></tr>
+<tr><td>Estimated weights, index V = E<sub>eff</sub> × S × (1 − A)</td><td class="n">0.771 ± 0.016</td><td>Out-of-fold</td></tr>
+<tr><td>Full pipeline (adaptive set re-selected in each fold)</td><td class="n">0.774 ± 0.013</td><td>S9 selected in 50 of 50 folds</td></tr>
+<tr><td>Equal weights, multiplicative E × S<sub>eq</sub> × (1 − A<sub>eq</sub>)</td><td class="n">0.711</td><td>No fitted parameters</td></tr>
+<tr><td>Equal weights, additive mean(E, S<sub>eq</sub>, 1 − A<sub>eq</sub>)</td><td class="n">0.718</td><td>No fitted parameters</td></tr>
+<tr><td>Estimated weights, training data</td><td class="n">0.839</td><td>Optimistic; for reference</td></tr>
+</tbody></table></div>
+<figure>
+<img src="figures/fig6_calibration.png" alt="Calibration plot of observed occurrence rate against out-of-fold predicted probability in five groups, with the diagonal for perfect calibration.">
+<figcaption><b>Fig. 6.</b> Calibration of out-of-fold occurrence probabilities, by fifths of predicted probability (averaged over ten repeats of five-fold cross-validation). The diagonal marks perfect calibration.</figcaption>
+</figure>
 
 <h3>3.7. Practice scenarios</h3>
 <p>With exposure set to 0.9 for all fields, the predicted occurrence probability under current practice was 38.9%; keeping the days since the last spray before rain at two or fewer lowered it by 18.2 pp, the weed mat by 6.5 pp and both by 22.8 pp (59%; 95% interval of the reduction 9.6–43.7 pp). The effect differed sharply with field history (Fig. 3). On fields with disease last year, current-practice risk rose from 24.7% at exposure 0.1 to 56.6% at 0.9, and both practices at their best lowered it to 24.8% at 0.9 (−31.8 pp). On fields without disease last year, risk stayed near 22–24% across exposure, and both practices lowered it by 15.5–16.9 pp. Moving a practice from its worst to its best level reduced risk most steeply between exposure 0 and 0.3, with little change above (Fig. 4).</p>
@@ -276,13 +304,13 @@ sub,sup{font-size:.72em}
 
 <h3>4.3. Estimated versus assigned weights</h3>
 <p>Indicator-based vulnerability indices are sensitive to the weighting scheme (Tate, 2012), and expert or equal weights leave that sensitivity untested. Estimating the weights inside a probability model of the outcome makes them interpretable (shares of infection pressure removed), testable (bootstrap intervals, likelihood-ratio tests) and comparable to alternatives. Here, the estimated structure also showed that the originally proposed form, exposure × (1 − adaptive capacity), discriminated poorly (AUC 0.63), while the estimated form reached 0.84 on the training data.</p>
-<div class="pending">[PENDING P2] Discussion of the equal-weight comparison.</div>
+<p>The equal-weight benchmark makes the gain concrete. With the same indicators and the same directions, equal weights gave AUC 0.71–0.72, while estimated weights gave 0.77 out of sample. Most of the difference comes from two features that equal weighting cannot express: the inoculum-dependent effect of exposure, and the unequal contribution of the two practices (spray timing weighted about twice the weed mat). The data-based check of the sensitivity set also shows the limits of a priori reasoning: two components with plausible pathways, continuous cropping and a nearby pepper field, added little in this sample, which would have gone unnoticed with assigned weights.</p>
 
 <h3>4.4. Roles of machine learning and statistical modelling</h3>
 <p>ML was useful for establishing that occurrence is predictable and for proposing candidates among many correlated variables, but taking its ranking at face value would have led to the worst adaptive-capacity set (S2). Random forests spread importance among redundant variables and tend to rate binary variables low, so SHAP rankings identify which group of variables matters rather than which independent components to keep. The pipeline therefore used ML for screening and a structured model, with criteria fixed in advance, for selection, effect sizes and scenarios; the Shapley decomposition was then used to interpret the statistical model itself.</p>
 
 <h3>4.5. Limitations</h3>
-<p>First, the data come from a single season and 40 occurrence events, so the weight intervals are wide (the weed-mat interval reaches zero) and validation is internal; the framework should be re-estimated as data from further seasons and regions become available. Second, the survey is observational: the scenario reductions are associations predicted by the model, not causal effects, and growers who adopt good timing may differ in other ways. Third, fungicide timing and other practices were self-reported. Fourth, farm size acted as an adjustment whose mechanism (e.g. management organisation or professional spraying) cannot be identified from these data. Fifth, a small number of weather variables added modest information beyond the exposure index; a refined exposure index could capture it.</p>
+<p>First, the data come from a single season and 40 occurrence events, so the weight intervals are wide (the weed-mat interval reaches zero) and validation is internal; the framework should be re-estimated as data from further seasons and regions become available. Second, the survey is observational: the scenario reductions are associations predicted by the model, not causal effects, and growers who adopt good timing may differ in other ways. Third, fungicide timing and other practices were self-reported. Fourth, farm size acted as an adjustment whose mechanism (e.g. management organisation or professional spraying) cannot be identified from these data. Fifth, a small number of weather variables added modest information beyond the exposure index; a refined exposure index could capture it. Sixth, the calibration slope of 0.75 indicates some overfitting, so predicted probabilities at the high end should be shrunk toward the mean, for example by recalibration, before they are used as absolute risks.</p>
 
 <h3>4.6. Implications for farm advice</h3>
 <p>The framework yields field-specific advice. Fields with anthracnose in the previous season and high exposure carry the highest risk and gain most from adaptive practices: keeping fungicide cover in place shortly before forecast rain and using a weed mat could lower their predicted occurrence probability by about 32 percentage points. Because the index is computed from a few routinely collected variables, it can be used for farm self-assessment and for prioritising extension visits.</p>
