@@ -2,7 +2,7 @@
 
 Two panels (farms with / without anthracnose last year) on one shared y-axis; x = exposure 0.1 / 0.5 / 0.9.
 Current practice = neutral baseline with its 95% band; three improved-practice scenarios in categorical slots 1–3.
-Values are the g-computation results of the vulnerability analysis (report Section 06).
+Values are the g-computation results of the vulnerability model on the final data (results_rta).
 
 Usage: python scenario_chart.py <output prefix>
 """
@@ -16,16 +16,16 @@ import matplotlib.pyplot as plt  # noqa: E402
 E = [0.1, 0.5, 0.9]
 DATA = {
     "Farms with anthracnose last year": {
-        "Current practice": ([24.7, 39.8, 56.6], [(17.7, 35.9), (27.0, 52.0), (35.2, 73.2)]),
-        "Spray ≤ 2 days before rain": [10.4, 19.3, 32.3],
-        "Use weed mat": [18.7, 31.8, 47.7],
-        "Both at best": [7.5, 14.3, 24.8],
+        "Current practice": ([24.7, 39.2, 54.7], [(17.4, 36.5), (26.9, 52.1), (34.0, 72.2)]),
+        "Spray ≤ 2 days before rain": [7.5, 13.9, 23.4],
+        "Use weed mat": [18.1, 30.4, 44.9],
+        "Both at best": [5.2, 9.7, 16.9],
     },
     "Farms without anthracnose last year": {
-        "Current practice": ([22.0, 23.7, 24.3], [(12.8, 30.4), (14.5, 35.2), (15.7, 40.9)]),
-        "Spray ≤ 2 days before rain": [9.0, 9.9, 10.2],
-        "Use weed mat": [16.5, 17.9, 18.4],
-        "Both at best": [6.5, 7.2, 7.4],
+        "Current practice": ([22.1, 24.0, 24.7], [(13.0, 30.5), (14.8, 35.8), (15.4, 40.9)]),
+        "Spray ≤ 2 days before rain": [6.5, 7.2, 7.5],
+        "Use weed mat": [16.1, 17.6, 18.1],
+        "Both at best": [4.5, 5.0, 5.2],
     },
 }
 # reference palette, light mode: neutral baseline + categorical slots 1–3 (validated)
