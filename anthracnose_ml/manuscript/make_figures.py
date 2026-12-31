@@ -5,7 +5,7 @@
   fig3_scenarios        g-computation scenarios by disease last year                      vulnerability/vulnerability.json
   fig4_effect_curve     reduction in occurrence probability, worst → best practice         vulnerability/vulnerability.json
   fig5_shapley          mean |probability-scale Shapley value| of the vulnerability model  vulnerability/vulnerability.json
-  fig6_calibration      calibration of out-of-fold probabilities                           ms/ms_analyses.json
+  fig6_calibration      calibration: 2026 out-of-fold and 2025 temporal validation         ms/ms_analyses.json, external_2025/
 
 Usage: python make_figures.py [results folder]   (run from anthracnose_ml/manuscript)
 """
@@ -121,18 +121,24 @@ def main(rd):
     if os.path.exists(ms):
         r = json.load(open(ms))["P2_P3"]
         b, cal = r["calib_bins"], r["fixed_P_calibration"]
-        fig, ax = plt.subplots(figsize=(4.8, 4.6), facecolor="white")
+        ext = os.path.join(rd, "external_2025", "external_2025.json")
+        ex = json.load(open(ext)) if os.path.exists(ext) else None
+        fig, ax = plt.subplots(figsize=(5.4, 5.0), facecolor="white")
         ax.plot([0, 1], [0, 1], color=GRID, lw=1.5, zorder=1)
-        ax.plot([x["pred"] for x in b], [x["obs"] for x in b], color="#2a78d6", lw=2, marker="o", ms=8, mec="white", mew=1.5, zorder=3)
-        for x in b:
-            ax.annotate(f"n={x['n']}", (x["pred"], x["obs"]), xytext=(6, -12), textcoords="offset points", fontsize=9, color=INK2)
-        top = max(0.8, max(max(x["pred"], x["obs"]) for x in b) + 0.05)
+        series = [("2026, out-of-fold", b, "#2a78d6", "o",
+                   f"AUC {r['oof_auc']['fixed_P'][0]:.2f} · slope {cal['slope']:.2f}")]
+        if ex:
+            series.append(("2025, temporal validation", ex["calib_bins"], "#eb6834", "s",
+                           f"AUC {ex['all']['AUC']:.2f} · slope {ex['all']['cal_slope']:.2f}"))
+        top = max(0.8, max(max(x["pred"], x["obs"]) for _, bb, *_ in series for x in bb) + 0.05)
+        for i, (lab, bb, c, mk, note) in enumerate(series):
+            ax.plot([x["pred"] for x in bb], [x["obs"] for x in bb], color=c, lw=2, marker=mk, ms=8, mec="white", mew=1.5,
+                    zorder=3)
+            ax.text(0.03, top - 0.05 - 0.085 * i, f"{lab}\n{note}", fontsize=9.5, color=c, va="top", fontweight="bold")
         ax.set_xlim(0, top)
         ax.set_ylim(0, top)
-        ax.set_xlabel("Predicted occurrence probability (out-of-fold)")
+        ax.set_xlabel("Predicted occurrence probability")
         ax.set_ylabel("Observed occurrence rate")
-        ax.text(0.03, top - 0.06, f"AUC {r['oof_auc']['fixed_P'][0]:.2f} · Brier {cal['brier']:.3f}\ncalibration slope {cal['slope']:.2f}",
-                fontsize=10, color=INK, va="top")
         ax.grid(color=GRID, lw=0.8)
         ax.set_axisbelow(True)
         ax.tick_params(length=0)
