@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pepperAnthracnoseRisk v3.0 출력 설명서</title>
+<style>
+  :root{
+    color-scheme: light;
+    --surface-0:#fafafa; --surface-1:#ffffff; --line:#e4e4e4; --line-2:#efefef;
+    --text-primary:#191919; --text-secondary:#666666;
+    --series-1:#257de0; --series-2:#f47230;
+    --accent-bg:#f3f7fd; --warn-bg:#fdf4ee;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:where(:not([data-theme="light"])){
+      color-scheme: dark;
+      --surface-0:#111111; --surface-1:#191919; --line:#2f2f2f; --line-2:#262626;
+      --text-primary:#efefef; --text-secondary:#9c9c9c;
+      --series-1:#338ced; --series-2:#e76624;
+      --accent-bg:#17212e; --warn-bg:#2a1f16;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--surface-0);color:var(--text-primary);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+    font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:980px;margin:0 auto;padding:48px 28px 96px}
+  header{border-bottom:1px solid var(--line);padding-bottom:22px;margin-bottom:38px}
+  h1{font-size:27px;line-height:1.35;margin:0 0 8px;letter-spacing:-.01em}
+  .sub{color:var(--text-secondary);font-size:14px;margin:0}
+  h2{font-size:19px;margin:52px 0 14px;letter-spacing:-.01em;
+     padding-top:16px;border-top:1px solid var(--line-2)}
+  h2:first-of-type{border-top:none}
+  h3{font-size:15.5px;margin:28px 0 8px}
+  p{margin:0 0 12px}
+  code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+  code{background:var(--line-2);padding:1px 5px;border-radius:4px}
+  pre{background:var(--surface-1);border:1px solid var(--line);border-radius:9px;
+      padding:15px 17px;overflow-x:auto;margin:14px 0;font-size:13px;line-height:1.65}
+  pre code{background:none;padding:0}
+  table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13.5px;
+        background:var(--surface-1);border:1px solid var(--line);border-radius:9px;overflow:hidden}
+  th{text-align:left;font-weight:600;font-size:12.5px;color:var(--text-secondary);
+     padding:9px 11px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:8px 11px;border-bottom:1px solid var(--line-2);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  td.u{color:var(--text-secondary);white-space:nowrap;font-size:12.5px}
+  td.d{color:var(--text-secondary);font-size:12.5px}
+  td.b{font-weight:650}
+  tr.reset td{background:var(--warn-bg)}
+  .yes{color:var(--series-2);font-weight:700}
+  .no{color:var(--text-secondary)}
+  .note{background:var(--accent-bg);border-left:3px solid var(--series-1);
+        padding:13px 16px;border-radius:0 7px 7px 0;margin:16px 0;font-size:14px}
+  .note strong{font-weight:650}
+  .warnbox{background:var(--warn-bg);border-left:3px solid var(--series-2);
+        padding:13px 16px;border-radius:0 7px 7px 0;margin:16px 0;font-size:14px}
+  .flow{background:var(--surface-1);border:1px solid var(--line);border-radius:10px;
+        padding:20px;margin:18px 0;font-size:13.5px;line-height:2.0}
+  .flow .step{display:flex;gap:12px;align-items:baseline}
+  .flow .k{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:var(--series-1);
+           min-width:148px;font-weight:650}
+  .flow .arrow{color:var(--text-secondary);padding-left:8px;font-size:12px}
+  figure{margin:18px 0;background:var(--surface-1);border:1px solid var(--line);
+         border-radius:10px;padding:16px 10px 10px}
+  figcaption{color:var(--text-secondary);font-size:12.5px;padding:2px 8px 8px;line-height:1.6}
+  svg{display:block;width:100%;height:auto;overflow:visible}
+  .grid{stroke:var(--line);stroke-width:1}
+  .ytick,.xtick{fill:var(--text-secondary);font-size:11px;font-family:inherit}
+  .ytick{text-anchor:end}.xtick{text-anchor:middle}
+  .airline{fill:none;stroke:var(--series-1);stroke-width:2;stroke-linejoin:round}
+  .thrline{stroke:var(--text-secondary);stroke-width:1;stroke-dasharray:3 3;opacity:.75}
+  .cnt{fill:var(--series-2)}
+  .lbl{font-size:12px;font-weight:600;font-family:inherit}
+  .lbl.a{fill:var(--series-1)}.lbl.b{fill:var(--series-2)}
+  .thrlbl{fill:var(--text-secondary);font-size:11px}
+  .cross{stroke:var(--text-secondary);stroke-width:1;opacity:.5}
+  .dot{fill:var(--series-1);stroke:var(--surface-1);stroke-width:2}
+  .tip{position:absolute;pointer-events:none;background:var(--surface-1);
+       border:1px solid var(--line);border-radius:7px;padding:7px 10px;font-size:12.5px;
+       box-shadow:0 3px 14px rgba(0,0,0,.14);white-space:nowrap;opacity:0;transition:opacity .08s}
+  .chartbox{position:relative}
+  details{margin:12px 0;font-size:14px}
+  summary{cursor:pointer;color:var(--series-1);font-size:13.5px;font-weight:600;padding:4px 0}
+  footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);
+         color:var(--text-secondary);font-size:12.5px;line-height:1.8}
+  @media print{
+    body{background:#fff} .wrap{padding:0;max-width:none}
+    h2{page-break-after:avoid} table,figure{page-break-inside:avoid}
+    details{display:block} details summary{display:none}
+    details>*{display:block !important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>pepperAnthracnoseRisk v3.0 &mdash; 출력 설명서</h1>
+  <p class="sub">고추탄저병 기상위험도 모형의 산출물 구조 · 열 정의 · 계산 예시<br>
+  Ahn <i>et al.</i> (2008) 예찰모형 기반 · 2026-12-31</p>
+</header>
+
+<h2>1. 요약 &mdash; 출력은 두 개다</h2>
+<p>이 모형은 성격이 전혀 다른 두 가지 결과를 만든다. 함수도 서로 다르므로, 한 번의 호출로
+둘이 같이 나오지는 않는다.</p>
+
+<table>
+<tr><th style="width:28%"></th><th style="width:36%">① 시간별 감염위험</th><th style="width:36%">② 생육기 기상위험도</th></tr>
+<tr><td class="b">함수</td><td class="mono">pepperAnthracnoseRisk3()</td><td class="mono">pa_weather_risk()</td></tr>
+<tr><td class="b">형태</td><td>data.frame (2,664행 × 14열)</td><td>스칼라 1개</td></tr>
+<tr><td class="b">핵심 값</td><td><code>IR</code>, <code>ACCIR</code>(= AIR)</td><td><code>AIRs</code></td></tr>
+<tr><td class="b">시간 해상도</td><td>1시간</td><td>지점·연도당 1개</td></tr>
+<tr><td class="b">용도</td><td>방제 타이밍 판정</td><td>지점 간 기상위험 비교</td></tr>
+<tr><td class="b">임계</td><td><code>AIR &gt; 3</code> (포장검증값)</td><td><code>AIR &gt; 0.45</code> (지표 산출용)</td></tr>
+<tr><td class="b">출처</td><td>Ahn <i>et al.</i> (2008) 원 모형</td><td>본 연구의 신규 지표</td></tr>
+</table>
+
+<div class="warnbox"><strong>AIR 과 AIRs 는 다른 값이다.</strong> AIR 은 매시 갱신되는 <em>시계열</em>로
+6시간 건조마다 0 으로 초기화되므로 계절 전체로 쌓이지 않는다(아래 예시 지점에서 한 시즌 51회 초기화,
+최댓값 8.13). AIRs 는 그 AIR 을 <em>게이트로만</em> 써서 IR 을 합산한 계절 요약값이다
+(같은 지점 33.37). 더해지는 것은 IR 이며, AIR 값 자체는 합산되지 않는다.</div>
+
+<h2>2. 산출 흐름</h2>
+<div class="flow">
+  <div class="step"><span class="k">입력</span><span>시간별 기온 <code>ta</code> · 상대습도 <code>hm</code> · 강우 <code>rn_60m</code></span></div>
+  <div class="arrow">↓</div>
+  <div class="step"><span class="k">wet</span><span>엽면습윤 판정 &mdash; RH ≥ 90 % 또는 강우 &gt; 0 → 1, 아니면 0</span></div>
+  <div class="arrow">↓</div>
+  <div class="step"><span class="k">BW = Wt</span><span>요구 습윤시간 = 25.108 − 0.659 · T</span></div>
+  <div class="arrow">↓</div>
+  <div class="step"><span class="k">IR</span><span>시간별 감염위험 = wet / Wt &nbsp;(단, T ∉ [20, 33] 이면 0)</span></div>
+  <div class="arrow">↓</div>
+  <div class="step"><span class="k">ACCIR = AIR</span><span>누적 &mdash; 연속 건조 6시간이면 0 으로 초기화</span></div>
+  <div class="arrow">↓</div>
+  <div class="step"><span class="k">AIRs</span><span>AIR &gt; 0.45 인 시각의 IR 합 (07/01 ~ 08/15)</span></div>
+  <div class="arrow">↓</div>
+  <div class="step"><span class="k">(선택) 0~1</span><span>AIRs / 44.56 &mdash; min-max 정규화</span></div>
+</div>
+<p>①은 <code>IR</code>·<code>ACCIR</code> 단계까지를, ②는 <code>AIRs</code> 단계를 담당한다.</p>
+
+<h2>3. 출력 ① &mdash; 시간별 결과표</h2>
+<p><code>pepperAnthracnoseRisk3(wth)</code> 가 돌려주는 data.frame 의 열이다.</p>
+<table>
+<tr><th>열 이름</th><th>단위</th><th>내용</th><th>비고</th></tr>
+<tr><td class="mono">datetime</td><td class="u">POSIXct</td><td>일시</td><td class="d"></td></tr><tr><td class="mono">year, mon, day, hr</td><td class="u">정수</td><td>연·월·일·시</td><td class="d">구동기간 선택에 사용</td></tr><tr><td class="mono">temp</td><td class="u">°C</td><td>해당 시각 기온</td><td class="d">Wt 계산 입력</td></tr><tr><td class="mono">wet</td><td class="u">0/1</td><td>엽면습윤 판정</td><td class="d">RH ≥ 90 % 또는 강우 &gt; 0</td></tr><tr><td class="mono">BW</td><td class="u">시간</td><td>요구 습윤시간 <i>Wt</i></td><td class="d">25.108 − 0.659·T</td></tr><tr><td class="mono">IR</td><td class="u">무차원</td><td><b>시간별 감염위험</b></td><td class="d">wet / Wt. 습윤이면 0.08~0.14</td></tr><tr><td class="mono">ACCDRH</td><td class="u">시간</td><td>연속 건조시간</td><td class="d">6 도달 시 초기화 발동</td></tr><tr><td class="mono">ACCIR</td><td class="u">무차원</td><td><b>누적 감염위험 (AIR)</b></td><td class="d">6시간 건조 시 0 으로 초기화</td></tr><tr><td class="mono">dailyMaxACCIR</td><td class="u">무차원</td><td>그날의 AIR 최댓값</td><td class="d">일별 요약용</td></tr><tr><td class="mono">warning</td><td class="u">TRUE/FALSE</td><td>방제 경보</td><td class="d">AIR &gt; 3 (Ahn et al. 2008 검증 임계)</td></tr><tr><td class="mono">outOfRange</td><td class="u">TRUE/FALSE</td><td>유효 온도범위 밖</td><td class="d">습윤이나 T ∉ [20, 33] 이라 IR = 0 처리</td></tr>
+</table>
+<p><code>temp_mode = "wet_mean"</code> 로 두면 습윤기간 평균기온 <code>wetTavg</code> 열이 추가된다
+(기본값은 해당 시각 기온).</p>
+
+<h3>일별 요약</h3>
+<p><code>summarize_daily_risk(res)</code> 는 같은 결과를 일 단위로 접는다 &mdash;
+<code>date</code>, <code>dailyMaxACCIR</code>, <code>dailySumIR</code>, <code>wetHours</code>, <code>warning</code>.</p>
+
+<h2>4. 출력 ② &mdash; 기상위험도 AIRs</h2>
+<pre><code>AIRs = Σ IR(t),  단 AIR(t) &gt; 0.45 인 시각만,  07/01 ~ 08/15</code></pre>
+<p>무차원이며 값이 클수록 탄저병 감염에 유리한 기상조건을 뜻한다. 2025 ~ 2026년 265 지점-연도에서
+<strong>1.64 ~ 44.56</strong> 범위였다(중앙값 2025년 29.19 / 2026년 26.99).</p>
+<pre><code>pa_weather_risk(res)              # 33.373
+pa_weather_risk(res, raw = TRUE)  # $AIRs $hours $days $period $ir_thr</code></pre>
+
+<div class="note"><strong>임계 0.45 를 0 으로 두면 안 된다.</strong> 임계가 없으면 모든 IR 이 합산되어
+AIR 을 거치지 않게 되고, 그 결과 <strong>6시간 건조 초기화가 계산에서 완전히 사라진다</strong>
+(265 지점 전수 대조에서 초기화 유무에 따른 차이가 정확히 0). 즉 임계는 Kang <i>et al.</i> (2010) 의
+핵심 규칙을 지표에 살려 두는 장치이며, 함수는 <code>ir_thr = 0</code> 을 오류로 거부한다.
+임계값 자체에는 둔감하다 &mdash; 0.4 ~ 0.6 사이 값들의 순위상관은 ρ ≥ 0.996 이다.</div>
+
+<h2>5. 계산 예시 &mdash; 실제 자료</h2>
+<p>2025년 Y25O004 지점의 7월 19 ~ 20일. 강우를 동반한 습윤이 이어지며 AIR 이 8.131 까지 쌓이다가,
+비가 그친 뒤 <strong>연속 건조 6시간째에 0 으로 초기화</strong>되는 구간이다.</p>
+<table>
+<tr><th>일시</th><th>기온</th><th>RH</th><th>강우</th><th>wet</th><th>BW (Wt)</th><th>IR</th><th>건조h</th><th>AIR</th><th>집계</th></tr>
+<tr><td class="mono">2025-07-19 20:00</td><td class="n">24.4</td><td class="n">95</td><td class="n">0.0</td><td class="n">1</td><td class="n">9.028</td><td class="n">0.1108</td><td class="n">0</td><td class="n b">6.643</td><td class="n"><span class="yes">O</span></td></tr><tr><td class="mono">2025-07-19 23:00</td><td class="n">23.8</td><td class="n">98</td><td class="n">3.7</td><td class="n">1</td><td class="n">9.424</td><td class="n">0.1061</td><td class="n">0</td><td class="n b">6.965</td><td class="n"><span class="yes">O</span></td></tr><tr><td class="mono">2025-07-20 03:00</td><td class="n">23.5</td><td class="n">98</td><td class="n">49.5</td><td class="n">1</td><td class="n">9.621</td><td class="n">0.1039</td><td class="n">0</td><td class="n b">7.386</td><td class="n"><span class="yes">O</span></td></tr><tr><td class="mono">2025-07-20 09:00</td><td class="n">24.1</td><td class="n">98</td><td class="n">0.0</td><td class="n">1</td><td class="n">9.226</td><td class="n">0.1084</td><td class="n">0</td><td class="n b">8.011</td><td class="n"><span class="yes">O</span></td></tr><tr><td class="mono">2025-07-20 10:00</td><td class="n">25.5</td><td class="n">94</td><td class="n">0.0</td><td class="n">1</td><td class="n">8.303</td><td class="n">0.1204</td><td class="n">0</td><td class="n b">8.131</td><td class="n"><span class="yes">O</span></td></tr><tr><td class="mono">2025-07-20 11:00</td><td class="n">27.5</td><td class="n">84</td><td class="n">0.0</td><td class="n">0</td><td class="n">6.985</td><td class="n">0.0000</td><td class="n">1</td><td class="n b">8.131</td><td class="n"><span class="yes">O</span></td></tr><tr><td class="mono">2025-07-20 13:00</td><td class="n">29.6</td><td class="n">68</td><td class="n">0.0</td><td class="n">0</td><td class="n">5.602</td><td class="n">0.0000</td><td class="n">3</td><td class="n b">8.131</td><td class="n"><span class="yes">O</span></td></tr><tr><td class="mono">2025-07-20 15:00</td><td class="n">30.9</td><td class="n">66</td><td class="n">0.0</td><td class="n">0</td><td class="n">4.745</td><td class="n">0.0000</td><td class="n">5</td><td class="n b">8.131</td><td class="n"><span class="yes">O</span></td></tr><tr class="reset"><td class="mono">2025-07-20 16:00</td><td class="n">31.5</td><td class="n">61</td><td class="n">0.0</td><td class="n">0</td><td class="n">4.349</td><td class="n">0.0000</td><td class="n">6</td><td class="n b">0.000</td><td class="n"><span class="no">·</span></td></tr><tr><td class="mono">2025-07-20 17:00</td><td class="n">31.2</td><td class="n">60</td><td class="n">0.0</td><td class="n">0</td><td class="n">4.547</td><td class="n">0.0000</td><td class="n">7</td><td class="n b">0.000</td><td class="n"><span class="no">·</span></td></tr>
+</table>
+<figcaption>단위 &mdash; 기온 °C, RH %, 강우 mm, BW·건조h 시간. 주황색 행은 초기화가 일어난 시각(건조 6시간 도달).
+「집계」는 그 시각의 IR 이 AIRs 에 더해지는지 여부(AIR &gt; 0.45).
+중간 행은 지면상 생략했다.</figcaption>
+
+<div class="note">읽는 법 &mdash; 11시부터 습윤이 끝나 <code>IR = 0</code> 이 되지만 <strong>AIR 은 8.131 을
+그대로 유지</strong>한다. 건조시간이 6에 도달하는 16시에 비로소 0 이 된다. 즉 건조가 시작되자마자
+지워지는 것이 아니라, 6시간을 버틴 뒤에 초기화된다.</div>
+
+<h2>6. AIR 궤적 &mdash; 반복되는 초기화</h2>
+<figure>
+  <div class="chartbox">
+  <svg viewBox="0 0 880 280" role="img" aria-label="AIR 시계열과 집계 대상 시각">
+    <line class="grid" x1="58" y1="224.0" x2="808" y2="224.0"/><text class="ytick" x="50" y="228.0">0</text><line class="grid" x1="58" y1="155.3" x2="808" y2="155.3"/><text class="ytick" x="50" y="159.3">3</text><line class="grid" x1="58" y1="86.7" x2="808" y2="86.7"/><text class="ytick" x="50" y="90.7">6</text><line class="grid" x1="58" y1="18.0" x2="808" y2="18.0"/><text class="ytick" x="50" y="22.0">9</text>
+    <line class="grid" x1="58.0" y1="18" x2="58.0" y2="224"/><text class="xtick" x="58.0" y="242">7/20</text><line class="grid" x1="146.5" y1="18" x2="146.5" y2="224"/><text class="xtick" x="146.5" y="242">7/22</text><line class="grid" x1="234.9" y1="18" x2="234.9" y2="224"/><text class="xtick" x="234.9" y="242">7/24</text><line class="grid" x1="323.4" y1="18" x2="323.4" y2="224"/><text class="xtick" x="323.4" y="242">7/26</text><line class="grid" x1="411.8" y1="18" x2="411.8" y2="224"/><text class="xtick" x="411.8" y="242">7/28</text><line class="grid" x1="500.3" y1="18" x2="500.3" y2="224"/><text class="xtick" x="500.3" y="242">7/30</text><line class="grid" x1="632.9" y1="18" x2="632.9" y2="224"/><text class="xtick" x="632.9" y="242">8/2</text><line class="grid" x1="721.4" y1="18" x2="721.4" y2="224"/><text class="xtick" x="721.4" y="242">8/4</text>
+    <line class="thrline" x1="58" y1="213.7" x2="808" y2="213.7"/>
+    <text class="thrlbl" x="816" y="217.7" text-anchor="start">임계 0.45</text>
+    <polyline class="airline" points="58.0,62.1 59.8,59.7 61.7,57.3 63.5,54.9 65.4,52.6 67.2,50.2 69.1,47.9 70.9,45.5 72.7,43.1 74.6,40.6 76.4,37.9 78.3,37.9 80.1,37.9 82.0,37.9 83.8,37.9 85.6,37.9 87.5,224.0 89.3,224.0 91.2,224.0 93.0,224.0 94.9,224.0 96.7,224.0 98.5,221.4 100.4,218.9 102.2,216.4 104.1,214.0 105.9,211.5 107.8,209.1 109.6,206.7 111.4,204.3 113.3,201.9 115.1,199.4 117.0,196.8 118.8,196.8 120.7,196.8 122.5,196.8 124.3,196.8 126.2,196.8 128.0,224.0 129.9,224.0 131.7,224.0 133.6,224.0 135.4,224.0 137.2,224.0 139.1,224.0 140.9,224.0 142.8,224.0 144.6,221.3 146.5,218.6 148.3,215.9 150.1,213.2 152.0,210.6 153.8,208.0 155.7,205.5 157.5,202.9 159.4,200.2 161.2,200.2 163.0,200.2 164.9,200.2 166.7,200.2 168.6,200.2 170.4,224.0 172.3,224.0 174.1,224.0 175.9,224.0 177.8,224.0 179.6,224.0 181.5,224.0 183.3,224.0 185.1,224.0 187.0,224.0 188.8,224.0 190.7,221.6 192.5,219.2 194.4,216.9 196.2,214.7 198.0,212.5 199.9,210.3 201.7,208.1 203.6,205.8 205.4,203.4 207.3,203.4 209.1,203.4 210.9,203.4 212.8,203.4 214.6,203.4 216.5,224.0 218.3,224.0 220.2,224.0 222.0,224.0 223.8,224.0 225.7,224.0 227.5,224.0 229.4,224.0 231.2,224.0 233.1,221.3 234.9,218.7 236.7,216.2 238.6,213.8 240.4,211.4 242.3,209.1 244.1,206.8 246.0,204.4 247.8,202.0 249.6,199.4 251.5,199.4 253.3,199.4 255.2,199.4 257.0,199.4 258.9,199.4 260.7,224.0 262.5,224.0 264.4,224.0 266.2,224.0 268.1,224.0 269.9,224.0 271.8,224.0 273.6,224.0 275.4,224.0 277.3,221.2 279.1,218.5 281.0,216.0 282.8,213.6 284.7,211.2 286.5,208.9 288.3,206.7 290.2,204.4 292.0,201.9 293.9,199.4 295.7,199.4 297.6,199.4 299.4,199.4 301.2,199.4 303.1,199.4 304.9,224.0 306.8,224.0 308.6,224.0 310.5,224.0 312.3,224.0 314.1,224.0 316.0,224.0 317.8,224.0 319.7,224.0 321.5,224.0 323.4,221.3 325.2,218.8 327.0,216.3 328.9,213.9 330.7,211.4 332.6,209.1 334.4,206.7 336.3,204.1 338.1,204.1 339.9,204.1 341.8,204.1 343.6,204.1 345.5,204.1 347.3,224.0 349.2,224.0 351.0,224.0 352.8,224.0 354.7,224.0 356.5,224.0 358.4,224.0 360.2,224.0 362.1,224.0 363.9,224.0 365.7,224.0 367.6,224.0 369.4,221.3 371.3,218.7 373.1,216.1 375.0,213.6 376.8,211.2 378.6,208.7 380.5,206.0 382.3,206.0 384.2,206.0 386.0,206.0 387.9,206.0 389.7,206.0 391.5,224.0 393.4,224.0 395.2,224.0 397.1,224.0 398.9,224.0 400.8,224.0 402.6,224.0 404.4,224.0 406.3,224.0 408.1,224.0 410.0,224.0 411.8,224.0 413.7,221.3 415.5,218.6 417.3,216.0 419.2,213.5 421.0,211.0 422.9,208.6 424.7,205.8 426.6,205.8 428.4,205.8 430.2,205.8 432.1,205.8 433.9,205.8 435.8,224.0 437.6,224.0 439.4,224.0 441.3,224.0 443.1,224.0 445.0,224.0 446.8,224.0 448.7,224.0 450.5,224.0 452.3,224.0 454.2,224.0 456.0,224.0 457.9,224.0 459.7,224.0 461.6,221.4 463.4,219.0 465.2,216.5 467.1,214.1 468.9,214.1 470.8,214.1 472.6,214.1 474.5,214.1 476.3,214.1 478.1,224.0 480.0,224.0 481.8,224.0 483.7,224.0 485.5,224.0 487.4,224.0 489.2,224.0 491.0,224.0 492.9,224.0 494.7,224.0 496.6,224.0 498.4,224.0 500.3,224.0 502.1,224.0 503.9,221.2 505.8,218.4 507.6,215.8 509.5,213.2 511.3,210.6 513.2,207.9 515.0,207.9 516.8,207.9 518.7,207.9 520.5,207.9 522.4,207.9 524.2,224.0 526.1,224.0 527.9,224.0 529.7,224.0 531.6,224.0 533.4,224.0 535.3,224.0 537.1,224.0 539.0,224.0 540.8,224.0 542.6,224.0 544.5,224.0 546.3,224.0 548.2,224.0 550.0,221.1 551.9,218.2 553.7,215.4 555.5,212.6 557.4,209.8 559.2,206.9 561.1,206.9 562.9,206.9 564.8,206.9 566.6,206.9 568.4,206.9 570.3,224.0 572.1,224.0 574.0,224.0 575.8,224.0 577.7,224.0 579.5,224.0 581.3,224.0 583.2,224.0 585.0,224.0 586.9,224.0 588.7,224.0 590.6,224.0 592.4,224.0 594.2,224.0 596.1,224.0 597.9,224.0 599.8,221.5 601.6,221.5 603.5,221.5 605.3,221.5 607.1,221.5 609.0,221.5 610.8,224.0 612.7,224.0 614.5,224.0 616.4,224.0 618.2,224.0 620.0,224.0 621.9,224.0 623.7,224.0 625.6,224.0 627.4,224.0 629.3,224.0 631.1,224.0 632.9,221.2 634.8,221.2 636.6,221.2 638.5,218.5 640.3,215.9 642.2,213.3 644.0,210.7 645.8,208.1 647.7,208.1 649.5,208.1 651.4,208.1 653.2,208.1 655.1,208.1 656.9,224.0 658.7,224.0 660.6,224.0 662.4,224.0 664.3,224.0 666.1,224.0 668.0,224.0 669.8,224.0 671.6,224.0 673.5,224.0 675.3,224.0 677.2,224.0 679.0,221.2 680.9,218.5 682.7,215.8 684.5,213.2 686.4,210.6 688.2,208.1 690.1,205.4 691.9,205.4 693.7,205.4 695.6,205.4 697.4,205.4 699.3,205.4 701.1,224.0 703.0,224.0 704.8,224.0 706.6,224.0 708.5,224.0 710.3,224.0 712.2,224.0 714.0,220.8 715.9,217.8 717.7,217.8 719.5,215.5 721.4,213.1 723.2,210.9 725.1,208.8 726.9,206.6 728.8,204.4 730.6,202.2 732.4,200.0 734.3,197.8 736.1,195.5 738.0,193.0 739.8,193.0 741.7,193.0 743.5,193.0 745.3,193.0 747.2,193.0 749.0,224.0 750.9,224.0 752.7,224.0 754.6,224.0 756.4,224.0 758.2,224.0 760.1,224.0 761.9,220.8 763.8,217.8 765.6,214.9 767.5,212.1 769.3,209.3 771.1,206.6 773.0,204.0 774.8,201.3 776.7,198.6 778.5,195.8 780.4,195.8 782.2,195.8 784.0,195.8 785.9,195.8 787.7,195.8 789.6,224.0 791.4,224.0 793.3,224.0 795.1,224.0 796.9,224.0 798.8,224.0 800.6,224.0 802.5,224.0 804.3,224.0 806.2,224.0 808.0,224.0"/>
+    <rect class="cnt" x="58.0" y="250" width="29.48" height="7" rx="1.5"/><rect class="cnt" x="105.9" y="250" width="22.11" height="7" rx="1.5"/><rect class="cnt" x="150.1" y="250" width="20.27" height="7" rx="1.5"/><rect class="cnt" x="198.0" y="250" width="18.43" height="7" rx="1.5"/><rect class="cnt" x="240.4" y="250" width="20.27" height="7" rx="1.5"/><rect class="cnt" x="282.8" y="250" width="22.11" height="7" rx="1.5"/><rect class="cnt" x="330.7" y="250" width="16.58" height="7" rx="1.5"/><rect class="cnt" x="375.0" y="250" width="16.58" height="7" rx="1.5"/><rect class="cnt" x="419.2" y="250" width="16.58" height="7" rx="1.5"/><rect class="cnt" x="509.5" y="250" width="14.74" height="7" rx="1.5"/><rect class="cnt" x="555.5" y="250" width="14.74" height="7" rx="1.5"/><rect class="cnt" x="642.2" y="250" width="14.74" height="7" rx="1.5"/><rect class="cnt" x="684.5" y="250" width="16.58" height="7" rx="1.5"/><rect class="cnt" x="721.4" y="250" width="27.64" height="7" rx="1.5"/><rect class="cnt" x="767.5" y="250" width="22.11" height="7" rx="1.5"/>
+    <text class="lbl a" x="87.4" y="41.9" text-anchor="start">AIR</text>
+    <text class="lbl b" x="58" y="271">집계 대상 시각</text>
+    <g id="hover" style="display:none">
+      <line class="cross" id="hx" y1="18" y2="224"/>
+      <circle class="dot" id="hd" r="4"/>
+    </g>
+    <rect id="hit" x="58" y="18" width="750" height="206" fill="transparent"/>
+  </svg>
+  <div class="tip" id="tip"></div>
+  </div>
+  <figcaption>Y25O004, 2025-07-20 ~ 08-05 (408시간). 세로축 AIR(무차원).
+  이 17일 동안만 <strong>17회 초기화</strong>되어, AIR 이 계절 누적값이 아님을 보여준다.
+  아래 주황색 띠는 IR 이 AIRs 에 합산되는 시각(AIR &gt; 0.45)이다.</figcaption>
+</figure>
+
+<details>
+  <summary>표로 보기 (일별 요약)</summary>
+  <table>
+  <tr><th>날짜</th><th>AIR 최댓값</th><th>습윤시간</th><th>집계 시간</th><th>IR 합</th></tr>
+  <tr><td>2025-07-20</td><td class="n">8.131</td><td class="n">13</td><td class="n">16</td><td class="n">1.166</td></tr><tr><td>2025-07-21</td><td class="n">1.189</td><td class="n">10</td><td class="n">12</td><td class="n">0.750</td></tr><tr><td>2025-07-22</td><td class="n">1.041</td><td class="n">8</td><td class="n">11</td><td class="n">0.685</td></tr><tr><td>2025-07-23</td><td class="n">0.902</td><td class="n">10</td><td class="n">10</td><td class="n">0.495</td></tr><tr><td>2025-07-24</td><td class="n">1.076</td><td class="n">10</td><td class="n">11</td><td class="n">0.629</td></tr><tr><td>2025-07-25</td><td class="n">1.076</td><td class="n">9</td><td class="n">12</td><td class="n">0.728</td></tr><tr><td>2025-07-26</td><td class="n">0.871</td><td class="n">8</td><td class="n">9</td><td class="n">0.427</td></tr><tr><td>2025-07-27</td><td class="n">0.787</td><td class="n">7</td><td class="n">9</td><td class="n">0.443</td></tr><tr><td>2025-07-28</td><td class="n">0.795</td><td class="n">7</td><td class="n">9</td><td class="n">0.447</td></tr><tr><td>2025-07-29</td><td class="n">0.431</td><td class="n">4</td><td class="n">0</td><td class="n">0.000</td></tr><tr><td>2025-07-30</td><td class="n">0.705</td><td class="n">6</td><td class="n">8</td><td class="n">0.345</td></tr><tr><td>2025-07-31</td><td class="n">0.748</td><td class="n">6</td><td class="n">8</td><td class="n">0.371</td></tr><tr><td>2025-08-01</td><td class="n">0.109</td><td class="n">1</td><td class="n">0</td><td class="n">0.000</td></tr><tr><td>2025-08-02</td><td class="n">0.697</td><td class="n">6</td><td class="n">8</td><td class="n">0.341</td></tr><tr><td>2025-08-03</td><td class="n">0.810</td><td class="n">10</td><td class="n">9</td><td class="n">0.454</td></tr><tr><td>2025-08-04</td><td class="n">1.353</td><td class="n">12</td><td class="n">15</td><td class="n">0.980</td></tr><tr><td>2025-08-05</td><td class="n">1.232</td><td class="n">8</td><td class="n">12</td><td class="n">0.834</td></tr>
+  </table>
+  <figcaption>이 17일 구간의 집계 시간 합계 159시간, IR 합계 9.095.
+  같은 지점의 07/01 ~ 08/15 전체 AIRs 는 33.373 이다.</figcaption>
+</details>
+
+<h2>7. 파라미터</h2>
+<table>
+<tr><th>인자</th><th>기본값</th><th>내용</th><th>근거</th></tr>
+<tr><td class="mono">rh_on</td><td class="n b">90 %</td><td>엽면습윤 판정 상대습도 임계</td><td class="d">Ahn et al. (2008) 의 RH &gt; 90 % 기준</td></tr><tr><td class="mono">rain_on</td><td class="n b">0 mm</td><td>강우 기반 습윤 판정</td><td class="d">강우가 있으면 습윤으로 간주</td></tr><tr><td class="mono">temp_range</td><td class="n b">20 ~ 33 °C</td><td>유효 온도범위</td><td class="d">Kang et al. (2010) 실험 온도범위. <b>본 연구의 추가</b></td></tr><tr><td class="mono">dry_reset</td><td class="n b">6 시간</td><td>연속 건조 초기화</td><td class="d">Kang et al. (2010) Eq. 7</td></tr><tr><td class="mono">start, end</td><td class="n b">07-01 ~ 08-15</td><td>AIRs 구동기간</td><td class="d">국내 발병 시기. <b>본 연구의 설정</b></td></tr><tr><td class="mono">ir_thr</td><td class="n b">0.45</td><td>AIRs 합산 대상 AIR 임계</td><td class="d"><b>본 연구의 설정.</b> 0 이면 건조 초기화가 무력화됨</td></tr><tr><td class="mono">mm_hi</td><td class="n b">44.56</td><td>0~1 정규화 상한</td><td class="d">265 지점-연도 관측 최댓값 올림</td></tr>
+</table>
+<div class="note"><strong>원 모형과 다른 점.</strong> 유효 온도범위, 구동기간, 합산 임계, 정규화 상한은
+본 연구에서 추가·설정한 값이다. 반대로 원 모형의 요소 중 <strong>강우 4 mm 초기화</strong>
+(Kang <i>et al.</i> 2010), <strong>강우 후 6시간 습윤 연장</strong>(Ahn <i>et al.</i> 2008),
+<strong>방제 임계 AIR &gt; 3</strong> 은 AIRs 산출에 쓰지 않는다. 논문 Methods 에 명시가 필요하다.</div>
+
+<h2>8. 사용법</h2>
+<pre><code>source("pepperAnthracnoseRisk_v3.R")
+
+# 입력: data_dt_str(YYYYMMDDHHMM), ta, hm, rn_60m 열을 가진 data.frame
+w   &lt;- read.csv("hourly_Y25O004.csv")
+res &lt;- pepperAnthracnoseRisk3(w)        # ① 시간별 (2,664행 × 14열)
+
+res$ACCIR                                # AIR 시계열
+res$warning                              # AIR &gt; 3 경보
+summarize_daily_risk(res)                    # 일별 요약
+
+pa_weather_risk(res)                     # ② AIRs           -> 33.373
+pa_minmax01(pa_weather_risk(res))        #   0~1 정규화      -> 0.74895
+pa_exposure3(res)                        #   위 두 줄을 한 번에
+
+pa_weather_risk_from_csv("hourly_Y25O004.csv")   # 파일에서 바로</code></pre>
+
+<h2>9. 주의사항</h2>
+<ul>
+<li><strong>두 임계를 섞지 말 것.</strong> <code>warning</code> 의 AIR &gt; 3 은 Ahn <i>et al.</i> (2008) 이
+포장시험으로 검증한 방제 경보 임계이고, AIRs 의 0.45 는 지표 산출용 게이트다. AIRs 집계에 임계 3 을 쓰면
+통합 결정계수가 0.48 떨어진다.</li>
+<li><strong>엽면습윤은 실측이 아니다.</strong> RH ≥ 90 % 를 대리변수로 쓴다. Ahn <i>et al.</i> (2008) 자신도
+초록에서 포장 습윤기간 측정의 개선이 필요하다고 지적했다.</li>
+<li><strong>0~1 값은 기존 노출값과 분포가 다르다.</strong> min-max 는 선형 변환이라 기존 지표의
+양끝 포화 형태를 재현하지 않는다. 두 열을 같은 척도로 비교하거나 바꿔 끼우면 안 된다.</li>
+<li><strong>정규화 상한 44.56 은 두 해 공통으로 유지해야 한다.</strong> 연도별 min-max 를 쓰면
+연도 간 비교가 불가능해진다.</li>
+<li><strong>실제 발병률 예측력은 제한적이다.</strong> 265 지점-연도에서 AIRs 와 관측 피해도의
+순위상관은 +0.133, 발생 여부 판별 AUC 는 0.585 ~ 0.610 이다. 발병 여부에는 약한 정보를 갖지만
+발병 포장 내 심각도에 대해서는 정보가 없다.</li>
+</ul>
+
+<h2>10. 인용</h2>
+<p>주 인용은 <strong>Ahn <i>et al.</i> (2008)</strong> 이다. 선형 감염모형
+<code>Wt = 25.108 − 0.659 T</code>, 시간별 역수 누적, RH 기반 습윤 판정이 모두 이 논문에 명시되어 있다.
+6시간 건조 초기화와 모형의 유도 과정은 <strong>Kang <i>et al.</i> (2010)</strong> 이다.
+Kang 논문은 결론에서 선형모형이 비선형보다 열등하다고 보고하므로, 선형식을 쓰는 이 모형의
+주 인용으로는 적절하지 않다.</p>
+<ul>
+<li>Ahn, M.-I., Kang, W.S., Park, E.W., Yun, S.-C. (2008) Validation of an anthracnose forecaster
+to schedule fungicide spraying for pepper. <i>Plant Pathology Journal</i> 24(1):46&ndash;51.</li>
+<li>Kang, W.S., Yun, S.C., Park, E.W. (2010) Nonlinear regression analysis to determine infection
+models of <i>Colletotrichum acutatum</i> causing anthracnose of chili pepper using logistic equation.
+<i>Plant Pathology Journal</i> 26(1):17&ndash;24.</li>
+</ul>
+
+<footer>
+pepperAnthracnoseRisk v3.0 · 의존성 없는 base R 구현 · R 4.3.3 에서 검증<br>
+상세 유도·검증 과정은 저장소의 <span class="mono">고추탄저병_예측모형_정립.md</span> 참조.
+</footer>
+
+</div>
+
+<script>
+(function(){
+  var D = {"t":["202507200000","202507200100","202507200200","202507200300","202507200400","202507200500","202507200600","202507200700","202507200800","202507200900","202507201000","202507201100","202507201200","202507201300","202507201400","202507201500","202507201600","202507201700","202507201800","202507201900","202507202000","202507202100","202507202200","202507202300","202507210000","202507210100","202507210200","202507210300","202507210400","202507210500","202507210600","202507210700","202507210800","202507210900","202507211000","202507211100","202507211200","202507211300","202507211400","202507211500","202507211600","202507211700","202507211800","202507211900","202507212000","202507212100","202507212200","202507212300","202507220000","202507220100","202507220200","202507220300","202507220400","202507220500","202507220600","202507220700","202507220800","202507220900","202507221000","202507221100","202507221200","202507221300","202507221400","202507221500","202507221600","202507221700","202507221800","202507221900","202507222000","202507222100","202507222200","202507222300","202507230000","202507230100","202507230200","202507230300","202507230400","202507230500","202507230600","202507230700","202507230800","202507230900","202507231000","202507231100","202507231200","202507231300","202507231400","202507231500","202507231600","202507231700","202507231800","202507231900","202507232000","202507232100","202507232200","202507232300","202507240000","202507240100","202507240200","202507240300","202507240400","202507240500","202507240600","202507240700","202507240800","202507240900","202507241000","202507241100","202507241200","202507241300","202507241400","202507241500","202507241600","202507241700","202507241800","202507241900","202507242000","202507242100","202507242200","202507242300","202507250000","202507250100","202507250200","202507250300","202507250400","202507250500","202507250600","202507250700","202507250800","202507250900","202507251000","202507251100","202507251200","202507251300","202507251400","202507251500","202507251600","202507251700","202507251800","202507251900","202507252000","202507252100","202507252200","202507252300","202507260000","202507260100","202507260200","202507260300","202507260400","202507260500","202507260600","202507260700","202507260800","202507260900","202507261000","202507261100","202507261200","202507261300","202507261400","202507261500","202507261600","202507261700","202507261800","202507261900","202507262000","202507262100","202507262200","202507262300","202507270000","202507270100","202507270200","202507270300","202507270400","202507270500","202507270600","202507270700","202507270800","202507270900","202507271000","202507271100","202507271200","202507271300","202507271400","202507271500","202507271600","202507271700","202507271800","202507271900","202507272000","202507272100","202507272200","202507272300","202507280000","202507280100","202507280200","202507280300","202507280400","202507280500","202507280600","202507280700","202507280800","202507280900","202507281000","202507281100","202507281200","202507281300","202507281400","202507281500","202507281600","202507281700","202507281800","202507281900","202507282000","202507282100","202507282200","202507282300","202507290000","202507290100","202507290200","202507290300","202507290400","202507290500","202507290600","202507290700","202507290800","202507290900","202507291000","202507291100","202507291200","202507291300","202507291400","202507291500","202507291600","202507291700","202507291800","202507291900","202507292000","202507292100","202507292200","202507292300","202507300000","202507300100","202507300200","202507300300","202507300400","202507300500","202507300600","202507300700","202507300800","202507300900","202507301000","202507301100","202507301200","202507301300","202507301400","202507301500","202507301600","202507301700","202507301800","202507301900","202507302000","202507302100","202507302200","202507302300","202507310000","202507310100","202507310200","202507310300","202507310400","202507310500","202507310600","202507310700","202507310800","202507310900","202507311000","202507311100","202507311200","202507311300","202507311400","202507311500","202507311600","202507311700","202507311800","202507311900","202507312000","202507312100","202507312200","202507312300","202508010000","202508010100","202508010200","202508010300","202508010400","202508010500","202508010600","202508010700","202508010800","202508010900","202508011000","202508011100","202508011200","202508011300","202508011400","202508011500","202508011600","202508011700","202508011800","202508011900","202508012000","202508012100","202508012200","202508012300","202508020000","202508020100","202508020200","202508020300","202508020400","202508020500","202508020600","202508020700","202508020800","202508020900","202508021000","202508021100","202508021200","202508021300","202508021400","202508021500","202508021600","202508021700","202508021800","202508021900","202508022000","202508022100","202508022200","202508022300","202508030000","202508030100","202508030200","202508030300","202508030400","202508030500","202508030600","202508030700","202508030800","202508030900","202508031000","202508031100","202508031200","202508031300","202508031400","202508031500","202508031600","202508031700","202508031800","202508031900","202508032000","202508032100","202508032200","202508032300","202508040000","202508040100","202508040200","202508040300","202508040400","202508040500","202508040600","202508040700","202508040800","202508040900","202508041000","202508041100","202508041200","202508041300","202508041400","202508041500","202508041600","202508041700","202508041800","202508041900","202508042000","202508042100","202508042200","202508042300","202508050000","202508050100","202508050200","202508050300","202508050400","202508050500","202508050600","202508050700","202508050800","202508050900","202508051000","202508051100","202508051200","202508051300","202508051400","202508051500","202508051600","202508051700","202508051800","202508051900","202508052000","202508052100","202508052200","202508052300"],"air":[7.0713,7.1774,7.2821,7.386,7.4899,7.5918,7.6943,7.7975,7.9022,8.0106,8.131,8.131,8.131,8.131,8.131,8.131,0.0,0.0,0.0,0.0,0.0,0.0,0.115,0.2249,0.331,0.4386,0.5455,0.6509,0.7555,0.8609,0.9656,1.0732,1.189,1.189,1.189,1.189,1.189,1.189,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1176,0.2371,0.3557,0.4724,0.5856,0.6972,0.8104,0.922,1.0406,1.0406,1.0406,1.0406,1.0406,1.0406,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1069,0.2087,0.3092,0.4071,0.5031,0.598,0.6928,0.7933,0.9017,0.9017,0.9017,0.9017,0.9017,0.9017,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1176,0.2309,0.3416,0.447,0.5502,0.6514,0.7526,0.8544,0.9613,1.0762,1.0762,1.0762,1.0762,1.0762,1.0762,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1224,0.2382,0.3482,0.4543,0.5575,0.658,0.7565,0.8584,0.9645,1.0761,1.0761,1.0761,1.0761,1.0761,1.0761,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1158,0.2274,0.335,0.4434,0.5488,0.652,0.7539,0.8706,0.8706,0.8706,0.8706,0.8706,0.8706,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1176,0.2326,0.3442,0.4533,0.5602,0.6663,0.7867,0.7867,0.7867,0.7867,0.7867,0.7867,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1195,0.2344,0.3477,0.4584,0.5661,0.6737,0.7951,0.7951,0.7951,0.7951,0.7951,0.7951,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1116,0.22,0.3268,0.4308,0.4308,0.4308,0.4308,0.4308,0.4308,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1244,0.2439,0.3597,0.4729,0.5845,0.7049,0.7049,0.7049,0.7049,0.7049,0.7049,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1275,0.2529,0.3763,0.4967,0.6191,0.7477,0.7477,0.7477,0.7477,0.7477,0.7477,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1092,0.1092,0.1092,0.1092,0.1092,0.1092,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1244,0.1244,0.1244,0.2411,0.3552,0.4684,0.5808,0.6967,0.6967,0.6967,0.6967,0.6967,0.6967,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1214,0.239,0.3567,0.4707,0.584,0.6964,0.8105,0.8105,0.8105,0.8105,0.8105,0.8105,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1379,0.2688,0.2688,0.3727,0.4745,0.5712,0.6654,0.7603,0.8563,0.9518,1.0466,1.1426,1.2438,1.353,1.353,1.353,1.353,1.353,1.353,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1392,0.2712,0.3976,0.522,0.6405,0.7582,0.8749,0.9916,1.1084,1.2317,1.2317,1.2317,1.2317,1.2317,1.2317,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cnt":[true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,false,false,false,false,false,false,false,false,false,false,true,true,true,true,true,true,true,true,true,true,true,true,false,false,false,false,false,false,false,false,false,false,false,false,true,true,true,true,true,true,true,true,true,true,true,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,true,true,true,true,true,true,true,true,true,true,false,false,false,false,false,false,false,false,false,false,false,false,false,true,true,true,true,true,true,true,true,true,true,true,false,false,false,false,false,false,false,false,false,false,false,false,true,true,true,true,true,true,true,true,true,true,true,true,false,false,false,false,false,false,false,false,false,false,false,false,false,false,true,true,true,true,true,true,true,true,true,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,true,true,true,true,true,true,true,true,true,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,true,true,true,true,true,true,true,true,true,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,true,true,true,true,true,true,true,true,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,true,true,true,true,true,true,true,true,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,true,true,true,true,true,true,true,true,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,true,true,true,true,true,true,true,true,true,false,false,false,false,false,false,false,false,false,false,false,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,false,false,false,false,false,false,false,false,false,false,true,true,true,true,true,true,true,true,true,true,true,true,false,false,false,false,false,false,false,false,false,false,false]};
+  var svg = document.querySelector('svg'), hit = document.getElementById('hit'),
+      g = document.getElementById('hover'), hx = document.getElementById('hx'),
+      hd = document.getElementById('hd'), tip = document.getElementById('tip');
+  if(!svg||!hit) return;
+  var L=58, PW=750, TOP=18, PH=206, N=D.t.length, YMAX=9.0;
+  function fx(i){ return L + PW*i/(N-1); }
+  function fy(v){ return TOP + PH*(1 - v/YMAX); }
+  function fmt(s){ return s.slice(4,6)+'/'+s.slice(6,8)+' '+s.slice(8,10)+':00'; }
+  function move(ev){
+    var r = svg.getBoundingClientRect(), sx = 880 / r.width;
+    var px = (ev.clientX - r.left) * sx;
+    var i = Math.round((px - L) / PW * (N-1));
+    if(i<0) i=0; if(i>N-1) i=N-1;
+    g.style.display='';
+    hx.setAttribute('x1', fx(i)); hx.setAttribute('x2', fx(i));
+    hd.setAttribute('cx', fx(i)); hd.setAttribute('cy', fy(D.air[i]));
+    tip.style.opacity=1;
+    tip.innerHTML = '<b>'+fmt(D.t[i])+'</b><br>AIR '+D.air[i].toFixed(3)+
+                    '<br>'+(D.cnt[i] ? '집계 대상' : '집계 제외');
+    var box = tip.getBoundingClientRect();
+    var lx = (fx(i)/sx) + 14;
+    if(lx + box.width > r.width) lx = (fx(i)/sx) - box.width - 14;
+    tip.style.left = lx + 'px';
+    tip.style.top  = Math.max(0, (fy(D.air[i])/sx) - 10) + 'px';
+  }
+  hit.addEventListener('mousemove', move);
+  hit.addEventListener('touchmove', function(e){ move(e.touches[0]); e.preventDefault(); }, {passive:false});
+  hit.addEventListener('mouseleave', function(){ g.style.display='none'; tip.style.opacity=0; });
+})();
+</script>
+</body>
+</html>
