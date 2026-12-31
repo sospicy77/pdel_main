@@ -18,13 +18,14 @@
 #   [기상위험도 : v3.0]
 #     구동기간  7/1 ~ 8/15   (국내 고추 탄저병 발생기)
 #     지표      AIRs = sum( IR(t) ),  단 ACCIR(t) > 0.45 인 시각만
-#     척도변환  없음. AIRs 를 그대로 쓴다.
+#     0~1 표현  min-max 정규화  y = AIRs / 44.56  (하한 0, 상한은 관측 최댓값)
+#               선형 단조변환이라 순위·회귀 결과는 AIRs 와 동일하다.
 #
 #   v2.0 은 5/10~8/15 의 'ACCIR > 0.8 인 시간 수'를 Weibull 함수로 0~1 로
 #   변환해 노출값을 만들었다. 그 변환은 기존 노출값에 맞춰 추정한 것이어서
-#   논문에서 지표 자체로 제시하기에 부적절하고, 단조변환이라 순위/회귀 결과를
-#   바꾸지도 않는다. 따라서 v3.0 은 변환 전 값을 지표로 삼는다.
-#   (0~1 변환이 필요하면 pa_rescale01() 참조. 기본 산출물이 아니다.)
+#   논문에서 지표 '정의'로 제시하기에 부적절하다. v3.0 은 AIRs 를 지표로 삼고,
+#   0~1 표현이 필요하면 적합 모수가 없는 min-max 정규화를 쓴다(pa_minmax01()).
+#   (기존 노출값의 분포를 재현해야 할 때만 pa_rescale01() 의 Weibull 링크를 쓴다.)
 #
 # 임계 0.45 를 두는 이유:
 #   임계 없이 IR 을 전부 더하면 '6시간 건조 초기화'가 계산에서 완전히 무력화된다.
@@ -83,7 +84,10 @@ PA_V3 <- list(
   start      = "07-01",     # 구동 시작 (월-일)
   end        = "08-15",     # 구동 종료 (월-일)
   ir_thr     = 0.45,        # 이 ACCIR 을 넘는 시각의 IR 만 합산 (0 으로 두지 말 것)
-  # 0~1 변환 (선택 기능. 기본 산출물이 아님)
+  # 0~1 정규화 (min-max)
+  mm_lo      = 0,           # 하한. AIRs = 0 이 '감염위험 없음'이므로 0 으로 고정
+  mm_hi      = 44.56,       # 상한. 2025+2026 265 지점-연도의 최댓값 44.5559 를 올림
+  # 0~1 변환 (대안. 기존 노출값에 맞춘 Weibull 링크)
   link_scale = 31.459011,   # Weibull scale (s)
   link_shape = 7.900842     # Weibull shape (k)
 )
@@ -165,23 +169,36 @@ pa_weather_risk_from_csv <- function(path, ..., raw = FALSE) {
 }
 
 
-# 3. (선택) 0~1 척도 변환 ######################################################
-# 기본 산출물이 아니다. 기존 '새노출값' 열을 재현하거나, 0~1 척도가 필요한
-# 후속 분석에만 쓴다. 모수는 2025+2026 265 지점-연도의 기존 노출값에 맞춰
-# 최소제곱 추정한 값이며(통합 R2 0.866, 5-fold CV R2 0.862), 단조변환이므로
-# 순위·회귀 결과는 AIRs 를 쓸 때와 같다.
+# 3. 0~1 정규화 (min-max) ######################################################
+# AIRs 를 0~1 로 나타내야 할 때 쓴다. 선형 단조변환이므로 순위·상관·회귀 결과는
+# AIRs 를 그대로 쓸 때와 동일하고, 적합한 모수가 없으므로 별도 정당화가 필요없다.
+#
+# 하한을 관측 최솟값이 아니라 0 으로 고정하는 이유:
+#   (1) AIRs = 0 은 '감염위험이 전혀 누적되지 않음'이라는 실질적 의미를 갖는다.
+#       관측 최솟값을 빼면 그 기준점이 사라진다.
+#   (2) 관측 최솟값은 불안정하다. 265 지점-연도의 최솟값은 1.64 인데, 그 지점
+#       하나를 빼면 3.33 으로 2 배 움직인다.
+# 상한 44.56 은 2025+2026 의 최댓값 44.5559 를 올린 값이다. 다른 연도·지역에
+# 적용할 때는 같은 상한을 쓰거나(연도 간 비교 가능), 새로 정하고 명시한다.
+# 고전적인 min-max 는 pa_minmax01(x, lo = min(x), hi = max(x)) 로 쓴다.
 
-#' AIRs -> 0~1 (Weibull 형 포화함수)
-pa_rescale01 <- function(AIRs,
-                         link_scale = PA_V3$link_scale,
-                         link_shape = PA_V3$link_shape) {
-  1 - exp(-(pmax(AIRs, 0) / link_scale)^link_shape)
+#' AIRs -> 0~1 (min-max 정규화)
+#'
+#' @param AIRs  pa_weather_risk() 값 (벡터 가능)
+#' @param lo,hi 정규화 하한·상한 (기본 0, 44.56)
+#' @param clip  TRUE 면 결과를 0~1 로 자른다 (상한 밖 자료가 들어온 경우)
+pa_minmax01 <- function(AIRs, lo = PA_V3$mm_lo, hi = PA_V3$mm_hi, clip = TRUE) {
+  if (!is.finite(lo) || !is.finite(hi) || hi <= lo)
+    stop("lo < hi 인 유한한 값이어야 합니다.")
+  y <- (AIRs - lo) / (hi - lo)
+  if (clip) y <- pmin(pmax(y, 0), 1)
+  y
 }
 
-#' 시간별 결과 -> 0~1 변환값 (pa_weather_risk() + pa_rescale01())
-pa_exposure3 <- function(res, ..., raw = FALSE) {
+#' 시간별 결과 -> 0~1 정규화값 (pa_weather_risk() + pa_minmax01())
+pa_exposure3 <- function(res, ..., lo = PA_V3$mm_lo, hi = PA_V3$mm_hi, raw = FALSE) {
   r <- pa_weather_risk(res, ..., raw = TRUE)
-  y <- pa_rescale01(r$AIRs)
+  y <- pa_minmax01(r$AIRs, lo = lo, hi = hi)
   if (!raw) return(y)
   c(list(exposure = y), r)
 }
@@ -190,6 +207,19 @@ pa_exposure3_from_csv <- function(path, ..., raw = FALSE) {
   wth <- utils::read.csv(path, stringsAsFactors = FALSE,
                          colClasses = c(data_dt_str = "character"))
   pa_exposure3(pepperAnthracnoseRisk3(wth, ...), raw = raw)
+}
+
+
+# 3b. (참고) Weibull 링크 ######################################################
+# §14 에서 기존 노출값에 맞춰 최소제곱 추정한 포화함수(통합 R2 0.866,
+# 5-fold CV R2 0.862). 기존 노출값의 분포를 재현해야 할 때만 쓴다. 모수가
+# 자료에 적합된 값이므로 논문에서 지표 정의로 쓰기에는 부적절하다(§15.2).
+
+#' AIRs -> 0~1 (Weibull 형 포화함수)
+pa_rescale01 <- function(AIRs,
+                         link_scale = PA_V3$link_scale,
+                         link_shape = PA_V3$link_shape) {
+  1 - exp(-(pmax(AIRs, 0) / link_scale)^link_shape)
 }
 
 
@@ -213,6 +243,11 @@ pa_exposure3_from_csv <- function(path, ..., raw = FALSE) {
 # ## 임계 둔감성 확인
 # sapply(c(0.3, 0.4, 0.45, 0.5, 0.6, 0.7),
 #        function(t) pa_weather_risk(res, ir_thr = t))
+#
+# ## 0~1 표현 (min-max)
+# pa_minmax01(pa_weather_risk(res))
+# pa_exposure3(res)                              # 위 두 줄을 합친 편의 함수
+# pa_exposure3(res, lo = 0, hi = 50)             # 상한을 직접 정할 때
 #
 # ## 시간별 경보(원 모형, Ahn et al. 2008 의 AIR > 3)도 그대로 사용 가능
 # subset(res, warning)$datetime
