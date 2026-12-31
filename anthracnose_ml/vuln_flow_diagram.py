@@ -45,7 +45,7 @@ def svg():
     o.append('<defs><marker id="va" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">'
              '<path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs>')
     o.append(f'<rect x="{BX}" y="14" width="{BW}" height="40" rx="20" style="fill:var(--fg)"/>')
-    o.append(f'<text x="{cx}" y="40" text-anchor="middle" font-size="17" font-weight="700" style="fill:var(--bg)">Survey data · 141 farms</text>')
+    o.append(f'<text x="{cx}" y="40" text-anchor="middle" font-size="17" font-weight="700" style="fill:var(--bg)">Survey data · 136 farms</text>')
     o.append(f'<line x1="{cx}" y1="54" x2="{cx}" y2="{Y0 - 2}" stroke="currentColor" stroke-width="1.6" marker-end="url(#va)"/>')
     for l1, l2, a, b in PHASES:
         y1, y2 = y(a), y(b) + BH

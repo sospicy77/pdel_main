@@ -1,11 +1,13 @@
 """Vulnerability scenarios by disease last year → line chart image (PNG + SVG).
 
-Two panels (farms with / without anthracnose last year) on one shared y-axis; x = exposure 0.1 / 0.5 / 0.9.
+Two panels (farms with / without anthracnose last year) on one shared y-axis; x = exposure levels E (set by the caller; default 0.2 / 0.6 / 0.9).
 Current practice = neutral baseline with its 95% band; three improved-practice scenarios in categorical slots 1–3.
-Values are the g-computation results of the vulnerability model on the final data (results_rta).
+Values below are placeholders from an earlier run; manuscript/make_figures.py overwrites DATA, E and N_FARMS
+from vulnerability.json before calling main().
 
 Usage: python scenario_chart.py <output prefix>
 """
+import math
 import sys
 
 import matplotlib
@@ -13,7 +15,9 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
-E = [0.1, 0.5, 0.9]
+E = [0.2, 0.6, 0.9]
+N_FARMS = 136
+TITLE = "Practices cut occurrence risk most where exposure is high"
 DATA = {
     "Farms with anthracnose last year": {
         "Current practice": ([24.7, 39.2, 54.7], [(17.4, 36.5), (26.9, 52.1), (34.0, 72.2)]),
@@ -51,7 +55,9 @@ def main(prefix):
             if name == "Current practice":
                 vals, ci = vals
                 ax.fill_between(E, [c[0] for c in ci], [c[1] for c in ci], color=INK2, alpha=0.10, lw=0)
-            ax.plot(E, vals, color=st["color"], lw=2.4 if name == "Current practice" else 2, zorder=3,
+            # spray timing is drawn dashed on top: with its weight at 1 it can coincide with "Both at best"
+            ax.plot(E, vals, color=st["color"], lw=2.4 if name == "Current practice" else 2,
+                    zorder=4 if name.startswith("Spray") else 3, ls="--" if name.startswith("Spray") else "-",
                     marker=st["marker"], ms=8, mec=SURF, mew=2)
             txt = f"{name}  {vals[-1]:.1f}%" if name == "Current practice" else f"{name}  {vals[-1] - cur[-1]:+.1f} pp".replace("-", "−")
             labels.append([vals[-1], txt, name])
@@ -67,21 +73,24 @@ def main(prefix):
                         arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.8, shrinkA=2, shrinkB=6))
         ax.set_title(panel, loc="left", fontsize=14, fontweight="bold", color=INK, pad=12)
         ax.set_xticks(E)
-        ax.set_xticklabels(["0.1\n(low)", "0.5", "0.9\n(high)"])
-        ax.set_xlim(0.04, 1.80)
+        ax.set_xticklabels([f"{E[0]:g}\n(low)"] + [f"{e:g}" for e in E[1:-1]] + [f"{E[-1]:g}\n(high)"])
+        ax.set_xlim(E[0] - 0.06, E[-1] + 0.90)
         ax.set_xlabel("Exposure", fontsize=12)
         ax.grid(axis="y", color=GRID, lw=0.8)
         ax.tick_params(length=0)
         for s in ["top", "right", "left"]:
             ax.spines[s].set_visible(False)
-    axes[0].set_ylim(0, 80)
-    axes[0].set_yticks(range(0, 81, 20))
-    axes[0].set_yticklabels([f"{v}%" for v in range(0, 81, 20)])
+    top = 20 * math.ceil(max(max(v[0][-1] if isinstance(v, tuple) else v[-1] for v in s.values()) for s in DATA.values()) / 20 + 0.25)
+    top = max(top, max(max(c[1] for c in s["Current practice"][1]) for s in DATA.values()))
+    top = 20 * math.ceil(top / 20)
+    axes[0].set_ylim(0, top)
+    axes[0].set_yticks(range(0, top + 1, 20))
+    axes[0].set_yticklabels([f"{v}%" for v in range(0, top + 1, 20)])
     axes[0].set_ylabel("Probability of occurrence (severity > 3%)", fontsize=12)
-    fig.suptitle("Practices cut occurrence risk most where exposure is high and disease was present last year",
+    fig.suptitle(TITLE,
                  x=0.02, ha="left", fontsize=15, fontweight="bold", color=INK, y=0.995)
-    fig.text(0.02, 0.905, "Mean predicted probability across 141 farms with exposure fixed at each level (g-computation).\n"
-             "Labels give the change from current practice at exposure 0.9. Shaded band: 95% interval for current practice.",
+    fig.text(0.02, 0.905, f"Mean predicted probability across {N_FARMS} farms with exposure fixed at each level (g-computation).\n"
+             f"Labels give the change from current practice at exposure {E[-1]:g}. Shaded band: 95% interval for current practice.",
              fontsize=11, color=INK2)
     from matplotlib.lines import Line2D
     handles = [Line2D([], [], color=s["color"], marker=s["marker"], lw=2, ms=7, mec=SURF) for s in STYLE.values()]

@@ -1,5 +1,5 @@
 """Vulnerability formula as an image (white background, black text): final formula first, then each component,
-then a key to the symbols. Coefficients come from results_v4/vulnerability/vulnerability.json.
+then a key to the symbols. Coefficients come from the vulnerability.json given on the command line.
 
 Usage: python formula_image.py <vulnerability.json> <output prefix>
 """
@@ -28,14 +28,17 @@ def main(js, prefix):
     ax.set_ylim(0, 6.3)
 
     ax.text(0.45, 5.85, "Vulnerability formula", fontsize=19, fontweight="bold", color=INK, va="center")
-    ax.text(0.45, 5.05, r"$V \;=\; E_{\mathrm{eff}} \times S \times (1 - A)$", fontsize=26, color=INK, va="center")
+    linear = abs(p["alpha"] - 1) < 1e-9 and abs(p["theta_x"]) < 1e-12
+    top = r"$V \;=\; E \times S \times (1 - A)$" if linear else r"$V \;=\; E_{\mathrm{eff}} \times S \times (1 - A)$"
+    ax.text(0.45, 5.05, top, fontsize=26, color=INK, va="center")
     ax.plot([0.45, 10.55], [4.45, 4.45], color=RULE, lw=1)
 
-    rows = [
-        ("Effective exposure", r"$E_{\mathrm{eff}} \;=\; E^{\,%.2f}\cdot \exp(%.2f \cdot L \cdot E)\;/\;\max$" % (p["alpha"], p["theta_x"])),
-        ("Sensitivity", r"$S \;=\; \exp(%.2f\,C + %.2f\,N - %.2f\,Z)\;/\;\max$" % (th["연작"], th["인근고추밭_50m"], -p["beta_size"])),
-        ("Adaptive capacity", r"$A \;=\; 1 - (1 - %.2f\,a_{\mathrm{spray}})\,(1 - %.2f\,a_{\mathrm{mat}})$" % (w_t, w_m)),
-    ]
+    sens = r"$S \;=\; \exp(%s%.2f\,C + %.2f\,N - %.2f\,Z)\;/\;\max$" % (
+        (r"%.2f\,L + " % th["작년_탄저발생"]) if th["작년_탄저발생"] > 0.005 else "", th["연작"], th["인근고추밭_50m"], -p["beta_size"])
+    rows = [("Exposure", r"$E \;=\; \mathrm{AIR_s}\;/\;44.56$") if linear else
+            ("Effective exposure", r"$E_{\mathrm{eff}} \;=\; E^{\,%.2f}\cdot \exp(%.2f \cdot L \cdot E)\;/\;\max$" % (p["alpha"], p["theta_x"])),
+            ("Sensitivity", sens),
+            ("Adaptive capacity", r"$A \;=\; 1 - (1 - %.2f\,a_{\mathrm{spray}})\,(1 - %.2f\,a_{\mathrm{mat}})$" % (w_t, w_m))]
     for i, (lab, f) in enumerate(rows):
         y = 3.95 - i * 0.68
         ax.text(0.45, y, lab, fontsize=14, color=INK2, va="center")
@@ -43,7 +46,7 @@ def main(js, prefix):
     ax.plot([0.45, 10.55], [1.85, 1.85], color=RULE, lw=1)
 
     key = [
-        (r"$E$", "exposure (0–1)"), (r"$L$", "anthracnose last year (0/1)"),
+        (r"$E$", "exposure: weather risk index (0–1)"), (r"$L$", "anthracnose last year (0/1)"),
         (r"$C$", "continuous cropping (0/1)"), (r"$N$", "pepper field within 50 m (0/1)"),
         (r"$Z$", "farm size (log no. of plants, standardized)"),
         (r"$a_{\mathrm{spray}}$", f"spray before rain: ≥{hi:g} days = 0, ≤{lo:g} days = 1"),

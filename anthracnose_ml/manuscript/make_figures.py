@@ -105,7 +105,9 @@ def main(rd):
     save(fig, "fig4_effect_curve")
     # Fig. 3: scenarios by disease last year (same layout as scenario_chart.py)
     sp, ci = vul["scenarios_prev"], vul["scenarios_prev_ci"]
-    lv = ["0.1", "0.5", "0.9"]
+    lv = list(sp["1"])
+    scenario_chart.E = [float(e) for e in lv]
+    scenario_chart.N_FARMS = vul["n"]
     data = {}
     for prev, panel in (("1", "Farms with anthracnose last year"), ("0", "Farms without anthracnose last year")):
         g = lambda key: [sp[prev][e][key] * 100 for e in lv]
