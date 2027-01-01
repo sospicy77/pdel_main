@@ -333,6 +333,16 @@ to the number of days before and after. This uniform-within-month
 apportionment is the only assumption the monthly resolution permits, and
 since <em>D</em><sub>inoc</sub> fell in late June or July at almost
 every farm it affects mainly the June and July columns.</p>
+<p>The rule is conjunctive, so it can fail to fire: at a farm where the
+rainfall condition is never met, no date is returned and the farm cannot
+enter the saving analysis. Of the 181 sprayed farm-records with usable
+application counts, this occurred at two — the same farm and its paired
+record in 2026, where qualifying rainfalls fell on days 140, 171, 188
+and 228, never twice within 14 days. Both were excluded, leaving the 179
+farms analysed; they held 10 applications, 0.7% of the 1,420. The same
+farm returned a date in 2025, so the failure reflects that season’s
+drought rather than the site. Every farm-season of the safety analysis
+returned a date.</p>
 <h3 id="parameter-screen">2.6 Parameter screen</h3>
 <p>Candidate rules were formed from the product of 19 thermal thresholds
 (400 to 760 degree-days in steps of 20) and 49 rainfall formulations —
@@ -811,7 +821,7 @@ The practical implication is that the rule’s particular numbers should
 not be over-read — what is doing the work is the conjunction of a heat
 requirement with a splash-rainfall requirement, not 560 rather than 580
 degree-days.</p>
-<p>Three qualifications on the saving figure are necessary.</p>
+<p>Four qualifications on the saving figure are necessary.</p>
 <p>The first is its denominator. The survey closed on 15 August and
 growers continue spraying into September, so 51.9% is the share of a
 truncated programme and overstates the whole-season figure, perhaps
@@ -820,18 +830,29 @@ The 737 applications themselves are not affected, since all of them
 precede <em>D</em><sub>inoc</sub>, and neither is the comparison with a
 calendar when expressed as counts. Readers should treat the percentage
 as describing the May-to-mid-August programme, which is the part of the
-season the rule acts on, rather than the year. First, May and June are
-not anthracnose-only months: <em>Phytophthora</em> blight and bacterial
-spot are also targeted then, and protectant fungicides are frequently
-multi-purpose. The survey does not cross-tabulate month against mode of
-action, so the 737 avoidable applications cannot be decomposed into
-anthracnose-specific and shared applications, and the figure should be
-read as the number of applications that would not be made <em>for
-anthracnose</em>, not as a net reduction in total sprays. Second, the
-analysis is at monthly resolution, since neither survey recorded
-application dates; the within-month apportionment is an assumption,
-though one that affects only the month containing
+season the rule acts on, rather than the year.</p>
+<p>The second is that May and June are not anthracnose-only months:
+<em>Phytophthora</em> blight and bacterial spot are also targeted then,
+and protectant fungicides are frequently multi-purpose. The survey does
+not cross-tabulate month against mode of action, so the 737 avoidable
+applications cannot be decomposed into anthracnose-specific and shared
+applications, and the figure should be read as the number of
+applications that would not be made <em>for anthracnose</em>, not as a
+net reduction in total sprays.</p>
+<p>The third is resolution. Neither survey recorded application dates,
+so the analysis is monthly and the within-month apportionment is an
+assumption, though one that affects only the month containing
 <em>D</em><sub>inoc</sub>.</p>
+<p>The fourth is that the rule does not always fire. Because the two
+conditions must both be met, a season dry enough to withhold the second
+rainfall indefinitely returns no date at all: this happened at one farm
+in 2026, which was therefore excluded from the saving analysis (Section
+2.5). The frequency is low — two of 181 sprayed farm-records — but the
+consequence in service would not be a missing number, it would be a
+grower receiving no start date in the season when the rule is most
+likely to be right that risk is low. A deployed forecaster needs a
+stated fallback, and the thermal date alone, which was available at both
+records, is the obvious candidate.</p>
 <p>The comparison with a fixed date deserves care, because a fixed date
 performs respectably — 4 July would have saved 48.7% while never
 following onset. The case for the model is not that it saves much more
