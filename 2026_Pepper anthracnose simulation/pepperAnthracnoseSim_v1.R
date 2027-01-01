@@ -53,6 +53,8 @@ PAS <- list(
   dwnthshd   = 1.0,         # relrho 하한 (ACCIR 이 이하이면 rho = 0)
   uprthshd   = 2.5,         # 로지스틱 변곡점 (= m_rho)
   k_rho      = 1.2,         # 로지스틱 기울기
+  rho_form   = "logistic",  # ACCIR -> rho 사상. "logistic" | "power" (§pas_rho_map)
+  rho_p      = 1,           # "power" 의 지수.                 ## 캘리브레이션 대상 5
   baserho    = 0.21,        # 최대 감염률 (1/도일).            ## 캘리브레이션 대상 1
 
   ## --- (3) 열매 표면적 growth : odeModel_dev2.R 의 dAdt -----------------------
@@ -282,7 +284,9 @@ pas_rho <- function(dly, planting_doy = NA,
                     baserho  = PAS$baserho,
                     dwnthshd = PAS$dwnthshd,
                     uprthshd = PAS$uprthshd,
-                    k_rho    = PAS$k_rho) {
+                    k_rho    = PAS$k_rho,
+                    rho_form = PAS$rho_form,
+                    rho_p    = PAS$rho_p) {
 
   from <- if (is.na(planting_doy)) dly$doy[1] else max(planting_doy, dly$doy[1])
   on   <- dly$doy >= from
@@ -298,11 +302,12 @@ pas_rho <- function(dly, planting_doy = NA,
   day_of_dd <- findInterval(j, acdd, left.open = TRUE) + 1L
   day_of_dd[day_of_dd > nrow(sub)] <- nrow(sub)
 
-  ## 일 최고 ACCIR -> 로지스틱 rho
+  ## 일 최고 ACCIR -> rho
   accir_dd <- sub$maxACCIR[day_of_dd]
   accir_dd[is.na(accir_dd)] <- 0
-  rho <- baserho / (1 + exp(-k_rho * (accir_dd - uprthshd)))
-  rho[accir_dd <= dwnthshd] <- 0
+  rho <- pas_rho_map(accir_dd, baserho = baserho, dwnthshd = dwnthshd,
+                     uprthshd = uprthshd, k_rho = k_rho,
+                     rho_form = rho_form, rho_p = rho_p)
 
   list(rho       = c(0, rho),            # index 1 = t=0, index j+1 = t=j
        n_dd      = n_dd,
@@ -311,6 +316,58 @@ pas_rho <- function(dly, planting_doy = NA,
        doy       = sub$doy,
        day_of_dd = day_of_dd,
        accir_dd  = accir_dd)
+}
+
+
+#' 일 최고 ACCIR -> 감염률 rho 의 사상(mapping)
+#'
+#' §왜 두 형태가 필요한가 — 포화가 peak 정보를 지운다
+#'
+#'   thermalAnthrRisk.R 의 로지스틱은 uprthshd(2.5) 를 변곡점으로 baserho 에서
+#'   포화한다. 그 결과 ACCIR 4 이상은 사실상 구분되지 않는다.
+#'
+#'     ACCIR  3.6 -> 0.789*baserho     ACCIR  5.2 -> 0.962*baserho
+#'     ACCIR  4.3 -> 0.897*baserho     ACCIR 10.96 -> 1.000*baserho
+#'
+#'   O계열 지점별 계절 최고 ACCIR 은 1.00~10.96 로 11배 차이가 나는데, 로지스틱을
+#'   거치면 그 차이가 거의 사라진다. 그리고 O계열 22행에서 8/15 Y2 피해도_전체와
+#'   가장 잘 맞는 기상 요약은 계절 적분 노출(rho_sum, r=+0.153)이 아니라
+#'   계절 최고 ACCIR(accir_max, r=+0.270, Spearman +0.665) 이다.
+#'   즉 자료는 "가장 위험했던 날이 얼마나 셌는가" 를 보라고 말하는데 현재 사상이
+#'   그 정보를 버리고 있다.
+#'
+#' @param rho_form
+#'   "logistic"  thermalAnthrRisk.R 와 동일. baserho 에서 포화.
+#'                 rho = baserho / (1 + exp(-k_rho*(ACCIR - uprthshd))),
+#'                 ACCIR <= dwnthshd 이면 0
+#'   "power"     포화 없음. 큰 날이 지배한다.
+#'                 e   = max(ACCIR - dwnthshd, 0) / (uprthshd - dwnthshd)
+#'                 rho = baserho * e^rho_p
+#'               이는 thermalAnthrRisk.R 이 계산해 놓고 쓰지 않는 effir 변수
+#'                 effir = clamp(ACCIR - dwnthshd, 0, uprthshd - dwnthshd)
+#'               에서 상한 clamp 를 없애고 지수를 붙인 것이다. rho_p = 1 이면
+#'               effir 에 비례(선형), rho_p > 1 이면 볼록해서 peak 가 더 지배한다.
+#'               e = 1 (ACCIR = uprthshd) 에서 rho = baserho 로 두 형태가 만난다.
+#'
+#' @param rho_p "power" 의 지수. 1 = 선형, >1 = peak 강조, <1 = 완만.
+pas_rho_map <- function(accir,
+                        baserho  = PAS$baserho,
+                        dwnthshd = PAS$dwnthshd,
+                        uprthshd = PAS$uprthshd,
+                        k_rho    = PAS$k_rho,
+                        rho_form = PAS$rho_form,
+                        rho_p    = PAS$rho_p) {
+  switch(rho_form,
+         logistic = {
+           v <- baserho / (1 + exp(-k_rho * (accir - uprthshd)))
+           v[accir <= dwnthshd] <- 0
+           v
+         },
+         power = {
+           e <- pmax(accir - dwnthshd, 0) / (uprthshd - dwnthshd)
+           baserho * e^rho_p
+         },
+         stop("rho_form 은 'logistic' 또는 'power' 여야 합니다."))
 }
 
 
@@ -438,6 +495,8 @@ pas_simulate <- function(wth, planting_doy = NA, t_inoc_doy = NA,
                          dwnthshd = PAS$dwnthshd,
                          uprthshd = PAS$uprthshd,
                          k_rho    = PAS$k_rho,
+                         rho_form = PAS$rho_form,
+                         rho_p    = PAS$rho_p,
                          obs_date  = PAS$obs_date,
                          link      = PAS$link,
                          sev_alpha = PAS$sev_alpha,
@@ -455,7 +514,8 @@ pas_simulate <- function(wth, planting_doy = NA, t_inoc_doy = NA,
 
   ## --- 도일 축 rho ----------------------------------------------------------
   rh <- pas_rho(dly, planting_doy = planting_doy, baserho = baserho,
-                dwnthshd = dwnthshd, uprthshd = uprthshd, k_rho = k_rho)
+                dwnthshd = dwnthshd, uprthshd = uprthshd, k_rho = k_rho,
+                rho_form = rho_form, rho_p = rho_p)
 
   t_inoc <- if (is.na(D)) NA_real_ else pas_dd_of_doy(rh, D)
 
@@ -638,6 +698,7 @@ pas_run_sites <- function(sites, ..., hourly_cache = NULL) {
 #'     prim     1차접종원 유입계수 = baserho * xi0 (단환 성분)
 #'     turn     과실 회전율 (감쇠)
 #'     removal  이환과 즉시제거 추가율 (감쇠, removal_flag=1 인 지점에만)
+#'     rho_p    ACCIR -> rho 사상의 지수 (rho_form = "power" 일 때만 뜻이 있다)
 #'
 #' @param sites  pas_run_sites() 와 같은 형식. obs 필수.
 #' @param par0   적합할 모수의 초기값. 이름 있는 벡터.
@@ -660,7 +721,8 @@ pas_run_sites <- function(sites, ..., hourly_cache = NULL) {
 .pas_bounds <- list(baserho = c(1e-4, 1.0),
                     prim    = c(1e-8, 1e3),
                     turn    = c(0,    0.5),
-                    removal = c(0,    0.5))
+                    removal = c(0,    0.5),
+                    rho_p   = c(0.2,  6))
 
 pas_calibrate <- function(sites,
                           par0   = c(baserho = PAS$baserho,
@@ -718,6 +780,7 @@ pas_calibrate <- function(sites,
     if ("prim" %in% nm) a$xi0 <- par[["prim"]] / br
     if ("turn" %in% nm)    a$turn    <- par[["turn"]]
     if ("removal" %in% nm) a$removal <- par[["removal"]]
+    if ("rho_p" %in% nm)   a$rho_p   <- par[["rho_p"]]
     c(a, fixed[setdiff(names(fixed), names(a))])
   }
 
