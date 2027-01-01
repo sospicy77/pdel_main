@@ -12,8 +12,6 @@ Phone: +82-2-880-4672; E-mail: [CORRESPONDING AUTHOR E-MAIL — fill in locally 
 
 **Abbreviations:** AIR, accumulated infection risk; CCC, concordance correlation coefficient; DMI, demethylation inhibitor; IR, infection risk; MBC, methyl benzimidazole carbamate; MOA, mode of action; ODE, ordinary differential equation; QoI, quinone outside inhibitor.
 
----
-
 **Highlights**
 
 - A fungicide resistance model was built for a fruit-infecting pathogen for the first time.
@@ -22,15 +20,11 @@ Phone: +82-2-880-4672; E-mail: [CORRESPONDING AUTHOR E-MAIL — fill in locally 
 - Resistance ratio was most elastic to the fungicide-induced loss of infection efficiency.
 - Higher dose and more sprays raised resistance without reducing disease incidence.
 
----
-
 **Abstract**
 
 Fungicide resistance reduces fungicide efficacy, lowering crop productivity and imposing economic losses on growers through increased labour and input requirements. Resistance management strategies are therefore needed to sustain both the useful life of fungicides and crop production, and mathematical models of selection for resistance offer an indirect means of assessing whether a given strategy is sound. Here we developed a mathematical model, validated against field data, to predict the ratio of fungicide-resistant strains under fungicide treatment scenarios for *Colletotrichum scovillei*, the causal agent of pepper anthracnose. The model comprises fruit growth, infection and fungicide dynamics modules, which together account for the seasonal development of pepper fruit as influenced by weather, the infection mechanism of the pathogen, and the effect of fungicide applications. Its feasibility was evaluated using the quinone outside inhibitor fungicide pyraclostrobin as a case study, with field experiments conducted at four sites over two growing seasons (2023 and 2024) for parameterisation and validation. The model predicted the temporal change in the ratio of resistant strains reasonably well (*R*² = 0.758–0.980), whereas its prediction of disease incidence was less satisfactory. An elasticity analysis identified the maximum reduction in infection efficiency of the sensitive strain caused by pyraclostrobin as the parameter with by far the greatest effect on both the resistant strain ratio and disease incidence. Simulating fungicide dose and application frequency showed that both accelerated selection for resistance without reducing incidence, providing insight into model-based resistance management.
 
 **Keywords:** Fungicide resistance modelling; *Colletotrichum scovillei*; QoI fungicide; pepper anthracnose; process-based model; integrated pest management
-
----
 
 # 1. Introduction
 
