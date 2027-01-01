@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pepperAnthracnoseRisk v4.0 모형 설명서</title>
+<style>
+  :root{
+    color-scheme: light;
+    --surface-0:#fafafa; --surface-1:#ffffff; --line:#e4e4e4; --line-2:#efefef;
+    --text-primary:#191919; --text-secondary:#666666;
+    --series-1:#257de0; --series-2:#f47230;
+    --accent-bg:#f3f7fd; --warn-bg:#fdf4ee;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:where(:not([data-theme="light"])){
+      color-scheme: dark;
+      --surface-0:#111111; --surface-1:#191919; --line:#2f2f2f; --line-2:#262626;
+      --text-primary:#efefef; --text-secondary:#9c9c9c;
+      --series-1:#338ced; --series-2:#e76624;
+      --accent-bg:#17212e; --warn-bg:#2a1f16;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--surface-0);color:var(--text-primary);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+    font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:980px;margin:0 auto;padding:48px 28px 96px}
+  header{border-bottom:1px solid var(--line);padding-bottom:22px;margin-bottom:38px}
+  h1{font-size:27px;line-height:1.35;margin:0 0 8px;letter-spacing:-.01em}
+  .sub{color:var(--text-secondary);font-size:14px;margin:0}
+  h2{font-size:19px;margin:52px 0 14px;letter-spacing:-.01em;
+     padding-top:16px;border-top:1px solid var(--line-2)}
+  h2:first-of-type{border-top:none}
+  h3{font-size:15.5px;margin:28px 0 8px}
+  p{margin:0 0 12px}
+  code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+  code{background:var(--line-2);padding:1px 5px;border-radius:4px}
+  pre{background:var(--surface-1);border:1px solid var(--line);border-radius:9px;
+      padding:15px 17px;overflow-x:auto;margin:14px 0;font-size:13px;line-height:1.65}
+  pre code{background:none;padding:0}
+  table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13.5px;
+        background:var(--surface-1);border:1px solid var(--line);border-radius:9px;overflow:hidden}
+  th{text-align:left;font-weight:600;font-size:12.5px;color:var(--text-secondary);
+     padding:9px 11px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:8px 11px;border-bottom:1px solid var(--line-2);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  td.u{color:var(--text-secondary);white-space:nowrap;font-size:12.5px}
+  td.d{color:var(--text-secondary);font-size:12.5px}
+  td.b{font-weight:650}
+  tr.reset td{background:var(--warn-bg)}
+  .yes{color:var(--series-2);font-weight:700}
+  .no{color:var(--text-secondary)}
+  .note{background:var(--accent-bg);border-left:3px solid var(--series-1);
+        padding:13px 16px;border-radius:0 7px 7px 0;margin:16px 0;font-size:14px}
+  .note strong{font-weight:650}
+  .warnbox{background:var(--warn-bg);border-left:3px solid var(--series-2);
+        padding:13px 16px;border-radius:0 7px 7px 0;margin:16px 0;font-size:14px}
+  .flow{background:var(--surface-1);border:1px solid var(--line);border-radius:10px;
+        padding:20px;margin:18px 0;font-size:13.5px;line-height:2.0}
+  .flow .step{display:flex;gap:12px;align-items:baseline}
+  .flow .k{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:var(--series-1);
+           min-width:148px;font-weight:650}
+  .flow .arrow{color:var(--text-secondary);padding-left:8px;font-size:12px}
+  figure{margin:18px 0;background:var(--surface-1);border:1px solid var(--line);
+         border-radius:10px;padding:16px 10px 10px}
+  figcaption{color:var(--text-secondary);font-size:12.5px;padding:2px 8px 8px;line-height:1.6}
+  svg{display:block;width:100%;height:auto;overflow:visible}
+  .grid{stroke:var(--line);stroke-width:1}
+  .ytick,.xtick{fill:var(--text-secondary);font-size:11px;font-family:inherit}
+  .ytick{text-anchor:end}.xtick{text-anchor:middle}
+  .airline{fill:none;stroke:var(--series-1);stroke-width:2;stroke-linejoin:round}
+  .thrline{stroke:var(--text-secondary);stroke-width:1;stroke-dasharray:3 3;opacity:.75}
+  .cnt{fill:var(--series-2)}
+  .lbl{font-size:12px;font-weight:600;font-family:inherit}
+  .lbl.a{fill:var(--series-1)}.lbl.b{fill:var(--series-2)}
+  .thrlbl{fill:var(--text-secondary);font-size:11px}
+  .cross{stroke:var(--text-secondary);stroke-width:1;opacity:.5}
+  .dot{fill:var(--series-1);stroke:var(--surface-1);stroke-width:2}
+  .tip{position:absolute;pointer-events:none;background:var(--surface-1);
+       border:1px solid var(--line);border-radius:7px;padding:7px 10px;font-size:12.5px;
+       box-shadow:0 3px 14px rgba(0,0,0,.14);white-space:nowrap;opacity:0;transition:opacity .08s}
+  .chartbox{position:relative}
+  details{margin:12px 0;font-size:14px}
+  summary{cursor:pointer;color:var(--series-1);font-size:13.5px;font-weight:600;padding:4px 0}
+  footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);
+         color:var(--text-secondary);font-size:12.5px;line-height:1.8}
+  @media print{
+    body{background:#fff} .wrap{padding:0;max-width:none}
+    h2{page-break-after:avoid} table,figure{page-break-inside:avoid}
+    details{display:block} details summary{display:none}
+    details>*{display:block !important}
+  }
+</style>
+
+<style>
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}
+  @media(max-width:760px){.two{grid-template-columns:1fr}}
+  .card{background:var(--surface-1);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+  .card h4{margin:0 0 4px;font-size:14.5px}
+  .card .tag{display:inline-block;font-size:11.5px;font-weight:650;padding:2px 8px;
+             border-radius:20px;margin-bottom:8px}
+  .tag.p{background:var(--accent-bg);color:var(--series-1)}
+  .tag.r{background:var(--warn-bg);color:var(--series-2)}
+  .card p{font-size:13.5px;margin:0 0 8px;color:var(--text-secondary)}
+  .card code{font-size:12.5px}
+  .kv{font-size:13px;line-height:1.9;margin:8px 0 0}
+  .kv b{font-weight:600;color:var(--text-primary)}
+  .hero{display:flex;gap:26px;flex-wrap:wrap;margin:18px 0 6px}
+  .hero div{min-width:108px}
+  .hero .v{font-size:25px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .hero .k{font-size:12px;color:var(--text-secondary);margin-top:-2px}
+  .nw{background:var(--surface-1);border:1px solid var(--line);border-radius:10px;padding:18px 16px;margin:18px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>pepperAnthracnoseRisk v4.0 &mdash; 모형 구조와 산출물</h1>
+  <p class="sub">고추탄저병 감염위험 모형 &middot; 접종원 가용일 모듈 포함<br>
+  Ahn <i>et al.</i> (2008) 예찰모형 기반 &middot; 2027-01-01</p>
+</header>
+
+<h2>1. 한눈에 &mdash; 산출물은 두 개, 섞으면 안 된다</h2>
+<p>v4.0 은 같은 시간별 감염위험에서 <b>목적이 전혀 다른 두 가지</b>를 만든다.
+함수가 서로 다르므로 한 번의 호출로 둘이 같이 나오지는 않는다.</p>
+
+<figure><svg viewBox="0 0 900 320" role="img" aria-label="v4.0 산출물 구조">
+<rect x="300" y="8" width="300" height="46" rx="9" fill="var(--surface-1)" stroke="var(--series-1)" stroke-width="1.6"/>
+<text x="450" y="29" text-anchor="middle" class="lbl" fill="var(--text-primary)" font-size="13.5">pepperAnthracnoseRisk4(wth)</text>
+<text x="450" y="46" text-anchor="middle" fill="var(--text-secondary)" font-size="11.5">시간별 기상 &#8594; 시간별 IR &#183; AIR</text>
+
+<line x1="450" y1="54" x2="450" y2="74" stroke="var(--line)" stroke-width="1.6"/>
+<line x1="190" y1="74" x2="710" y2="74" stroke="var(--line)" stroke-width="1.6"/>
+<line x1="190" y1="74" x2="190" y2="96" stroke="var(--line)" stroke-width="1.6"/>
+<line x1="710" y1="74" x2="710" y2="96" stroke="var(--line)" stroke-width="1.6"/>
+
+<rect x="36" y="98" width="308" height="190" rx="10" fill="var(--accent-bg)" stroke="var(--series-1)" stroke-width="1.4"/>
+<text x="56" y="122" class="lbl a" font-size="13">&#9312; 살포 의사결정</text>
+<text x="56" y="144" fill="var(--text-primary)" font-size="12.5" font-family="ui-monospace,Menlo,monospace">pa_predict(res, wth, planting_doy)</text>
+<line x1="56" y1="158" x2="324" y2="158" stroke="var(--series-1)" stroke-width="1" opacity=".3"/>
+<text x="56" y="180" fill="var(--text-primary)" font-size="12.5">구동기간  <tspan font-weight="650">D_inoc &#126; 8/15</tspan>  (지점별)</text>
+<text x="56" y="202" fill="var(--text-primary)" font-size="12.5">판정      <tspan font-weight="650">일 최고 AIR &gt; 3</tspan></text>
+<text x="56" y="224" fill="var(--text-primary)" font-size="12.5">산출      경보일 목록 &#183; 첫 경보일</text>
+<text x="56" y="250" fill="var(--text-secondary)" font-size="11.5">시작일을 정식일 이후 기상으로 결정한다</text>
+<text x="56" y="268" fill="var(--text-secondary)" font-size="11.5">(v4.0 신규)</text>
+
+<rect x="556" y="98" width="308" height="190" rx="10" fill="var(--warn-bg)" stroke="var(--series-2)" stroke-width="1.4"/>
+<text x="576" y="122" class="lbl b" font-size="13">&#9313; 기상위험도 (취약성평가)</text>
+<text x="576" y="144" fill="var(--text-primary)" font-size="12.5" font-family="ui-monospace,Menlo,monospace">pa_weather_risk(res)</text>
+<line x1="576" y1="158" x2="844" y2="158" stroke="var(--series-2)" stroke-width="1" opacity=".3"/>
+<text x="576" y="180" fill="var(--text-primary)" font-size="12.5">구동기간  <tspan font-weight="650">7/1 &#126; 8/15 고정</tspan></text>
+<text x="576" y="202" fill="var(--text-primary)" font-size="12.5">판정      <tspan font-weight="650">ACCIR &gt; 0.45 인 시각의 IR 합</tspan></text>
+<text x="576" y="224" fill="var(--text-primary)" font-size="12.5">산출      AIRs (스칼라 1개)</text>
+<text x="576" y="250" fill="var(--text-secondary)" font-size="11.5">D_inoc 을 쓰지 않는다. v3.0 과 동일</text>
+<text x="576" y="268" fill="var(--text-secondary)" font-size="11.5">(설문자료의 &#39;새노출값&#39;이 이 값)</text>
+
+<text x="450" y="306" text-anchor="middle" fill="var(--text-secondary)" font-size="12">목적이 다른 두 산출물이다. 섞어 쓰지 않는다.</text>
+</svg>
+<figcaption>&#9312; 는 농가의 살포 시점을 정하는 <b>예측모형</b>, &#9313; 는 지점별 기상 호조건을
+하나의 값으로 요약하는 <b>취약성평가 지표</b>다. &#9313; 는 2025&middot;2026 설문자료의
+<code>새노출값</code>&middot;<code>기상위험도</code> 열에 이미 들어가 있으므로 정의를 바꾸지 않았다.</figcaption>
+</figure>
+
+<div class="warnbox">
+<strong>가장 흔한 오해</strong> &mdash; &#9313; 의 기간(7/1&#126;8/15)을 &#9312; 처럼 지점별 D_inoc 으로
+바꾸면 안 된다. 그러면 이미 배포한 <code>새노출값</code>과 어긋난다. 반대로 &#9312; 의 경보를
+고정 7/1 부터 내면 정식이 늦은 포장에서 접종원이 없는 시기에 경보가 난다.
+</div>
+
+<h2>2. v3.0 에서 바뀐 것 &mdash; 시작일 모듈 하나뿐</h2>
+<table>
+<tr><th>구성</th><th>v3.0</th><th>v4.0</th></tr>
+<tr><td>감염위험 엔진</td><td class="d">RH&#8805;90 또는 강우&gt;0 &middot; 20&#126;33&#8451; &middot; 건조 6h<br>Wt = 25.108 &minus; 0.659T</td><td class="b">동일</td></tr>
+<tr><td>기상위험도 AIRs</td><td class="d">고정 7/1&#126;8/15, ACCIR&gt;0.45 인 시각의 IR 합</td><td class="b">동일</td></tr>
+<tr><td>0&#126;1 변환</td><td class="d">min-max (0, 44.56)</td><td class="b">동일</td></tr>
+<tr><td><b>구동 시작일</b></td><td class="d">고정</td><td class="b" style="color:var(--series-2)">정식일 이후 기상으로 결정 &mdash; 신규</td></tr>
+<tr><td><b>살포 경보</b></td><td class="d">별도 함수 없음</td><td class="b" style="color:var(--series-2)"><code>pa_predict()</code> &mdash; 신규</td></tr>
+</table>
+
+<div class="note">
+<strong>감염위험 산출부에 강우 모듈은 넣지 않았다.</strong> 경보 게이트 &middot; 누적 게이트 &middot;
+위험도 종속 &middot; 위험도 가중 네 계열을 격자 탐색했으나 2026 년 편의를 0.1일도 움직이지 못했고,
+2025 년만 앞당겨 연도 격차를 오히려 벌렸다. 지점 수준에서는 2026 년에 초발 전 누적강우가
+<b>오히려 4배 많았기</b> 때문이다(161 vs 39&nbsp;mm). 강우는 <b>접종원 가용일 판정에만</b> 쓴다.
+</div>
+
+<h2>3. 접종원 가용일 D_inoc &mdash; v4.0 의 핵심</h2>
+<p>정식 직후에는 기상이 아무리 좋아도 1차 접종원이 준비되지 않아 발병하지 않는다.
+그래서 구동 시작일을 고정하지 않고 지점별 기상으로 정한다.</p>
+
+<div class="nw" style="text-align:center;font-size:14.5px;line-height:2.1">
+<b>D_inoc</b> = 정식일 이후, 아래 <b>둘이 모두</b> 충족되는 첫날<br>
+<span style="color:var(--series-1)">(a)</span> 누적 열시간 &Sigma; max(T<sub>mean</sub> &minus; 10, 0) &#8805; <b>560</b> &#8451;&middot;day
+&nbsp;&nbsp;그리고&nbsp;&nbsp;
+<span style="color:var(--series-2)">(b)</span> 최근 <b>14일</b>에 일강우 &#8805; <b>10&nbsp;mm</b> 인 날이 <b>2회</b> 이상
+</div>
+
+<p>(a) 는 월동 접종원의 증식과 착과에 필요한 열 축적, (b) 는 분생포자의 형성과
+빗방울 비산(splash dispersal)에 필요한 강우 사건을 뜻한다.</p>
+
+<figure><div class="chartbox" id="boxA"><svg viewBox="0 0 900 314" role="img" aria-label="접종원 가용일 결정 과정">
+<line class="grid" x1="56.0" y1="164.0" x2="884.0" y2="164.0" opacity=".5"/><line class="grid" x1="56.0" y1="89.0" x2="884.0" y2="89.0" opacity=".5"/><line class="grid" x1="56.0" y1="14.0" x2="884.0" y2="14.0" opacity=".5"/><line class="grid" x1="56.0" y1="280.0" x2="884.0" y2="280.0" opacity=".5"/><line class="grid" x1="56.0" y1="237.0" x2="884.0" y2="237.0" opacity=".5"/><line class="grid" x1="56.0" y1="194.0" x2="884.0" y2="194.0" opacity=".5"/>
+<line class="thrline" x1="56.0" y1="87.6" x2="884.0" y2="87.6"/>
+<line class="thrline" x1="56.0" y1="237.0"   x2="884.0" y2="237.0"/>
+<rect x="50.2" y="194.0" width="23.3" height="86.0" fill="var(--series-2)" opacity=".10"/><rect x="108.5" y="194.0" width="70.0" height="86.0" fill="var(--series-2)" opacity=".10"/><rect x="598.3" y="194.0" width="35.0" height="86.0" fill="var(--series-2)" opacity=".10"/><rect x="644.9" y="194.0" width="198.3" height="86.0" fill="var(--series-2)" opacity=".10"/>
+<polyline class="airline" points="56.0,152.5 67.7,151.2 79.3,149.9 91.0,148.4 102.6,146.9 114.3,145.6 126.0,144.6 137.6,143.3 149.3,142.1 161.0,140.8 172.6,139.1 184.3,137.1 195.9,135.4 207.6,134.1 219.3,132.8 230.9,131.4 242.6,129.9 254.3,128.1 265.9,126.4 277.6,124.8 289.2,123.0 300.9,121.6 312.6,120.2 324.2,118.5 335.9,117.3 347.5,116.0 359.2,114.6 370.9,113.2 382.5,111.7 394.2,110.0 405.9,108.2 417.5,106.4 429.2,104.5 440.8,102.5 452.5,100.5 464.2,98.6 475.8,96.9 487.5,95.1 499.2,93.6 510.8,91.8 522.5,90.0 534.1,88.3 545.8,86.7 557.5,84.9 569.1,83.0 580.8,81.1 592.5,79.2 604.1,77.5 615.8,75.7 627.4,73.7 639.1,71.7 650.8,69.7 662.4,67.5 674.1,65.1 685.7,63.0 697.4,61.0 709.1,58.5 720.7,55.9 732.4,53.2 744.1,50.6 755.7,48.2 767.4,45.9 779.0,43.8 790.7,41.4 802.4,39.0 814.0,36.9 825.7,34.5 837.4,31.9 849.0,29.4 860.7,26.9 872.3,24.3 884.0,21.8"/>
+<polyline points="50.2,237.0 61.8,237.0 61.8,237.0 73.5,237.0 73.5,258.5 85.2,258.5 85.2,258.5 96.8,258.5 96.8,258.5 108.5,258.5 108.5,237.0 120.1,237.0 120.1,237.0 131.8,237.0 131.8,237.0 143.5,237.0 143.5,237.0 155.1,237.0 155.1,237.0 166.8,237.0 166.8,237.0 178.5,237.0 178.5,258.5 190.1,258.5 190.1,258.5 201.8,258.5 201.8,258.5 213.4,258.5 213.4,258.5 225.1,258.5 225.1,258.5 236.8,258.5 236.8,258.5 248.4,258.5 248.4,258.5 260.1,258.5 260.1,258.5 271.7,258.5 271.7,280.0 283.4,280.0 283.4,280.0 295.1,280.0 295.1,280.0 306.7,280.0 306.7,280.0 318.4,280.0 318.4,280.0 330.1,280.0 330.1,280.0 341.7,280.0 341.7,280.0 353.4,280.0 353.4,280.0 365.0,280.0 365.0,280.0 376.7,280.0 376.7,280.0 388.4,280.0 388.4,280.0 400.0,280.0 400.0,280.0 411.7,280.0 411.7,280.0 423.4,280.0 423.4,280.0 435.0,280.0 435.0,280.0 446.7,280.0 446.7,280.0 458.3,280.0 458.3,280.0 470.0,280.0 470.0,258.5 481.7,258.5 481.7,258.5 493.3,258.5 493.3,258.5 505.0,258.5 505.0,258.5 516.6,258.5 516.6,258.5 528.3,258.5 528.3,258.5 540.0,258.5 540.0,258.5 551.6,258.5 551.6,258.5 563.3,258.5 563.3,258.5 575.0,258.5 575.0,258.5 586.6,258.5 586.6,258.5 598.3,258.5 598.3,237.0 609.9,237.0 609.9,237.0 621.6,237.0 621.6,237.0 633.3,237.0 633.3,258.5 644.9,258.5 644.9,237.0 656.6,237.0 656.6,237.0 668.3,237.0 668.3,237.0 679.9,237.0 679.9,215.5 691.6,215.5 691.6,194.0 703.2,194.0 703.2,194.0 714.9,194.0 714.9,194.0 726.6,194.0 726.6,194.0 738.2,194.0 738.2,194.0 749.9,194.0 749.9,194.0 761.5,194.0 761.5,215.5 773.2,215.5 773.2,215.5 784.9,215.5 784.9,215.5 796.5,215.5 796.5,215.5 808.2,215.5 808.2,237.0 819.9,237.0 819.9,237.0 831.5,237.0 831.5,237.0 843.2,237.0 843.2,258.5 854.8,258.5 854.8,280.0 866.5,280.0 866.5,280.0 878.2,280.0 878.2,280.0 889.8,280.0" fill="none" stroke="var(--series-2)" stroke-width="2" stroke-linejoin="round"/>
+<line x1="545.8" y1="14.0" x2="545.8" y2="280.0" stroke="var(--series-1)" stroke-width="1" stroke-dasharray="4 3" opacity=".65"/>
+<line x1="604.1" y1="14.0" x2="604.1" y2="280.0" stroke="var(--text-primary)" stroke-width="1.5"/>
+<circle class="dot" cx="545.8" cy="86.7" r="4.5"/>
+<text class="thrlbl" x="882.0" y="82.6">GDD10 = 560</text>
+<text class="thrlbl" x="882.0" y="232.0">강우 2회</text>
+<text class="lbl a" x="58.0" y="26.0">정식후 누적 GDD (기준 10&#8451;)</text>
+<text class="lbl b" x="58.0" y="206.0">최근 14일 내 일강우 &#8805;10mm 인 날의 수</text>
+<text class="lbl" x="540.8" y="274.0" fill="var(--series-1)" text-anchor="end">(a) 충족 177</text>
+<text class="lbl" x="609.1" y="274.0" fill="var(--text-primary)">D_inoc = 182 (07/01)</text>
+<text class="ytick" x="48.0" y="168.0">0</text><text class="ytick" x="48.0" y="93.0">550</text><text class="ytick" x="48.0" y="18.0">1100</text><text class="ytick" x="48.0" y="284.0">0</text><text class="ytick" x="48.0" y="241.0">2</text><text class="ytick" x="48.0" y="198.0">4</text>
+<text class="xtick" x="114.3" y="298.0">140<tspan x="114.3" dy="12">05/20</tspan></text><text class="xtick" x="230.9" y="298.0">150<tspan x="230.9" dy="12">05/30</tspan></text><text class="xtick" x="347.5" y="298.0">160<tspan x="347.5" dy="12">06/09</tspan></text><text class="xtick" x="464.2" y="298.0">170<tspan x="464.2" dy="12">06/19</tspan></text><text class="xtick" x="580.8" y="298.0">180<tspan x="580.8" dy="12">06/29</tspan></text><text class="xtick" x="697.4" y="298.0">190<tspan x="697.4" dy="12">07/09</tspan></text><text class="xtick" x="814.0" y="298.0">200<tspan x="814.0" dy="12">07/19</tspan></text>
+<rect class="hv" data-d="135" data-g="84.5" data-c="2" data-r="0" x="50.2" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="136" data-g="93.9" data-c="2" data-r="0" x="61.8" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="137" data-g="103.7" data-c="1" data-r="0" x="73.5" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="138" data-g="114.1" data-c="1" data-r="0" x="85.2" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="139" data-g="125.5" data-c="1" data-r="0" x="96.8" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="140" data-g="134.6" data-c="2" data-r="31.8" x="108.5" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="141" data-g="142.2" data-c="2" data-r="0.8" x="120.1" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="142" data-g="151.6" data-c="2" data-r="0" x="131.8" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="143" data-g="160.4" data-c="2" data-r="0" x="143.5" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="144" data-g="169.8" data-c="2" data-r="0" x="155.1" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="145" data-g="182.7" data-c="2" data-r="0" x="166.8" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="146" data-g="197" data-c="1" data-r="1.9" x="178.5" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="147" data-g="209.4" data-c="1" data-r="9.2" x="190.1" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="148" data-g="219.1" data-c="1" data-r="4.9" x="201.8" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="149" data-g="228.7" data-c="1" data-r="0" x="213.4" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="150" data-g="238.9" data-c="1" data-r="0" x="225.1" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="151" data-g="250.2" data-c="1" data-r="0" x="236.8" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="152" data-g="263" data-c="1" data-r="0" x="248.4" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="153" data-g="275.5" data-c="1" data-r="0.1" x="260.1" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="154" data-g="287.8" data-c="0" data-r="0" x="271.7" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="155" data-g="300.5" data-c="0" data-r="0" x="283.4" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="156" data-g="310.8" data-c="0" data-r="0" x="295.1" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="157" data-g="321.5" data-c="0" data-r="0" x="306.7" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="158" data-g="333.4" data-c="0" data-r="0" x="318.4" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="159" data-g="342.6" data-c="0" data-r="0" x="330.1" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="160" data-g="352.2" data-c="0" data-r="0" x="341.7" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="161" data-g="362.3" data-c="0" data-r="0" x="353.4" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="162" data-g="372.9" data-c="0" data-r="0" x="365.0" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="163" data-g="383.7" data-c="0" data-r="0" x="376.7" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="164" data-g="396.2" data-c="0" data-r="0" x="388.4" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="165" data-g="409.2" data-c="0" data-r="0" x="400.0" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="166" data-g="422.1" data-c="0" data-r="0" x="411.7" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="167" data-g="436.3" data-c="0" data-r="0" x="423.4" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="168" data-g="450.8" data-c="0" data-r="0" x="435.0" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="169" data-g="465.3" data-c="0" data-r="0" x="446.7" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="170" data-g="479.3" data-c="0" data-r="8.5" x="458.3" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="171" data-g="491.9" data-c="1" data-r="32.1" x="470.0" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="172" data-g="505" data-c="1" data-r="0" x="481.7" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="173" data-g="516.4" data-c="1" data-r="0.3" x="493.3" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="174" data-g="529.4" data-c="1" data-r="0" x="505.0" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="175" data-g="542.4" data-c="1" data-r="0" x="516.6" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="176" data-g="555.2" data-c="1" data-r="0" x="528.3" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="177" data-g="567" data-c="1" data-r="0" x="540.0" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="178" data-g="580.4" data-c="1" data-r="0" x="551.6" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="179" data-g="593.9" data-c="1" data-r="0" x="563.3" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="180" data-g="607.6" data-c="1" data-r="0" x="575.0" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="181" data-g="621.9" data-c="1" data-r="0" x="586.6" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="182" data-g="634.3" data-c="2" data-r="12.5" x="598.3" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="183" data-g="647.9" data-c="2" data-r="0" x="609.9" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="184" data-g="662.4" data-c="2" data-r="0" x="621.6" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="185" data-g="676.7" data-c="1" data-r="0.1" x="633.3" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="186" data-g="691.3" data-c="2" data-r="15.3" x="644.9" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="187" data-g="707.4" data-c="2" data-r="7.1" x="656.6" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="188" data-g="725.4" data-c="2" data-r="0" x="668.3" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="189" data-g="741" data-c="3" data-r="32.3" x="679.9" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="190" data-g="755.6" data-c="4" data-r="75.6" x="691.6" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="191" data-g="773.5" data-c="4" data-r="0" x="703.2" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="192" data-g="792.6" data-c="4" data-r="0" x="714.9" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="193" data-g="812.4" data-c="4" data-r="0" x="726.6" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="194" data-g="831.4" data-c="4" data-r="0" x="738.2" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="195" data-g="849.2" data-c="4" data-r="0.2" x="749.9" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="196" data-g="866" data-c="3" data-r="2.2" x="761.5" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="197" data-g="881.4" data-c="3" data-r="0" x="773.2" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="198" data-g="898.9" data-c="3" data-r="0" x="784.9" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="199" data-g="916.4" data-c="3" data-r="0" x="796.5" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="200" data-g="932.3" data-c="2" data-r="0" x="808.2" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="201" data-g="949.8" data-c="2" data-r="0" x="819.9" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="202" data-g="968.4" data-c="2" data-r="0" x="831.5" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="203" data-g="987" data-c="1" data-r="0.4" x="843.2" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="204" data-g="1005.6" data-c="0" data-r="0" x="854.8" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="205" data-g="1024.2" data-c="0" data-r="0" x="866.5" y="14.0" width="11.7" height="266.0" fill="transparent"/><rect class="hv" data-d="206" data-g="1043.1" data-c="0" data-r="0" x="878.2" y="14.0" width="11.7" height="266.0" fill="transparent"/>
+</svg></div>
+<figcaption><b>Y26O001 (2026, 정식 4/27)</b> &mdash; 열시간은 DOY&nbsp;177 에 560 을 넘지만,
+강우 조건이 5월 중순 이후 끊겼다가 DOY&nbsp;182 에 다시 충족되어 <b>D_inoc = 182 (7/1)</b> 가 된다.
+이 지점의 구속 요인은 <b>강우</b>다. 주황 음영은 강우 조건이 충족된 구간.</figcaption>
+</figure>
+
+<h3>22 지점-연도에서의 성질</h3>
+<div class="hero">
+<div><div class="v">181</div><div class="k">중앙값 (6/30)</div></div>
+<div><div class="v">176&#126;200</div><div class="k">범위</div></div>
+<div><div class="v">0<span style="font-size:15px">/18</span></div><div class="k">위반 (여유&lt;5일)</div></div>
+<div><div class="v">6<span style="font-size:15px">일</span></div><div class="k">최소 여유</div></div>
+<div><div class="v">8<span style="font-size:15px">/22</span></div><div class="k">강우가 구속</div></div>
+</div>
+<p style="font-size:13.5px;color:var(--text-secondary)">
+&lsquo;위반&rsquo;은 초발일 &minus; D_inoc 이 최소 잠복기(5일)보다 짧은 경우. 한 건도 없다.
+열시간 조건만 쓰면(GDD10&#8805;580) 중앙값은 비슷하지만 지점 간 변이가 절반으로 줄고 강우의 기여가 사라진다.</p>
+
+<h2>4. 산출물 &#9312; &mdash; 살포 경보 <code>pa_predict()</code></h2>
+<p>D_inoc 부터 8/15 까지, <b>일 최고 AIR &gt; 3</b> 인 날에 경보를 낸다.
+임계 3 은 Ahn <i>et al.</i> (2008) 이 포장시험으로 검증한 값이며 본 자료에서도 최적이었다.</p>
+
+<figure><div class="chartbox" id="boxB"><svg viewBox="0 0 900 218" role="img" aria-label="일 최고 AIR 과 살포 경보">
+<rect x="153.4" y="14.0" width="730.6" height="170.0" fill="var(--series-1)" opacity=".07"/>
+<line class="grid" x1="56.0" y1="184.0" x2="884.0" y2="184.0" opacity=".5"/><line class="grid" x1="56.0" y1="147.0" x2="884.0" y2="147.0" opacity=".5"/><line class="grid" x1="56.0" y1="110.1" x2="884.0" y2="110.1" opacity=".5"/><line class="grid" x1="56.0" y1="73.1" x2="884.0" y2="73.1" opacity=".5"/><line class="grid" x1="56.0" y1="36.2" x2="884.0" y2="36.2" opacity=".5"/>
+<line class="thrline" x1="56.0" y1="73.1" x2="884.0" y2="73.1"/>
+<polyline class="airline" points="56.0,184.0 72.2,184.0 88.5,184.0 104.7,174.5 120.9,164.5 137.2,168.2 153.4,171.2 169.6,148.7 185.9,159.9 202.1,162.5 218.4,130.0 234.6,137.0 250.8,163.1 267.1,112.8 283.3,34.7 299.5,22.3 315.8,168.0 332.0,184.0 348.2,184.0 364.5,179.2 380.7,133.4 396.9,147.4 413.2,136.4 429.4,161.5 445.6,125.5 461.9,167.6 478.1,184.0 494.4,154.1 510.6,184.0 526.8,176.0 543.1,166.2 559.3,144.8 575.5,152.6 591.8,146.0 608.0,140.3 624.2,143.4 640.5,143.9 656.7,143.8 672.9,140.8 689.2,146.0 705.4,147.0 721.6,133.1 737.9,128.9 754.1,126.3 770.4,179.9 786.6,179.9 802.8,184.0 819.1,180.5 835.3,177.2 851.5,170.8 867.8,159.4 884.0,152.4"/>
+<circle cx="283.3" cy="34.7" r="5" fill="var(--series-2)" stroke="var(--surface-1)" stroke-width="2"/><circle cx="299.5" cy="22.3" r="5" fill="var(--series-2)" stroke="var(--surface-1)" stroke-width="2"/>
+<line x1="153.4" y1="14.0" x2="153.4" y2="184.0" stroke="var(--text-primary)" stroke-width="1.5"/>
+<text class="thrlbl" x="882.0" y="68.1">경보 임계 AIR = 3</text>
+<text class="lbl" x="158.4" y="178.0" fill="var(--text-primary)">D_inoc 182</text>
+<text class="lbl b" x="308.5" y="26.3">경보 190, 191</text>
+<text class="lbl a" x="58.0" y="26.0">일 최고 AIR</text>
+<text class="ytick" x="48.0" y="188.0">0</text><text class="ytick" x="48.0" y="151.0">1</text><text class="ytick" x="48.0" y="114.1">2</text><text class="ytick" x="48.0" y="77.1">3</text><text class="ytick" x="48.0" y="40.2">4</text>
+<text class="xtick" x="120.9" y="202.0">180<tspan x="120.9" dy="12">06/29</tspan></text><text class="xtick" x="283.3" y="202.0">190<tspan x="283.3" dy="12">07/09</tspan></text><text class="xtick" x="445.6" y="202.0">200<tspan x="445.6" dy="12">07/19</tspan></text><text class="xtick" x="608.0" y="202.0">210<tspan x="608.0" dy="12">07/29</tspan></text><text class="xtick" x="770.4" y="202.0">220<tspan x="770.4" dy="12">08/08</tspan></text>
+<rect class="hv2" data-d="176" data-a="0" data-w="0" x="47.9" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="177" data-a="0" data-w="0" x="64.1" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="178" data-a="0" data-w="0" x="80.4" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="179" data-a="0.258" data-w="0" x="96.6" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="180" data-a="0.528" data-w="0" x="112.8" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="181" data-a="0.428" data-w="0" x="129.1" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="182" data-a="0.345" data-w="0" x="145.3" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="183" data-a="0.954" data-w="0" x="161.5" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="184" data-a="0.651" data-w="0" x="177.8" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="185" data-a="0.583" data-w="0" x="194.0" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="186" data-a="1.461" data-w="0" x="210.2" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="187" data-a="1.271" data-w="0" x="226.5" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="188" data-a="0.565" data-w="0" x="242.7" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="189" data-a="1.927" data-w="0" x="258.9" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="190" data-a="4.041" data-w="1" x="275.2" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="191" data-a="4.375" data-w="1" x="291.4" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="192" data-a="0.432" data-w="0" x="307.6" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="193" data-a="0" data-w="0" x="323.9" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="194" data-a="0" data-w="0" x="340.1" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="195" data-a="0.13" data-w="0" x="356.4" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="196" data-a="1.368" data-w="0" x="372.6" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="197" data-a="0.991" data-w="0" x="388.8" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="198" data-a="1.289" data-w="0" x="405.1" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="199" data-a="0.609" data-w="0" x="421.3" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="200" data-a="1.582" data-w="0" x="437.5" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="201" data-a="0.444" data-w="0" x="453.8" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="202" data-a="0" data-w="0" x="470.0" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="203" data-a="0.808" data-w="0" x="486.2" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="204" data-a="0" data-w="0" x="502.5" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="205" data-a="0.217" data-w="0" x="518.7" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="206" data-a="0.482" data-w="0" x="534.9" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="207" data-a="1.061" data-w="0" x="551.2" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="208" data-a="0.85" data-w="0" x="567.4" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="209" data-a="1.027" data-w="0" x="583.6" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="210" data-a="1.183" data-w="0" x="599.9" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="211" data-a="1.099" data-w="0" x="616.1" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="212" data-a="1.084" data-w="0" x="632.4" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="213" data-a="1.089" data-w="0" x="648.6" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="214" data-a="1.17" data-w="0" x="664.8" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="215" data-a="1.027" data-w="0" x="681.1" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="216" data-a="1.002" data-w="0" x="697.3" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="217" data-a="1.377" data-w="0" x="713.5" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="218" data-a="1.491" data-w="0" x="729.8" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="219" data-a="1.56" data-w="0" x="746.0" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="220" data-a="0.111" data-w="0" x="762.2" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="221" data-a="0.111" data-w="0" x="778.5" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="222" data-a="0" data-w="0" x="794.7" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="223" data-a="0.094" data-w="0" x="810.9" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="224" data-a="0.184" data-w="0" x="827.2" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="225" data-a="0.358" data-w="0" x="843.4" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="226" data-a="0.665" data-w="0" x="859.6" y="14.0" width="16.2" height="170.0" fill="transparent"/><rect class="hv2" data-d="227" data-a="0.855" data-w="0" x="875.9" y="14.0" width="16.2" height="170.0" fill="transparent"/>
+</svg></div>
+<figcaption>같은 지점. 파란 음영이 구동기간, 주황 점이 경보일이다.
+DOY&nbsp;190&middot;191 두 번 경보가 났다. AIR 은 6시간 건조 시 0 으로 초기화되므로
+계절 내내 쌓이지 않고 습윤 사건마다 오르내린다.</figcaption>
+</figure>
+
+<table>
+<tr><th>반환 항목</th><th>예시</th><th>뜻</th></tr>
+<tr><td><code>D_inoc</code></td><td class="n">182</td><td class="d">접종원 가용일 (DOY)</td></tr>
+<tr><td><code>D_inoc_date</code></td><td class="n">2026-07-01</td><td class="d">같은 날짜</td></tr>
+<tr><td><code>limiting</code></td><td class="n">"rain"</td><td class="d">구속 요인. <code>"thermal"</code> / <code>"rain"</code></td></tr>
+<tr><td><code>first_warning</code></td><td class="n">190</td><td class="d">첫 경보일. 없으면 <code>NA</code></td></tr>
+<tr><td><code>first_warning_date</code></td><td class="n">2026-07-09</td><td class="d">같은 날짜</td></tr>
+<tr><td><code>n_warnings</code></td><td class="n">2</td><td class="d">경보 일수</td></tr>
+<tr><td><code>warning_doy</code></td><td class="n">190 191</td><td class="d">경보일 목록</td></tr>
+<tr><td><code>daily</code></td><td class="n">data.frame</td><td class="d">doy, date, tmean, rain, maxACCIR, in_window, warning</td></tr>
+</table>
+
+<h2>5. 산출물 &#9313; &mdash; 기상위험도 <code>pa_weather_risk()</code></h2>
+<p>고정 기간 <b>7/1&#126;8/15</b> 에서, ACCIR 이 0.45 를 넘는 시각의 IR 을 모두 더한 <b>스칼라 1개</b>.
+무차원이며 값이 클수록 그 해 그 지점의 기상이 탄저병에 유리했다는 뜻이다.</p>
+
+<div class="nw" style="text-align:center;font-size:15px">
+AIRs = &Sigma; IR(t),&nbsp;&nbsp; 단 ACCIR(t) &gt; 0.45 인 시각만,&nbsp;&nbsp; 7/1 &#126; 8/15
+</div>
+
+<p>임계 0.45 는 <b>빼면 안 된다</b>. 임계 없이 IR 을 전부 더하면 ACCIR 을 거치지 않게 되어
+<b>6시간 건조 초기화가 계산에서 완전히 사라진다</b>(265 지점 전수 대조에서 차이 정확히 0).
+임계 자체에는 둔감해서 0.4&#126;0.6 사이 값들의 순위상관은 &rho; &#8805; 0.996 이다.</p>
+
+<div class="two">
+<div class="card"><span class="tag p">AIR</span>
+<h4>시계열</h4>
+<p>매시 1개, 1,104행. 누적되다 6시간 건조 시 0 으로 리셋.</p>
+<p class="kv">Y25O004: 최댓값 <b>8.13</b>, 한 시즌 <b>51회</b> 리셋<br>
+용도 &mdash; 방제 타이밍 판정 (<code>AIR &gt; 3</code>)</p></div>
+<div class="card"><span class="tag r">AIRs</span>
+<h4>스칼라</h4>
+<p>지점&middot;연도당 1개. 한 시즌 전체를 요약.</p>
+<p class="kv">265 지점 범위 <b>1.64 &#126; 44.56</b><br>
+용도 &mdash; 지점 간 기상위험 비교</p></div>
+</div>
+<p style="font-size:13.5px;color:var(--text-secondary)">
+AIRs 는 AIR 을 <b>게이트로만</b> 쓴다. 더해지는 것은 IR 이고, AIR 은 그 시각을 셀지 말지를 정할 뿐이다.
+AIR 을 전부 더하면 930.6 으로 전혀 다른 수가 된다.</p>
+
+<h2>6. API</h2>
+<pre><code>source("pepperAnthracnoseRisk_v4.R")        # v1~v3 자동 로드
+
+w   &lt;- read.csv("hourly_Y26O001.csv")
+res &lt;- pepperAnthracnoseRisk4(w)            # 시간별 2,664행
+
+## &#9312; 살포 의사결정
+p &lt;- pa_predict(res, w, planting_doy = 117)
+p$D_inoc         #&gt; 182 (7/1)     p$limiting     #&gt; "rain"
+p$first_warning  #&gt; 190 (7/9)     p$n_warnings   #&gt; 2
+subset(p$daily, warning)[, c("date", "maxACCIR")]
+
+pa_predict_from_csv("hourly_Y26O001.csv", planting_doy = 117)
+
+## 접종원 가용일만
+pa_inoculum_ready(pa_daily(res, w), planting_doy = 117, raw = TRUE)
+
+## &#9313; 기상위험도 — D_inoc 과 무관
+pa_weather_risk(res)    #&gt; 22.003   (= AIRs)
+pa_exposure3(res)       #&gt; 0.4938   (min-max 0~1)</code></pre>
+
+<details><summary>설정값 <code>PA_V4</code> 전체</summary>
+<table>
+<tr><th>항목</th><th>값</th><th>뜻</th></tr>
+<tr><td colspan="3" class="d" style="background:var(--line-2)"><b>엔진</b> (v2.0 과 동일 &mdash; 바꾸지 않는다)</td></tr>
+<tr><td><code>rh_on</code></td><td class="n">90</td><td class="d">엽면습윤 판정 상대습도 (%)</td></tr>
+<tr><td><code>rain_on</code></td><td class="n">0</td><td class="d">엽면습윤 판정 강우 (mm, 초과)</td></tr>
+<tr><td><code>temp_range</code></td><td class="n">c(20, 33)</td><td class="d">유효 기온범위. 실효는 하한 20 뿐</td></tr>
+<tr><td><code>dry_reset</code></td><td class="n">6</td><td class="d">누적건조 초기화 (시간)</td></tr>
+<tr><td colspan="3" class="d" style="background:var(--line-2)"><b>접종원 가용일</b> (v4.0 신규)</td></tr>
+<tr><td><code>gdd_base</code></td><td class="n">10</td><td class="d">열시간 기준온도 (&#8451;)</td></tr>
+<tr><td><code>gdd_req</code></td><td class="n">560</td><td class="d">정식후 누적 열시간 임계 (&#8451;&middot;day)</td></tr>
+<tr><td><code>rain_mm</code></td><td class="n">10</td><td class="d">강우 사건으로 셀 일강우 하한 (mm)</td></tr>
+<tr><td><code>rain_n</code></td><td class="n">2</td><td class="d">필요한 강우 사건 수</td></tr>
+<tr><td><code>rain_win</code></td><td class="n">14</td><td class="d">강우 사건을 세는 이동창 (일)</td></tr>
+<tr><td><code>min_start</code> / <code>max_start</code></td><td class="n">NA</td><td class="d">시작일 하한&middot;상한 DOY (제한 없음)</td></tr>
+<tr><td colspan="3" class="d" style="background:var(--line-2)"><b>살포 경보</b></td></tr>
+<tr><td><code>warn_thr</code></td><td class="n">3</td><td class="d">일 최고 AIR 경보 임계</td></tr>
+<tr><td><code>pred_end</code></td><td class="n">"08-15"</td><td class="d">경보 구동 종료</td></tr>
+<tr><td colspan="3" class="d" style="background:var(--line-2)"><b>기상위험도</b> (v3.0 과 동일)</td></tr>
+<tr><td><code>risk_start</code> / <code>risk_end</code></td><td class="n">"07-01" / "08-15"</td><td class="d">고정 기간</td></tr>
+<tr><td><code>ir_thr</code></td><td class="n">0.45</td><td class="d">IR 합산 대상 ACCIR 임계. 0 으로 두지 말 것</td></tr>
+<tr><td><code>mm_lo</code> / <code>mm_hi</code></td><td class="n">0 / 44.56</td><td class="d">min-max 정규화 하한&middot;상한</td></tr>
+</table>
+</details>
+
+<h2>7. 쓸 때 유의할 점</h2>
+<table>
+<tr><th style="width:30px"></th><th>내용</th></tr>
+<tr><td class="n b">1</td><td><b>경보일에 지연을 더하지 말 것.</b> 모형은 평균 12일 이르지만, 경보는 감염 <i>이전</i>에
+나와야 한다. 17일을 더하면 살포가 17일 늦어져 보호 목적이 완전히 뒤집힌다.</td></tr>
+<tr><td class="n b">2</td><td><b>지점 간 비교에 쓰지 말 것.</b> 각 포장의 기상으로 그 포장의 경보를 내는 도구다.
+초발일의 지점 간 순위는 현재 어떤 변수로도 예측되지 않는다(&rho; &minus;0.28, p = 0.22).</td></tr>
+<tr><td class="n b">3</td><td><b>560&nbsp;&#8451;&middot;day 는 본 자료에서 역산한 값.</b> 고추 착과 열시간의 문헌 참조값은
+확인되지 않았으므로 다른 지역&middot;품종에서는 재확인이 필요하다.</td></tr>
+<tr><td class="n b">4</td><td><b>정식일을 넘기지 않으면</b> 기상자료 첫날부터 누적하므로 시작일이 이르게 나올 수 있다.
+정식일이 자료보다 이르면 경고를 내고 자료 첫날부터 누적한다.</td></tr>
+<tr><td class="n b">5</td><td><b>최종 판정은 포장 효능시험</b>(무방제 &middot; 관행 &middot; 예찰모형 3처리)이며,
+초발일 대조로 대체되지 않는다.</td></tr>
+</table>
+
+<h2>8. 검증</h2>
+<table>
+<tr><th>항목</th><th>결과</th></tr>
+<tr><td>R vs Python, 22 지점-연도 (D_inoc &middot; 구속요인 &middot; 첫경보 &middot; 경보일수)</td><td class="b">불일치 0건</td></tr>
+<tr><td>v3 vs v4 기상위험도, 30 지점</td><td class="b">max&#124;차이&#124; = 0.000e+00</td></tr>
+<tr><td>강우 컬럼 없음 / 행수 불일치 / 정식일 선행</td><td class="b">오류&middot;경고 처리 확인</td></tr>
+</table>
+<p>초발일 대조 성적은 2025 편의 &minus;6.3일 / MAE 10.9일, 2026 &minus;17.8일 / 18.0일,
+전체 &minus;12.4일 / 14.7일이다. 2026 의 큰 편의는 (i) 조사가 8/12 에 종료되어 마지막 회차에
+관측이 몰린 것(약 5일)과 (ii) 모형이 연도 간 호조건 차이를 과소평가한 것으로 나뉜다.</p>
+
+<h2>9. 버전 이력</h2>
+<table>
+<tr><th>버전</th><th>내용</th></tr>
+<tr><td class="b">v1.0</td><td class="d">Kang/Ahn 표준 구현. <code>thermalAnthrRisk.R</code> 기준, 시간단위</td></tr>
+<tr><td class="b">v2.0</td><td class="d">엔진 확정 &mdash; 엽면습윤 RH&#8805;90 또는 강우, 유효 기온범위 20&#126;33&#8451;</td></tr>
+<tr><td class="b">v3.0</td><td class="d">기상위험도 AIRs (취약성평가용 계절 지표)</td></tr>
+<tr><td class="b" style="color:var(--series-2)">v4.0</td><td class="d">접종원 가용일 모듈 &middot; 살포 경보 함수</td></tr>
+</table>
+<p style="font-size:13.5px;color:var(--text-secondary)">
+v1.0&#126;v3.0 파일은 그대로 두었다. v4 를 <code>source()</code> 하면 셋이 자동으로 로드된다.</p>
+
+<footer>
+주 인용 &mdash; Ahn, M.-I., Kang, W.S., Park, E.W., Yun, S.-C. (2008)
+Validation of an anthracnose forecaster to schedule fungicide spraying for pepper.
+<i>Plant Pathol. J.</i> 24(1):46-51.<br>
+6시간 건조 초기화 &mdash; Kang, W.S., Yun, S.C., Park, E.W. (2010)
+Nonlinear regression analysis to determine infection models of <i>Colletotrichum acutatum</i>
+causing anthracnose of chili pepper using logistic equation.
+<i>Plant Pathol. J.</i> 26(1):17-24.<br><br>
+pepperAnthracnoseRisk v4.0 &middot; 2027-01-01 &middot; 상세 근거는 <code>고추탄저병_예측모형_정립.md</code> &sect;17&#126;21
+</footer>
+
+</div>
+<div class="tip" id="tip"></div>
+<script>
+(function(){
+  var tip=document.getElementById('tip');
+  function show(e,html){
+    tip.innerHTML=html; tip.style.opacity=1;
+    var x=e.clientX+14, y=e.clientY-10;
+    var r=tip.getBoundingClientRect();
+    if(x+r.width>window.innerWidth-10) x=e.clientX-r.width-14;
+    tip.style.left=(x+window.scrollX)+'px'; tip.style.top=(y+window.scrollY)+'px';
+  }
+  function hide(){ tip.style.opacity=0; }
+  function dstr(n){ var d=new Date(2026,0,1); d.setDate(n); 
+    return (d.getMonth()+1)+'/'+d.getDate(); }
+  document.querySelectorAll('.hv').forEach(function(el){
+    el.addEventListener('mousemove',function(e){
+      show(e,'<b>DOY '+el.dataset.d+'</b> ('+dstr(+el.dataset.d)+')<br>'+
+        '누적 GDD '+(+el.dataset.g).toFixed(0)+' &#8451;&middot;day<br>'+
+        '일강우 '+el.dataset.r+' mm<br>'+
+        '14일 내 &#8805;10mm '+el.dataset.c+'회');
+    });
+    el.addEventListener('mouseleave',hide);
+  });
+  document.querySelectorAll('.hv2').forEach(function(el){
+    el.addEventListener('mousemove',function(e){
+      show(e,'<b>DOY '+el.dataset.d+'</b> ('+dstr(+el.dataset.d)+')<br>'+
+        '일 최고 AIR '+(+el.dataset.a).toFixed(2)+
+        (el.dataset.w==='1'?'<br><span style="color:var(--series-2);font-weight:650">경보</span>':''));
+    });
+    el.addEventListener('mouseleave',hide);
+  });
+})();
+</script>
+</body>
+</html>
