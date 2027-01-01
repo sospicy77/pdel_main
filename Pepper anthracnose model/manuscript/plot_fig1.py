@@ -41,8 +41,12 @@ for r,bb in zip(reqs,best):
     if bb and r in (0,3,7,10):
         ax.annotate({171:'20 Jun',178:'27 Jun',182:'1 Jul',185:'4 Jul'}.get(bb['doy'],'DOY %d'%bb['doy']),
                     (r,bb['save']),textcoords='offset points',xytext=(5,-14),fontsize=9,color=SEC)
+ax.scatter([4],[44.3],s=150,marker='D',color='#8a6bbf',zorder=5,
+           edgecolors='white',linewidths=1.2,label='thermal term only (no rainfall)')
+ax.annotate('thermal only',(4,44.3),textcoords='offset points',xytext=(9,-13),
+            fontsize=9.5,color='#6d4f9e')
 ax.scatter([m['minlead']],[m['save']],s=360,marker='*',color=C2,zorder=6,
-           edgecolors='white',linewidths=1.4,label='model $D_{inoc}$')
+           edgecolors='white',linewidths=1.4,label='model $D_{inoc}$  (full rule)')
 same=[x for x in cv if x['minlead']>=m['minlead']]
 sv=max(same,key=lambda x:x['save'])['save']
 ax.annotate('',xy=(m['minlead'],m['save']-.5),xytext=(m['minlead'],sv+.5),
@@ -51,9 +55,9 @@ ax.text(m['minlead']+.25,(m['save']+sv)/2,'+%.1f points\nat the same\nsafety mar
         fontsize=10,color=TXT,fontweight='bold',va='center',linespacing=1.45)
 ax.set_xlabel('Required minimum margin before observed onset  (days)')
 ax.set_ylabel('Applications saved  (% of 1,420)')
-ax.set_title('(B)  At equal safety the model always saves more',loc='left',fontsize=11.5,pad=10,color=TXT)
+ax.set_title('(B)  The rainfall term carries the whole advantage',loc='left',fontsize=11.5,pad=10,color=TXT)
 ax.set_xlim(-.6,10.6); ax.set_ylim(34,56)
-ax.legend(frameon=False,fontsize=10,loc='upper right')
+ax.legend(frameon=False,fontsize=9.5,loc='upper right',handletextpad=.5)
 ax.grid(color='#ededed',lw=.8)
 for ax in axs:
     ax.set_axisbelow(True)

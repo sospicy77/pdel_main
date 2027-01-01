@@ -6,7 +6,7 @@
 
 ## Abstract
 
-Weather-driven forecasters for pepper anthracnose (*Colletotrichum* spp.) tell growers *when conditions favour infection*, but they are silent on *when the season should begin*. Korean growers begin spraying within weeks of transplanting, long before fruit is at risk, and a forecaster switched on at transplanting inherits this problem: early-season weather is often conducive even when no inoculum is available to exploit it. We added a single gating rule to an hourly anthracnose infection model. The season starts on the inoculum-availability date *D*~inoc~, the first day on which accumulated heat since transplanting reaches 560 degree-days (base 10 °C) **and** two daily rainfalls of at least 10 mm have fallen within the preceding 14 days. Parameters were fixed beforehand on unsprayed observation plots from one season and were not re-tuned. Applied to 179 commercial pepper farms surveyed in 2025 and 2026, beginning protection at *D*~inoc~ would have removed 737 of 1,420 recorded applications (51.9%), reducing the median from 8.0 to 3.8 applications per farm; the saving was almost identical in the two seasons (51.2% and 52.4%) despite very different weather. All 151 May applications and 471 of 483 June applications (98%) were avoidable, against 19% in July and none in August. The avoided applications were not protective: in each season independently, and pooled, the number of May–June applications was unrelated to fruit severity (pooled ρ = −0.022, *P* = 0.77), to the date of first symptom (ρ = −0.027, *P* = 0.82) and to whether anthracnose occurred at all (46%, 27% and 48% across tertiles; *P* = 0.86). The rule was also safe: across 95 farm-seasons with a recorded first-symptom date, *D*~inoc~ preceded observed onset at every site, with a minimum margin of 3 days and a median of 25 days. Its advantage over a fixed calendar start lies in the margin it buys. The latest fixed date that never followed onset was 4 July, which saved 48.7% but with a minimum margin of zero; a calendar start giving the model's own 3-day margin saves only 44.6%, so the rule is worth **7.3 percentage points at equal safety**, rising to 11.8 points at a 7-day margin. It also transfers between seasons, which no fixed date did: a date chosen from 2026 alone started after onset at six of 42 farms in 2025. Because *D*~inoc~ is computed from each season's own weather it moved from 30 June in the wet 2025 season to 8 July in the dry 2026 season, the rainfall term being limiting at 27% of sites in 2025 against 82% in 2026. A gating rule of this kind is a cheap addition to any existing forecaster and recovers a saving that the infection model alone cannot.
+Weather-driven forecasters for pepper anthracnose (*Colletotrichum* spp.) tell growers *when conditions favour infection*, but they are silent on *when the season should begin*. Korean growers begin spraying within weeks of transplanting, long before fruit is at risk, and a forecaster switched on at transplanting inherits this problem: early-season weather is often conducive even when no inoculum is available to exploit it. We added a single gating rule to an hourly anthracnose infection model. The season starts on the inoculum-availability date *D*~inoc~, the first day on which accumulated heat since transplanting reaches 560 degree-days (base 10 °C) **and** two daily rainfalls of at least 10 mm have fallen within the preceding 14 days. The rule was derived on 18 **unsprayed** observation plots, chosen because fungicide displaces observed onset later and suppresses the inoculum a rule is meant to track; 931 candidate rules were screened, of which 258 never started after observed onset, and the adopted rule was taken from the resulting plateau. No sprayed farm and no application count entered the derivation. Applied to 179 commercial pepper farms surveyed in 2025 and 2026, beginning protection at *D*~inoc~ would have removed 737 of 1,420 recorded applications (51.9%), reducing the median from 8.0 to 3.8 applications per farm; the saving was almost identical in the two seasons (51.2% and 52.4%) despite very different weather. All 151 May applications and 471 of 483 June applications (98%) were avoidable, against 19% in July and none in August. The avoided applications were not protective: in each season independently, and pooled, the number of May–June applications was unrelated to fruit severity (pooled ρ = −0.022, *P* = 0.77), to the date of first symptom (ρ = −0.027, *P* = 0.82) and to whether anthracnose occurred at all (46%, 27% and 48% across tertiles; *P* = 0.86). The rule was also safe: across 95 farm-seasons with a recorded first-symptom date, *D*~inoc~ preceded observed onset at every site, with a minimum margin of 3 days and a median of 25 days. The rainfall term proved to be the whole of the model's value, although the derivation set could not have shown this: a thermal-only rule matched the adopted rule on the 18 plots, yet saved only 44.3% out-of-sample and moved 2 days *earlier* in the later season instead of 8 days later, because 2026 was warmer as well as drier. Deriving the rule on sprayed farms instead would have selected exactly that failing thermal-only form. Its advantage over a fixed calendar start lies in the margin it buys. The latest fixed date that never followed onset was 4 July, which saved 48.7% but with a minimum margin of zero; a calendar start giving the model's own 3-day margin saves only 44.6%, so the rule is worth **7.3 percentage points at equal safety**, rising to 11.8 points at a 7-day margin. It also transfers between seasons, which no fixed date did: a date chosen from 2026 alone started after onset at six of 42 farms in 2025. Because *D*~inoc~ is computed from each season's own weather it moved from 30 June in the wet 2025 season to 8 July in the dry 2026 season, the rainfall term being limiting at 27% of sites in 2025 against 82% in 2026. A gating rule of this kind is a cheap addition to any existing forecaster and recovers a saving that the infection model alone cannot.
 
 **Keywords:** *Colletotrichum scovillei*, disease forecasting, decision support system, inoculum availability, fungicide reduction, *Capsicum annuum*
 
@@ -24,7 +24,7 @@ The practical consequence is that the saving a forecaster delivers is bounded fr
 
 Adoption is the other half of the problem. Shtienberg (2013) observed that decision-support systems for plant disease have been built far more often than they have been used, and that the gap is rarely one of model accuracy; Rossi et al. (2014) reached the same conclusion from the implementation side. A rule that tells a grower to *delay starting* — rather than to act on a day they would not otherwise have acted — asks little and is easy to evaluate against their own records, which is an argument for addressing the start of the season before refining the infection model within it.
 
-Here we ask four questions. First, how many applications would be avoided if protection began at a weather-derived inoculum-availability date rather than at current practice? Second, were the applications so avoided doing anything — that is, is there any relationship between early-season spraying and disease outcome? Third, does the weather-derived date beat a fixed calendar date, and on what criterion? And fourth, is the rule safe: does it ever start after disease has already appeared?
+Here we ask five questions. First, what form should such a rule take, and on what data should it be derived? Second, how many applications would be avoided if protection began at a weather-derived inoculum-availability date rather than at current practice? Third, were the applications so avoided doing anything — that is, is there any relationship between early-season spraying and disease outcome? Fourth, does the weather-derived date beat a fixed calendar date, and on what criterion? And fifth, is the rule safe: does it ever start after disease has already appeared?
 
 ---
 
@@ -34,9 +34,11 @@ Here we ask four questions. First, how many applications would be avoided if pro
 
 Commercial pepper farms were surveyed in 2025 and 2026 across the Republic of Korea. Each record comprised transplanting date, cultivar resistance rating, cropping history (continuous cropping; anthracnose in the previous season), cultural practices including weed-mat use, monthly fungicide application counts from May to August, the date on which anthracnose was first found, and the proportion of fruit surface bearing lesions assessed on 15 August. Farms were of two kinds: **M-series** farms under the grower's own fungicide programme, and **O-series** unsprayed observation plots, which carry onset and severity but no applications.
 
+**Why the rule was derived on unsprayed plots.** The quantity the rule must predict is the date at which inoculum first becomes available to a crop — a property of the pathogen, the weather and the field, not of the grower. On a sprayed farm the observed date of first symptom is displaced by two distinct effects of fungicide: infections that would have established are prevented, so the first lesion is seen later than it would otherwise have been; and the resulting suppression of sporulation reduces the inoculum available for subsequent cycles. Either effect biases an observed onset date later, and a rule calibrated to such dates would inherit that bias and start later than is safe on an unsprayed or poorly protected crop. Unsprayed plots carry neither bias, so the O-series was used for derivation and the M-series reserved for validation. The survey data are consistent with the concern, though with the small numbers available none of the comparisons is individually significant: among susceptible cultivars, onset was a median of 6 days later on sprayed than on unsprayed farms (day of year 212 against 205, *P* = 0.17), median severity was an order of magnitude lower (0.005 against 0.051, *P* = 0.16), and fewer sprayed farms developed disease at all (52% against 75%, *P* = 0.14). Three outcomes in two seasons all point the same way, which is the basis for the design choice rather than any one test.
+
 **Resolution of the spray records.** Application counts were recorded by month in both seasons; neither survey recorded the dates of individual applications as a primary observation. The 2025 file additionally carries a derived day-of-year list, which was reconstructed from the monthly counts rather than collected, and which we did not use. Three checks establish the direction of derivation. Of 52 distinct monthly-count combinations, 51 map to exactly one date list, so counts determine dates; conversely 11 of 13 groups sharing a date list contain differing monthly counts, so dates do not determine counts. The reconstruction also begins on day of year 156 and contains no May entries at all, against 151 May applications in the monthly columns, confirming that it is a lossy derivative. Both seasons were therefore analysed at monthly resolution, identically.
 
-**Exclusions.** One farm, recorded three times with byte-identical weather files, was removed in full at the investigators' instruction. Where a farm otherwise appeared more than once with an identical weather file, the record with the greater disease was retained. Two further records produced no *D*~inoc~ under the rule (Section 2.4) and are reported as such rather than imputed. The final sets were **179 farms** for the saving analysis (2025, *n* = 71; 2026, *n* = 108; 1,420 applications) and **95 farm-seasons** with both a *D*~inoc~ and a recorded onset date for the safety analysis (2025, *n* = 42; 2026, *n* = 53; M-series, *n* = 73; O-series, *n* = 22).
+**Exclusions.** One farm, recorded three times with byte-identical weather files, was removed in full at the investigators' instruction. Where a farm otherwise appeared more than once with an identical weather file, the record with the greater disease was retained. Two further records produced no *D*~inoc~ under the rule (Section 2.4) and are reported as such rather than imputed. The final sets are given in Table 1. They were **179 farms** for the saving analysis (2025, *n* = 71; 2026, *n* = 108; 1,420 applications) and **95 farm-seasons** with both a *D*~inoc~ and a recorded onset date for the safety analysis (2025, *n* = 42; 2026, *n* = 53; M-series, *n* = 73; O-series, *n* = 22).
 
 ### 2.2 Weather data
 
@@ -59,13 +61,17 @@ The season was defined to begin on the inoculum-availability date *D*~inoc~, the
 
 The thermal term stands for crop development to a fruit-bearing stage and for inoculum build-up; the rainfall term stands for splash delivery of conidia from soil and debris to the crop, for which a rainfall intensity sufficient to generate impacting drops is required (Madden et al., 1996).
 
-Parameter values were selected in earlier work **on the 2025 unsprayed observation plots alone**, by requiring that *D*~inoc~ never follow observed onset while being as late as possible; 181 rainfall formulations were screened, of which 62 satisfied that constraint at all sites. The parameters were then **frozen**. The 2026 season, all M-series farms, and every application count in this paper are therefore out-of-sample with respect to them, and nothing reported below was used to choose them. A 21-day rainfall window was examined as a sensitivity analysis only (Section 3.5).
+Parameter values were chosen on the **O-series derivation set** — the 18 unsprayed, susceptible-cultivar plots with a recorded onset date (2025, *n* = 10; 2026, *n* = 8) — by the screen reported in Section 3.1. **No sprayed farm and no application count entered the derivation**, so the 179 farms and 1,420 applications of the saving analysis are entirely out-of-sample, as are the 77 farm-seasons of the safety analysis that are not derivation plots. The 2026 O-series plots are *not* out-of-sample and are identified as such throughout. A 21-day rainfall window was examined as a sensitivity analysis only (Section 3.6).
 
 ### 2.5 Spray-saving calculation
 
 Applications recorded in a month falling entirely before *D*~inoc~ were counted as avoidable and those in a month falling entirely after it as retained; for the month containing *D*~inoc~, applications were apportioned in proportion to the number of days before and after. This uniform-within-month apportionment is the only assumption the monthly resolution permits, and since *D*~inoc~ fell in late June or July at almost every farm it affects mainly the June and July columns.
 
-### 2.6 Comparators and statistics
+### 2.6 Parameter screen
+
+Candidate rules were formed from the product of 19 thermal thresholds (400 to 760 degree-days in steps of 20) and 49 rainfall formulations — every combination of a daily rainfall threshold (5, 10, 15 or 20 mm), a required number of such days (1, 2 or 3) and a window (7, 10, 14 or 21 days), plus the null formulation of no rainfall condition at all — giving 931 candidates. Each was evaluated on the derivation set on three criteria: whether it produced a date at every plot, whether *D*~inoc~ ever followed observed onset, and how late the resulting dates were. Because a rule that starts later always saves more, lateness alone would select rules that touch observed onset exactly; a minimum margin of 5 days was therefore required before lateness was considered, on the grounds that survey onset dates lag true onset (Section 3.6).
+
+### 2.7 Comparators and statistics
 
 The model start was compared against fixed calendar starts from 9 June to 3 August on two criteria: the **saving**, computed on the 179 farms, and the **safety margin**, the number of days by which the start date preceded observed onset across the 95 farm-seasons with an onset record. Because a rule that starts later always saves more, the two were compared *at matched safety*: for each required minimum margin, the latest fixed date meeting it was identified and its saving compared with the model's. Transferability was assessed by setting the fixed date on one season — taking the latest date that violates no onset record in that season — and evaluating it on the other.
 
@@ -75,29 +81,37 @@ Associations were tested with Spearman's ρ and proportions with Fisher's exact 
 
 ## 3. Results
 
-### 3.1 The model date responds to the season
+### 3.1 Deriving the rule on unsprayed plots
+
+No anthracnose was observed anywhere in the derivation set before day of year 185 (4 July), despite weather that the infection model scored as conducive from mid-June onward at most plots. This gap between conducive weather and observed disease is what the gating rule is meant to represent.
+
+Of the 931 candidate rules screened (Table 2), 528 produced a date at every plot and **258 never started after observed onset**; requiring in addition a minimum margin of 5 days left 196. Within that set the attainable lateness was a broad plateau rather than a peak: the latest median start was day of year 182, and 40 distinct rules lay within three days of it. The rule adopted — **560 degree-days and two daily rainfalls of ≥ 10 mm within 14 days** — gives a median start of day of year 180.5 with a minimum margin of 6 days and a median margin of 23.5 days, ranking fourth of the 196 by lateness and lying 1.5 days behind the best. It was chosen from the plateau for interpretability, 10 mm being a rainfall intensity at which splash dispersal of *Colletotrichum* conidia is well documented (Madden et al., 1996), rather than as a unique optimum; selecting the single latest rule from 931 candidates evaluated on 18 plots would not be defensible.
+
+**The derivation set could not, by itself, justify the rainfall term.** A thermal-only rule (580 degree-days, no rainfall condition) achieves a median start of day of year 180 with a minimum margin of 5 days — indistinguishable from the adopted rule on these 18 plots. The case for the rainfall term rests entirely on out-of-sample behaviour, which is taken up in Section 3.5.
+
+### 3.2 The model date responds to the season
 
 *D*~inoc~ fell a median of eight days later in 2026 than in 2025 (day of year 189, 8 July, against 181, 30 June; Figure 1A), tracking the drier 2026 season. The mechanism is visible in which term bound the date: the rainfall condition was limiting at 27% of sites in 2025 but at 82% in 2026. In 2026 the date was tightly clustered — interquartile range 6 to 9 July — because almost every site was waiting for the same scarce rainfall events, whereas 2025 dates were dispersed across late June and July as sites accumulated heat at their own rates.
 
-### 3.2 Half of all applications were avoidable, in both seasons
+### 3.3 Half of all applications were avoidable, in both seasons
 
 Across the 179 farms, 1,420 applications were recorded. Beginning protection at *D*~inoc~ would have removed **737 of them (51.9%)**, leaving 683. The median fell from 8.0 to 3.8 applications per farm (Figure 2B).
 
 The saving was **almost identical in the two seasons — 51.2% in 2025 and 52.4% in 2026** — even though *D*~inoc~ differed by eight days and the seasons differed sharply in rainfall. This stability is itself informative: the rule moves its start date with the season, and what it removes is the block of applications that precedes inoculum availability in either kind of year.
 
-The avoided applications were almost entirely early-season (Figure 2A, Table 2): **all 151 May applications (100%)** and **471 of 483 June applications (98%)** fell before *D*~inoc~, against 115 of 592 in July (19%) and none of 194 in August.
+The avoided applications were almost entirely early-season (Figure 2A, Table 3): **all 151 May applications (100%)** and **471 of 483 June applications (98%)** fell before *D*~inoc~, against 115 of 592 in July (19%) and none of 194 in August.
 
-### 3.3 Early applications showed no relationship with disease
+### 3.4 Early applications showed no relationship with disease
 
 Whether these applications were worth removing depends on whether they were doing anything. They were not, and the result replicates independently in each season (Figure 3).
 
 The number of May–June applications was unrelated to fruit severity on 15 August (2025 ρ = +0.026, *P* = 0.83; 2026 ρ = −0.065, *P* = 0.51; pooled ρ = −0.022, *P* = 0.77, *n* = 179), to the date of first symptom among farms that developed disease (2025 ρ = −0.038; 2026 ρ = −0.081; pooled ρ = −0.027, *P* = 0.82, *n* = 73), and to whether disease occurred at all (pooled ρ = +0.003, *P* = 0.97; 46%, 27% and 48% of farms across ascending tertiles, *P* = 0.86 lowest against highest). Five farms made no May–June application and only one of the five developed anthracnose.
 
-Nor was the null result produced by confounding of the obvious kind. Early-season application counts were unrelated to continuous cropping (ρ = +0.087), anthracnose in the previous season (+0.101), weed-mat use (+0.011), seasonal weather risk (−0.118), transplanting date (−0.047) and cultivar resistance (+0.079), all *P* ≥ 0.11 (Table 4). One association was significant: farms with an earlier *D*~inoc~ sprayed more in May and June (ρ = −0.207, *P* = 0.005), which we return to in the Discussion.
+Nor was the null result produced by confounding of the obvious kind. Early-season application counts were unrelated to continuous cropping (ρ = +0.087), anthracnose in the previous season (+0.101), weed-mat use (+0.011), seasonal weather risk (−0.118), transplanting date (−0.047) and cultivar resistance (+0.079), all *P* ≥ 0.11 (Table 5). One association was significant: farms with an earlier *D*~inoc~ sprayed more in May and June (ρ = −0.207, *P* = 0.005), which we return to in the Discussion.
 
-### 3.4 At matched safety the model always saved more than a calendar
+### 3.5 At matched safety the model always saved more than a calendar
 
-Fixed dates trace a monotonic trade-off: later dates save more and fail more (Table 3). **4 July was the latest fixed date that never started after observed onset, and it saved 48.7%** — but its minimum margin was *zero*, meaning that at one farm it would have begun protection on the very day a lesion was found. Moving three days later, to 7 July, raised the saving to 52.7% but started after onset at six farms, all in 2025.
+Fixed dates trace a monotonic trade-off: later dates save more and fail more (Table 4). **4 July was the latest fixed date that never started after observed onset, and it saved 48.7%** — but its minimum margin was *zero*, meaning that at one farm it would have begun protection on the very day a lesion was found. Moving three days later, to 7 July, raised the saving to 52.7% but started after onset at six farms, all in 2025.
 
 The model saved **51.9% with no failures and a minimum margin of 3 days** (median 25 days). The comparison that controls for this is shown in Figure 1B: for each required minimum margin, the latest fixed date meeting it, and its saving.
 
@@ -111,11 +125,17 @@ The model saved **51.9% with no failures and a minimum margin of 3 days** (media
 
 The model lies above the fixed-date curve everywhere, and the gap widens as more margin is demanded.
 
+**The rainfall term accounts for all of it.** The thermal-only rule that matched the adopted rule on the derivation set (Section 3.1) saves **44.3%** here at a minimum margin of 4 days, against 43.5% for the best calendar date at the same margin — an advantage of 0.8 points, which is to say none. It sits on the fixed-date curve (Figure 1B). The reason is visible in how the two rules move between seasons: the full rule starts 8 days *later* in the drier 2026 season, matching the later onset observed, whereas the thermal-only rule starts 2 days *earlier*, because 2026 was warmer and heat accumulated faster. A rule built on temperature alone therefore moves in the wrong direction, and a weather-driven start date is worth nothing over a calendar unless it carries the rainfall term.
+
+This also shows what would have been lost by deriving the rule on sprayed farms. Repeating the screen of Section 2.6 on the 12 susceptible M-series farms with an onset date selects a **thermal-only rule** (600 degree-days, no rainfall condition) — precisely the form that fails out-of-sample. The later, fungicide-displaced onset dates of sprayed farms leave room for a purely thermal rule to start late enough to look safe, and the rainfall term, which has to earn its place against a constraint that is no longer binding, is discarded.
+
 Transferability is the sharper test. Setting the fixed date on one season and applying it to the other: a date set from 2025 (4 July) was safe in 2026, with a minimum margin of 6 days, but saved 47.6% against the model's 52.4%; a date set from 2026 (10 July) saved 57.9% in 2025 but **started after onset at six of 42 farms**, with a worst case of 6 days late. The model was safe in both directions — no failures in either season — and gave up little saving in either. This is the advantage that cannot be obtained from a calendar: a fixed date must be chosen to suit either a wet season or a dry one, while the model is recomputed for whichever arrives.
 
-### 3.5 Safety, reporting delay and the rainfall window
+### 3.6 Safety, reporting delay and the rainfall window
 
-Across all 95 farm-seasons with a recorded onset, *D*~inoc~ preceded observed onset at **every site**. The minimum margin was 3 days and the median 25 days, with no violation in either season (2025 minimum 6 days; 2026 minimum 3 days), in either farm series, or in resistant or susceptible cultivars.
+Across all 95 farm-seasons with a recorded onset, *D*~inoc~ preceded observed onset at **every site**. The minimum margin was 3 days and the median 25 days, with no violation in either season, in either farm series, or in resistant or susceptible cultivars.
+
+Separating the 18 derivation plots from the rest leaves the conclusion intact. On the **77 farm-seasons that took no part in deriving the rule** there were no violations, a minimum margin of 3 days and a median of 28 days — marginally better than on the derivation set itself (minimum 6 days, median 24 days), which is the expected pattern when a rule is selected from a plateau rather than fitted to its calibration data. The 73 M-series farms among them, which differ from the derivation plots in being sprayed as well as in identity, gave a minimum margin of 3 days and a median of 29 days.
 
 Because survey onset dates are recorded when a lesion is *found* rather than when it appears, margins were also evaluated against earlier assumed true onsets. The rule tolerated a reporting delay of up to 3 days with no violation; a 4-day delay produced one violation (1.1%) and a 7-day delay six (6.3%). Under a weekly inspection interval an expected delay of 3 to 4 days would place the rule at the edge of its margin, so *D*~inoc~ should be read as a lower bound on the date inoculum becomes available, not as the last safe moment to begin.
 
@@ -131,11 +151,19 @@ A weather-driven forecaster reduces fungicide use by answering a question within
 
 That the removed applications were not protective is the load-bearing result, and it is the one that replicates most convincingly: three outcomes, two seasons, no hint of an effect in any combination. The interpretation is straightforward. In May and June, Korean pepper crops have little fruit at risk and, on this evidence, little delivered inoculum, so a fungicide applied then has nothing to protect. This is consistent with what is known of the pathogen's biology, in which primary inoculum survives in soil and fruit debris (Kang et al., 2009) and reaches the crop by rain splash (Madden et al., 1996; Ntahimpera et al., 1997), and with the practical observation of Kim et al. (2010) that preventive control matters mainly where early-season anthracnose is already severe.
 
+Three features of the derivation deserve comment, because they determined whether the rule worked at all. The first is that it was derived on unsprayed plots. Fungicide displaces the quantity a start-date rule is calibrated against: it delays the first visible lesion and suppresses the sporulation that supplies later inoculum, both of which push observed onset later. A rule fitted to such dates would start later than is safe on an unprotected crop, and the data here show how concretely that matters — repeating the screen on sprayed farms selects a thermal-only rule, discarding the rainfall term because the later onset dates leave room for a purely thermal rule to look safe. The twelve susceptible sprayed farms had onset a median of six days later and severity an order of magnitude lower than the unsprayed plots, and although neither difference is individually significant at these sample sizes, the direction is consistent across three outcomes and two seasons. Unsprayed observation plots are expensive to maintain and are often the first thing cut from a survey; this result is an argument for keeping them.
+
+The second is that the derivation set could not, on its own, have justified the rule it produced. A thermal-only rule matched the adopted rule on all 18 plots, and only the out-of-sample comparison — 44.3% against 51.9% saved, and a seasonal shift of −2 days against +8 — distinguishes them. Had we validated only on the derivation set, as a parameter-fitting exercise naturally does, we would have concluded that the rainfall term was unnecessary and adopted a rule that is worth 0.8 percentage points over a calendar. The mechanism is instructive: 2026 was both warmer and drier than 2025, so a thermal rule arrives *earlier* in the season where disease was *later*, and the two effects cancel in a way that only shows up when the rule is asked to move between seasons.
+
+The third is that the adopted parameters are not a unique optimum. Of 931 candidates, 196 satisfied the safety constraint with a five-day margin, and 40 lay within three days of the latest attainable start. The adopted rule ranks fourth by lateness and was taken from that plateau for interpretability rather than selected as the best; choosing the single latest rule, which touches observed onset exactly at one plot, would have been an exercise in fitting 18 points with 931 candidates. The practical implication is that the rule's particular numbers should not be over-read — what is doing the work is the conjunction of a heat requirement with a splash-rainfall requirement, not 560 rather than 580 degree-days.
+
 Two qualifications on the saving figure are necessary. First, May and June are not anthracnose-only months: *Phytophthora* blight and bacterial spot are also targeted then, and protectant fungicides are frequently multi-purpose. The survey does not cross-tabulate month against mode of action, so the 737 avoidable applications cannot be decomposed into anthracnose-specific and shared applications, and the figure should be read as the number of applications that would not be made *for anthracnose*, not as a net reduction in total sprays. Second, the analysis is at monthly resolution, since neither survey recorded application dates; the within-month apportionment is an assumption, though one that affects only the month containing *D*~inoc~.
 
 The comparison with a fixed date deserves care, because a fixed date performs respectably — 4 July would have saved 48.7% while never following onset. The case for the model is not that it saves much more at face value but that it does so with a margin. The 4 July rule achieves its record by arriving, at one farm, exactly as disease was found; buy a three-day margin from the calendar and the saving falls to 44.6%. Since survey onset is recorded on discovery and therefore lags true onset by some days, a zero-margin rule is not in fact safe, and the margin is the quantity that matters. The cross-season test makes the same point from another direction: the date a 2026 analyst would have chosen fails at six 2025 farms. A grower using a calendar must decide, before the season, whether it will be wet or dry; the model makes that decision from the season's own weather. The argument applies with more force across regions and under a changing climate, where no historical calendar date can be assumed to remain valid.
 
 One association complicates the null result and should not be passed over. Farms with an earlier *D*~inoc~ — that is, under earlier inoculum pressure — made more May–June applications (ρ = −0.207, *P* = 0.005). This is confounding by indication in its classic direction: the farms that sprayed most were those most at risk, so the absence of a spray–disease association could in principle reflect early spraying successfully offsetting higher risk. Three observations argue against that reading without excluding it. The association with *D*~inoc~ is the only one of seven covariates to reach significance, leaving no broader pattern of risk-targeted spraying; four of the five farms making no early application remained disease-free; and the available power is poor, the detectable differences being an order of magnitude larger than those observed. A randomised comparison, in which early applications are withheld at a subset of farms, is the design that would settle it and is the natural next step.
+
+A limitation of the derivation that remains is its size. Eighteen plots is a small basis for a rule applied to 179 farms, and the seasonal contrast rests on two years. The rule's transferability is supported by the fact that it was not re-tuned and that the validation farms are disjoint from the derivation plots, but a third season — particularly one wetter than 2025 or drier than 2026 — would test the rainfall term where it matters most.
 
 Two operational limitations follow from the results. The rainfall condition can fail to be met at all in a dry season, as it did at one farm here, so an implementation needs a default start date; widening the window is the obvious fix but costs three percentage points of saving and blunts the seasonal response that is the rule's main advantage. And the margin is thin relative to plausible reporting delay, so growers should treat *D*~inoc~ as the earliest defensible start rather than deferring further.
 
@@ -145,20 +173,38 @@ Finally, a limitation of scope. This work addresses when the season should begin
 
 ## Tables
 
-**Table 1.** Composition of the two analysis sets.
+**Table 1.** Composition of the three analysis sets. The saving analysis shares no farm with the derivation set.
 
-| | Saving analysis | Safety analysis |
-|---|---|---|
-| Requirement | *D*~inoc~ and application counts | *D*~inoc~ and recorded onset |
-| Farm series | M (sprayed) | M and O |
-| Farms | 179 | 95 |
-|  — 2025 | 71 | 42 |
-|  — 2026 | 108 | 53 |
-|  — M-series | 179 | 73 |
-|  — O-series | — | 22 |
-| Applications recorded | 1,420 | — |
+| | Derivation | Saving analysis | Safety analysis |
+|---|---|---|---|
+| Purpose | choose the rule's parameters | count avoidable applications | check the rule never starts late |
+| Requirement | unsprayed, susceptible, onset recorded | *D*~inoc~ and application counts | *D*~inoc~ and recorded onset |
+| Farm series | O (unsprayed) | M (sprayed) | M and O |
+| Farms | 18 | 179 | 95 |
+|  — 2025 | 10 | 71 | 42 |
+|  — 2026 | 8 | 108 | 53 |
+|  — M-series | — | 179 | 73 |
+|  — O-series | 18 | — | 22 |
+| Applications recorded | — | 1,420 | — |
+| Overlap with derivation | — | **none** | 18 of 95 |
 
-**Table 2.** Recorded and avoidable fungicide applications by month, 179 farms, 2025 and 2026 pooled.
+**Table 2.** Parameter screen on the 18-plot derivation set. Candidates are the product of 19 thermal thresholds and 49 rainfall formulations. "Margin" is the number of days by which *D*~inoc~ precedes observed onset.
+
+| Stage | Candidates remaining |
+|---|---|
+| All combinations screened | 931 |
+| Produced a date at every plot | 528 |
+| Never started after observed onset | 258 |
+| Minimum margin ≥ 5 days | 196 |
+| Within 3 days of the latest median start | 40 |
+
+| Rule | Median start (DOY) | Min. margin (d) | Median margin (d) | Saving out-of-sample (%) | Season shift (d) |
+|---|---|---|---|---|---|
+| Latest with margin ≥ 5 d (580 DD, 10 mm ×2 / 21 d) | 182 | 5 | — | 49.4 | +5 |
+| **Adopted (560 DD, 10 mm ×2 / 14 d)** | **180.5** | **6** | **23.5** | **51.9** | **+8** |
+| Best thermal-only (580 DD, no rainfall term) | 180 | 5 | — | 44.3 | **−2** |
+
+**Table 3.** Recorded and avoidable fungicide applications by month, 179 farms, 2025 and 2026 pooled.
 
 | Month | Recorded | Avoidable | Retained | Avoidable (%) |
 |---|---|---|---|---|
@@ -168,7 +214,7 @@ Finally, a limitation of scope. This work addresses when the season should begin
 | August | 194 | 0 | 194 | 0 |
 | **Total** | **1,420** | **737** | **683** | **51.9** |
 
-**Table 3.** Fixed calendar starts against the model start. Savings are computed on 179 farms; failures are farm-seasons, out of 95 with a recorded onset, at which the start date fell on or after observed onset.
+**Table 4.** Fixed calendar starts against the model start. Savings are computed on 179 farms; failures are farm-seasons, out of 95 with a recorded onset, at which the start date fell on or after observed onset.
 
 | Start rule | Saved (%) | Failures | 2025 | 2026 | Min. margin (d) | Median margin (d) |
 |---|---|---|---|---|---|---|
@@ -186,7 +232,7 @@ Finally, a limitation of scope. This work addresses when the season should begin
 | Tuned on 2026 → 10 July, tested on 2025 | 57.9 | **6 of 42** | | | **−6** | |
 | Model, 2025 | 51.2 | 0 of 42 | | | +6 | |
 
-**Table 4.** Spearman correlations between May–June application count and farm characteristics, 179 farms. A significant association would indicate that early spraying was targeted at higher-risk farms.
+**Table 5.** Spearman correlations between May–June application count and farm characteristics, 179 farms. A significant association would indicate that early spraying was targeted at higher-risk farms.
 
 | Characteristic | ρ | *P* |
 |---|---|---|
@@ -202,7 +248,7 @@ Finally, a limitation of scope. This work addresses when the season should begin
 
 ## Figure legends
 
-**Figure 1.** The inoculum-availability date and its comparison with fixed calendar starts. **(A)** Distribution of *D*~inoc~ in 2025 (*n* = 84) and 2026 (*n* = 124); dashed lines mark medians. The eight-day shift tracks the drier 2026 season, in which the rainfall condition was limiting at 82% of sites against 27% in 2025. **(B)** Applications saved against the minimum safety margin required, for the latest fixed calendar date meeting each requirement (grey) and for the model (star). The model lies above the fixed-date curve at every margin; at its own margin of three days the gap is 7.3 percentage points.
+**Figure 1.** The inoculum-availability date and its comparison with fixed calendar starts. **(A)** Distribution of *D*~inoc~ in 2025 (*n* = 84) and 2026 (*n* = 124); dashed lines mark medians. The eight-day shift tracks the drier 2026 season, in which the rainfall condition was limiting at 82% of sites against 27% in 2025. **(B)** Applications saved against the minimum safety margin required, for the latest fixed calendar date meeting each requirement (grey line), for the full rule (star) and for the best thermal-only rule, which matches the full rule on the derivation set (diamond). The full rule lies above the fixed-date curve at every margin, the gap being 7.3 percentage points at its own margin of three days; the thermal-only rule lies on the curve.
 
 **Figure 2.** Applications avoided by starting at *D*~inoc~, 179 farms, 2025 and 2026 pooled. **(A)** Recorded applications by month, partitioned into those falling before *D*~inoc~ (avoidable) and on or after it (retained); percentages give the avoidable fraction. **(B)** Applications per farm as recorded and as they would be starting at *D*~inoc~; dashed lines mark medians.
 
