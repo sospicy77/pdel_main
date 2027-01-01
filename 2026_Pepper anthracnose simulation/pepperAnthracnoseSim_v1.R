@@ -70,6 +70,13 @@ PAS <- list(
   xi_decay   = 0,           # 1차접종원 감쇠율 (1/도일). 0 = 감쇠 없음(상시 공급).
                             #   저항성모형의 lambda=0.7 처럼 감쇠시키려면 값을 준다.
 
+  ## --- 감쇠 기작 (§.pas_deriv) -------------------------------------------------
+  turn       = 0.01,        # 과실 회전율 (1/도일).            ## 캘리브레이션 대상 3
+                            #   병든 과실이 낙과·수확되고 새 과실로 대체되는 속도.
+                            #   0.01 이면 반감 약 69 도일 (7월 기온에서 약 5일).
+  removal    = 0,           # 이환과 즉시제거 추가율 (1/도일). ## 캘리브레이션 대상 4
+                            #   설문 '이환과_즉시제거' = 1 인 지점에만 더해진다.
+
   ## --- 접종원 가용일 D_inoc : PA_V4 와 동일 (v4 §19.2) ------------------------
   gdd_base   = 10,          # D_inoc 판정용 열시간 기준온도 (C). dd_base 와 다름에 주의
   gdd_req    = 560,         # 정식후 누적 열시간 임계 (C-day)
@@ -84,7 +91,8 @@ PAS <- list(
                             #   "identity" 변환 없이 severity 를 그대로 (진단용)
   sev_alpha  = 0.559,       # severityToIncidence.R 의 alpha
   sev_beta   = 0.109,       # severityToIncidence.R 의 beta
-  dt         = 0.5,         # ODE 적분 스텝 (도일)
+  dt         = 1.0,         # ODE 적분 스텝 (도일). 0.25~1.0 에서 결과가 소수 4째
+                            #   자리까지 같음을 확인했다 (RK4).
 
   ## --- 컬럼명 (v4 PA_V2 기본값) ------------------------------------------------
   col_time   = "data_dt_str",
@@ -340,19 +348,45 @@ pas_area_rate <- function(t, Amax = PAS$Amax, b = PAS$A_b, r = PAS$A_r)
 
 # 5. 병진전 시뮬레이션 #########################################################
 
-#' ODE 우변 (odeModel_dev2.R 에서 살균제/저항성/인공접종 제거, 1차접종원 추가)
+#' ODE 우변 (odeModel_dev2.R 에서 살균제/저항성/인공접종 제거,
+#'           1차접종원 + 감쇠 기작 추가)
 #'
 #'   dA/dt = g(t)
-#'   dH/dt = g(t) - rho(t)*(I + xi(t))*(H/A)
-#'   dL/dt =        rho(t)*(I + xi(t))*(H/A) - L/tL
-#'   dI/dt = L/tL - I/tI
-#'   dD/dt = I/tI
+#'   dH/dt = g(t) - inf + turn*L + (turn+rem)*(I + D)
+#'   dL/dt =         inf - L/tL - turn*L
+#'   dI/dt = L/tL - I/tI       - (turn+rem)*I
+#'   dD/dt = I/tI              - (turn+rem)*D
 #'
-#'   xi(t) = xi0*exp(-xi_decay*(t - t_inoc)),  t >= t_inoc 이면. 아니면 0.
-#'     저항성모형의 F = F0*exp(-lambda*(t-t_ai+1)) 와 같은 형태이며,
-#'     xi_decay = 0 이면 D_inoc 이후 상시 공급되는 월동/토양 접종원을 뜻한다.
+#'     inf   = rho(t)*(I + xi(t))*(H/A)
+#'     xi(t) = xi0*exp(-xi_decay*(t - t_inoc)),  t >= t_inoc 이면. 아니면 0.
+#'       저항성모형의 F = F0*exp(-lambda*(t-t_ai+1)) 와 같은 형태이며,
+#'       xi_decay = 0 이면 D_inoc 이후 상시 공급되는 월동/토양 접종원을 뜻한다.
+#'
+#' §감쇠 기작 (v1.0 추가) — 과실 회전과 이환과 제거
+#'
+#'   turn  과실 회전율 (1/도일). 병든 과실이 낙과하거나 수확되고 그 자리를
+#'         새 과실이 대신한다. 잠복(L)·전염(I)·고사(D) 에서 빠진 만큼이
+#'         건전(H) 으로 되돌아간다.
+#'   rem   이환과 즉시제거 추가율 (1/도일). 농가가 병반이 보이는 과실을 따내는
+#'         것이므로 가시 병반인 I 와 D 에만 더해진다. 잠복기 L 은 눈에 보이지
+#'         않으므로 제외한다. 설문의 '이환과_즉시제거' 가 1 인 지점에만 적용.
+#'
+#'   왜 A 에서 빼지 않고 H 로 되돌리는가 — 열매 표면적 로지스틱
+#'   (Amax=1723.074) 은 실측 열매면적에 맞춘 '순' 곡선이라 이미 그 기간의
+#'   수확·낙과가 반영되어 있다. A 에서 또 빼면 이중계산이 된다. 그래서
+#'   총면적 A 는 건드리지 않고 구획 사이의 이동으로만 다룬다.
+#'   이 방식은 A = H+L+I+D 를 정확히 보존한다.
+#'
+#'   왜 필요한가 — 정식일부터 8/15 까지 1300~1500 도일, D_inoc 이후 700~800
+#'   도일인데 잠복기가 tL=114 도일이라 6~7 세대가 돈다. 감쇠가 없으면
+#'   자가촉매 항 때문에 결과가 0 아니면 포화(1.0)로 갈리고 그 중간이 나오지
+#'   않는다. 관측 Y2 피해도_전체 는 0~0.5 에 고르게 퍼져 있다.
+#'   병 진전의 임계조건은 rho > 1/tI + turn + rem 이 된다.
+#'
+#'   또한 8/15 조사는 '그 시점에 병든 열매' 를 세므로, 이미 따내거나 떨어진
+#'   과실이 빠지는 이 구조가 관측 정의와 맞는다.
 .pas_deriv <- function(t, y, p) {
-  A <- y[1]; H <- y[2]; L <- y[3]; I <- y[4]
+  A <- y[1]; H <- y[2]; L <- y[3]; I <- y[4]; D <- y[5]
   idx <- min(length(p$rho), max(1L, floor(t) + 1L))
   rho <- p$rho[idx]
   xi  <- if (!is.na(p$t_inoc) && t >= p$t_inoc)
@@ -360,11 +394,17 @@ pas_area_rate <- function(t, Amax = PAS$Amax, b = PAS$A_b, r = PAS$A_r)
   g   <- pas_area_rate(t, p$Amax, p$A_b, p$A_r)
   inf <- if (A > 0) rho * (I + xi) * (H / A) else 0
   inf <- max(0, min(inf, H / p$dt))      # H 를 음수로 만들지 않도록 제한
+
+  ## 감쇠: 회전 + 이환과 제거 (제거는 가시 병반 I, D 에만)
+  out_L <- p$turn * L
+  out_I <- (p$turn + p$rem) * I
+  out_D <- (p$turn + p$rem) * D
+
   c(g,
-    g - inf,
-    inf - L / p$tL,
-    L / p$tL - I / p$tI,
-    I / p$tI)
+    g - inf + out_L + out_I + out_D,
+    inf - L / p$tL - out_L,
+    L / p$tL - I / p$tI - out_I,
+    I / p$tI - out_D)
 }
 
 #' 병진전 시뮬레이션
@@ -372,6 +412,9 @@ pas_area_rate <- function(t, Amax = PAS$Amax, b = PAS$A_b, r = PAS$A_r)
 #' @param wth          시간별 기상 data.frame
 #' @param planting_doy 정식일 DOY (t=0)
 #' @param t_inoc_doy   1차접종원 개시 DOY. NA 면 pas_inoculum_ready() 로 결정
+#' @param turn         과실 회전율 (1/도일)
+#' @param removal       이환과 즉시제거 추가율 (1/도일)
+#' @param removal_flag  이 지점에 제거 관행이 있으면 1, 없으면 0
 #' @param ...          PAS 모수 덮어쓰기 (baserho, xi0, tL, tI, ...)
 #'
 #' @return list(
@@ -384,6 +427,9 @@ pas_simulate <- function(wth, planting_doy = NA, t_inoc_doy = NA,
                          baserho  = PAS$baserho,
                          xi0      = PAS$xi0,
                          xi_decay = PAS$xi_decay,
+                         turn     = PAS$turn,
+                         removal  = PAS$removal,
+                         removal_flag = 0,
                          tL       = PAS$tL,
                          tI       = PAS$tI,
                          Amax     = PAS$Amax,
@@ -420,7 +466,9 @@ pas_simulate <- function(wth, planting_doy = NA, t_inoc_doy = NA,
   if (is.na(t_end)) t_end <- rh$n_dd      # 조사일이 자료 밖이면 마지막까지
 
   p <- list(rho = rh$rho, t_inoc = t_inoc, xi0 = xi0, xi_decay = xi_decay,
-            tL = tL, tI = tI, Amax = Amax, A_b = A_b, A_r = A_r, dt = dt)
+            tL = tL, tI = tI, Amax = Amax, A_b = A_b, A_r = A_r, dt = dt,
+            turn = turn,
+            rem  = removal * (if (is.na(removal_flag)) 0 else removal_flag))
 
   ## --- 고정스텝 RK4 (rho 는 단위 도일 내 상수) --------------------------------
   nstep <- max(1L, as.integer(ceiling(t_end / dt)))
@@ -532,21 +580,35 @@ if (!exists("convert_incidence_to_severity")) {
 
 #' 여러 지점을 한 번에 돌려 8/15 피해도를 낸다
 #'
-#' @param sites list. 각 원소는 list(id, wth, planting_doy, obs) 형태.
-#'              obs 는 "Y2 피해도_전체" (%) 관측값. 없으면 NA.
+#' @param sites list. 각 원소는 list(id, wth, planting_doy, obs, removal_flag) 형태.
+#'              obs 는 "Y2 피해도_전체" (0~1 비율) 관측값. 없으면 NA.
+#'              removal_flag 는 설문 '이환과_즉시제거' (1/0). 없으면 0 으로 본다.
+#'              key 를 주면 같은 key 끼리 모의를 한 번만 돌린다. 부계통(-1, -2)은
+#'              기상·정식일·제거관행이 같아 예측이 동일하므로, key 에
+#'              paste(wth_id, planting_doy, removal_flag) 를 넣으면 22회가 13회로
+#'              줄어 적합 탐색이 그만큼 빨라진다. 손실함수는 전 행을 그대로 쓴다.
 pas_run_sites <- function(sites, ..., hourly_cache = NULL) {
+  memo <- new.env(parent = emptyenv())
   do.call(rbind, lapply(seq_along(sites), function(i) {
     s  <- sites[[i]]
     hh <- if (!is.null(hourly_cache)) hourly_cache[[i]] else NULL
-    r  <- tryCatch(pas_simulate(s$wth, planting_doy = s$planting_doy,
-                                hourly = hh, ...),
-                   error = function(e) NULL)
+    rf <- if (is.null(s$removal_flag) || is.na(s$removal_flag)) 0 else s$removal_flag
+    k  <- if (is.null(s$key)) NULL else as.character(s$key)
+    r  <- if (!is.null(k) && !is.null(memo[[k]])) memo[[k]] else {
+      v <- tryCatch(pas_simulate(s$wth, planting_doy = s$planting_doy,
+                                 hourly = hh, removal_flag = rf, ...),
+                    error = function(e) NULL)
+      if (!is.null(k)) assign(k, if (is.null(v)) NA else v, envir = memo)
+      v
+    }
+    if (length(r) == 1L && is.na(r[[1]][1])) r <- NULL
     data.frame(
       id        = if (is.null(s$id)) i else s$id,
       planting  = s$planting_doy,
       D_inoc    = if (is.null(r)) NA_integer_ else r$D_inoc,
       t_inoc_dd = if (is.null(r)) NA_real_    else r$t_inoc_dd,
       sim       = if (is.null(r)) NA_real_    else r$incid_obs,
+      sim_sev   = if (is.null(r)) NA_real_    else r$sev_obs,
       obs       = if (is.null(s$obs)) NA_real_ else s$obs,
       stringsAsFactors = FALSE)
   }))
@@ -569,60 +631,140 @@ pas_run_sites <- function(sites, ..., hourly_cache = NULL) {
 #'
 #' 관측이 지점당 1개(8/15)뿐이므로 모수는 전 지점 공통으로 적합한다.
 #'
+#' 적합 가능한 모수는 네 개이며, par0 에 넣은 것만 적합하고 나머지는 PAS 기본값
+#' (또는 fixed) 을 쓴다.
+#'
+#'     baserho  2차전염률 (다환 증폭)
+#'     prim     1차접종원 유입계수 = baserho * xi0 (단환 성분)
+#'     turn     과실 회전율 (감쇠)
+#'     removal  이환과 즉시제거 추가율 (감쇠, removal_flag=1 인 지점에만)
+#'
 #' @param sites  pas_run_sites() 와 같은 형식. obs 필수.
-#' @param par0   초기값 c(baserho, prim)
-#' @param fixed  추가로 고정할 모수 (list)
+#' @param par0   적합할 모수의 초기값. 이름 있는 벡터.
+#'               예) c(baserho = 0.21, prim = 0.01, turn = 0.01)
+#' @param fixed  고정할 모수 (list). par0 에 없는 것만 뜻이 있다.
 #' @param loss   "sse" | "rmse" | "sse_sqrt" (제곱근 변환 후 SSE; 분산안정화)
-#' @param bounds baserho 의 탐색 범위. 다환 성분을 살려두려면 하한을 준다.
-#' @return list(par, fit, loss, result)
+#' @param bounds list. 모수별 c(하한, 상한). 주지 않으면 .pas_bounds 기본값.
+#' @param fit_space 어느 공간에서 잔차를 재는가.
+#'   "severity"  (기본) 관측 incidence 를 convert_incidence_to_severity() 로
+#'               되돌려 모형의 severity 와 직접 비교한다. 권장.
+#'   "incidence" 모형 severity 를 incidence 로 바꿔 관측과 비교한다.
+#'
+#'   §왜 severity 공간이 기본인가 — severityToIncidence.R 은 severity <= 0.001 을
+#'   incidence 0.01 로 깔아버린다. 유행이 약한 구간에서는 모든 지점이 이 바닥에
+#'   붙어 목적함수가 완전히 평평해지고, Nelder-Mead 가 시작값에서 한 발도
+#'   움직이지 못한다 (실제로 3·4모수 적합이 그렇게 멈췄다). severity 공간에는
+#'   바닥이 없고, 관측 0 은 역변환에서도 0 으로 가므로 이 문제가 없다.
+#' @param starts list. 다중 시작점. 평평한 고원을 벗어나기 위해 쓴다.
+#' @return list(par, fit, loss, conv, result)
+.pas_bounds <- list(baserho = c(1e-4, 1.0),
+                    prim    = c(1e-8, 1e3),
+                    turn    = c(0,    0.5),
+                    removal = c(0,    0.5))
+
 pas_calibrate <- function(sites,
                           par0   = c(baserho = PAS$baserho,
                                      prim    = PAS$baserho * PAS$xi0),
                           loss   = "sse_sqrt", fixed = list(), trace = FALSE,
                           cache  = NULL,
-                          bounds = c(1e-4, 1.0)) {
+                          bounds = NULL,
+                          fit_space = "severity",
+                          starts = NULL) {
+
+  nm <- names(par0)
+  if (is.null(nm) || !all(nzchar(nm)))
+    stop("par0 에는 이름이 있어야 합니다 (baserho, prim, turn, removal).")
+  if (!all(nm %in% names(.pas_bounds)))
+    stop("적합 가능한 모수는 ", paste(names(.pas_bounds), collapse = ", "), " 뿐입니다.")
+  bnd <- modifyList(.pas_bounds, if (is.null(bounds)) list() else bounds)
 
   ## 시간별 엔진 결과는 모수와 무관하므로 한 번만 계산해 캐시한다 (속도).
   ## 부계통이 기상을 공유하면 호출부에서 만든 캐시를 넘기는 편이 빠르다.
   if (is.null(cache)) cache <- lapply(sites, function(s) pas_hourly(s$wth))
 
-  obs <- vapply(sites, function(s) as.numeric(s$obs), numeric(1))
-  if (anyNA(obs)) stop("모든 지점에 obs ('Y2 피해도_전체') 가 있어야 합니다.")
+  obs_inc <- vapply(sites, function(s) as.numeric(s$obs), numeric(1))
+  if (anyNA(obs_inc)) stop("모든 지점에 obs ('Y2 피해도_전체') 가 있어야 합니다.")
+  obs <- switch(fit_space,
+                severity  = convert_incidence_to_severity(obs_inc),
+                incidence = obs_inc,
+                stop("fit_space 는 'severity' 또는 'incidence' 여야 합니다."))
 
-  run <- function(baserho, prim) {
-    args <- c(list(sites = sites, hourly_cache = cache,
-                   baserho = baserho, xi0 = prim / baserho), fixed)
-    do.call(pas_run_sites, args)$sim
+  ## turn/removal 은 0 을 포함하므로 로그가 아니라 logit 같은 변환이 필요하다.
+  ## 간단하게: 탐색은 실수축에서 하고, 경계 안으로 접은(clamp) 값을 쓰되
+  ## 접힌 거리만큼 벌점을 주어 경계 밖으로 달아나지 못하게 한다.
+  ## baserho, prim 은 양수이고 스케일 차가 크므로 로그축에서 탐색한다.
+  logpar <- c("baserho", "prim")
+  enc <- function(v, k) if (k %in% logpar) log(v) else v
+  dec <- function(z, k) if (k %in% logpar) exp(z) else z
+
+  unpack <- function(z) {
+    raw <- setNames(vapply(seq_along(nm), function(j) dec(z[j], nm[j]), numeric(1)), nm)
+    cl  <- setNames(vapply(nm, function(k)
+             min(max(raw[[k]], bnd[[k]][1]), bnd[[k]][2]), numeric(1)), nm)
+    list(raw = raw, par = cl,
+         pen = sum(vapply(nm, function(k) {
+           d <- raw[[k]] - cl[[k]]
+           sc <- max(abs(bnd[[k]]), 1e-8)
+           (d / sc)^2
+         }, numeric(1))))
   }
 
-  objective <- function(lp) {
-    baserho <- min(max(exp(lp[1]), bounds[1]), bounds[2])
-    prim    <- exp(lp[2])
-    sim <- run(baserho, prim)
+  ## 적합 모수 -> pas_run_sites 인자. prim 은 xi0 으로 되돌린다.
+  to_args <- function(par) {
+    a <- list()
+    br <- if ("baserho" %in% nm) par[["baserho"]]
+          else if (!is.null(fixed$baserho)) fixed$baserho else PAS$baserho
+    a$baserho <- br
+    if ("prim" %in% nm) a$xi0 <- par[["prim"]] / br
+    if ("turn" %in% nm)    a$turn    <- par[["turn"]]
+    if ("removal" %in% nm) a$removal <- par[["removal"]]
+    c(a, fixed[setdiff(names(fixed), names(a))])
+  }
+
+  objective <- function(z) {
+    u <- unpack(z)
+    rr  <- do.call(pas_run_sites,
+                   c(list(sites = sites, hourly_cache = cache), to_args(u$par)))
+    sim <- if (fit_space == "severity") rr$sim_sev else rr$sim
     if (anyNA(sim)) return(1e12)
     v <- switch(loss,
                 sse      = sum((sim - obs)^2),
                 rmse     = sqrt(mean((sim - obs)^2)),
                 sse_sqrt = sum((sqrt(pmax(sim, 0)) - sqrt(pmax(obs, 0)))^2),
                 stop("loss 값이 잘못되었습니다."))
-    ## 경계를 벗어난 baserho 에는 벌점을 주어 능선을 따라 달아나지 못하게 한다
-    pen <- (log(max(exp(lp[1]), 1e-12)) - log(baserho))^2
-    if (trace) cat(sprintf("baserho=%.4f prim=%.5f (xi0=%.4g) loss=%.5f\n",
-                           baserho, prim, prim / baserho, v))
-    v + pen
+    if (trace) cat(sprintf("%s loss=%.6f\n",
+                           paste(sprintf("%s=%.5g", nm, u$par), collapse = " "), v))
+    v + u$pen
   }
 
-  op <- optim(unname(log(par0)), objective, method = "Nelder-Mead",
-              control = list(maxit = 600, reltol = 1e-10))
+  mk <- function(v) vapply(seq_along(nm), function(j) enc(unname(v[j]), nm[j]), numeric(1))
+  z_list <- c(list(mk(par0)), lapply(starts, function(v) mk(v[nm])))
+  op <- NULL
+  for (z0 in z_list) {
+    o <- if (length(nm) == 1L)
+           optim(z0, objective, method = "BFGS", control = list(maxit = 200))
+         else
+           optim(z0, objective, method = "Nelder-Mead",
+                 control = list(maxit = 1000, reltol = 1e-10))
+    ## 고원에서 한 발도 못 움직였으면 한 번 더 흔들어 본다
+    if (isTRUE(all.equal(o$par, z0))) {
+      o2 <- optim(z0 + 0.5, objective, method = "Nelder-Mead",
+                  control = list(maxit = 1000, reltol = 1e-10))
+      if (o2$value < o$value) o <- o2
+    }
+    if (is.null(op) || o$value < op$value) op <- o
+  }
 
-  baserho <- unname(min(max(exp(op$par[1]), bounds[1]), bounds[2]))
-  prim    <- unname(exp(op$par[2]))
-  par <- c(baserho = baserho, prim = prim, xi0 = prim / baserho)
+  par <- unpack(op$par)$par
+  if ("prim" %in% nm) par <- c(par, xi0 = unname(par[["prim"]] / par[["baserho"]]))
   res <- do.call(pas_run_sites,
-                 c(list(sites = sites, hourly_cache = cache,
-                        baserho = baserho, xi0 = prim / baserho), fixed))
+                 c(list(sites = sites, hourly_cache = cache),
+                   to_args(unpack(op$par)$par)))
+  res$obs_sev <- convert_incidence_to_severity(res$obs)
   list(par   = par,
-       fit   = pas_gof(res$sim, res$obs),
+       fit       = pas_gof(res$sim, res$obs),
+       fit_sev   = pas_gof(res$sim_sev, res$obs_sev),
+       fit_space = fit_space,
        loss  = op$value,
        conv  = op$convergence,
        result = res)
