@@ -59,7 +59,14 @@ PA_V4 <- list(
   gdd_req    = 560,         # 정식후 누적 열시간 임계 (degree C-day)
   rain_mm    = 10,          # 강우 사건으로 셀 일강우 하한 (mm)
   rain_n     = 2,           # 필요한 강우 사건 수
-  rain_win   = 21,          # 강우 사건을 세는 이동창 (일, 당일 포함)
+  rain_win   = 14,          # 강우 사건을 세는 이동창 (일, 당일 포함)
+  lead       = 0,           # 보호살균제 선행일수 (일): 보호 개시 = D_inoc - lead
+                            #   기본 0 = D_inoc 당일 개시. 운용상 D_inoc 은 7일 기상예보로
+                            #   미리 산출할 수 있으므로 별도 선행일수가 없어도 준비 시간이
+                            #   확보된다. 예보 없이 실측 기상만 쓰거나 더 큰 안전여유를
+                            #   원하면 lead 를 키운다 (문서 14.x 민감도 참조):
+                            #   lead=7 이면 95 농가-연도 전체에서 관측 초발일보다 최소
+                            #   10일 앞서지만 절감은 51.9% -> 42.8% 로 줄어든다.
   min_start  = NA,          # 시작일 하한 DOY (NA = 제한 없음)
   max_start  = NA,          # 시작일 상한 DOY (NA = 제한 없음)
   col_rain   = "rn_60m",    # 시간강우 컬럼명 (일강우 합계용)
@@ -155,6 +162,7 @@ pa_inoculum_ready <- function(dly,
                               rain_mm   = PA_V4$rain_mm,
                               rain_n    = PA_V4$rain_n,
                               rain_win  = PA_V4$rain_win,
+                              lead      = PA_V4$lead,
                               min_start = PA_V4$min_start,
                               max_start = PA_V4$max_start,
                               raw = FALSE) {
@@ -190,13 +198,17 @@ pa_inoculum_ready <- function(dly,
 
   i <- which(ok)[1]
   D <- if (length(i) && !is.na(i)) dly$doy[i] else NA_integer_
-  if (!raw) return(D)
+  S <- if (is.na(D)) NA_integer_ else as.integer(D - lead)
+  if (!raw) return(S)
 
   ## 구속 요인: 열시간 단독 충족일보다 D_inoc 이 늦으면 강우가 늦춘 것
   it <- which(ok_t & on)[1]; ir <- which(ok_r & on)[1]
   gd <- if (is.na(it)) NA_integer_ else dly$doy[it]
   list(D_inoc     = D,
+       D_start    = S,
+       lead       = lead,
        date       = if (is.na(D)) as.Date(NA) else dly$date[i],
+       start_date = if (is.na(S)) as.Date(NA) else dly$date[i] - lead,
        limiting   = if (is.na(D)) NA_character_
                     else if (!is.na(gd) && D > gd) "rain" else "thermal",
        gdd_doy    = gd,
@@ -234,7 +246,7 @@ pa_predict <- function(res, wth, planting_doy = NA,
                        ...) {
   dly <- pa_daily(res, wth, col_rain = col_rain)
   ri  <- pa_inoculum_ready(dly, planting_doy = planting_doy, ..., raw = TRUE)
-  D   <- ri$D_inoc
+  D   <- ri$D_start          # 보호 개시일 = D_inoc - lead
 
   yr   <- as.integer(format(dly$date[1], "%Y"))
   eday <- as.integer(format(as.Date(sprintf("%d-%s", yr, end)), "%j"))
@@ -246,8 +258,11 @@ pa_predict <- function(res, wth, planting_doy = NA,
   dly$in_window <- inw
   dly$warning   <- wrn
 
-  list(D_inoc             = D,
+  list(D_start            = D,
+       D_start_date       = ri$start_date,
+       D_inoc             = ri$D_inoc,
        D_inoc_date        = ri$date,
+       lead               = ri$lead,
        limiting           = ri$limiting,
        first_warning      = if (length(wd)) wd[1] else NA_integer_,
        first_warning_date = if (length(wd)) dly$date[wrn][1] else as.Date(NA),
