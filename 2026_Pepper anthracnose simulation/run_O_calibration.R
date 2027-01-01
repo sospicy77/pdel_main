@@ -52,15 +52,15 @@ PROF_REMOVAL <- c(0, 0.01, 0.05, 0.20)
 ################################################################################
 
 source(file.path(rootDir, "severityToIncidence.R"))     # 공식 변환식
-## v4 가 있으면 그 엔진을 쓴다 (없으면 내장 엔진, 규칙은 동일)
-for (p in c(file.path(rootDir, "pepperAnthracnoseRisk_v4.R"),
-            file.path(dirname(rootDir), "pepperAnthracnoseRisk_v4.R")))
-  if (file.exists(p)) { try(source(p), silent = TRUE); break }
+## 위험도 예측모형은 pepperAnthracnoseSim_v1.R 이 같은 폴더에서 자동 로드한다
+## (v5 -> v4 순서). 여기서 따로 source 하지 않는다.
 source(file.path(rootDir, "pepperAnthracnoseSim_v1.R"))
 
 cat("감염위험 엔진:",
-    if (exists("pepperAnthracnoseRisk4")) "pepperAnthracnoseRisk_v4.R"
-    else "pepperAnthracnoseSim 내장 (v4 와 동일 규칙)", "\n")
+    if (!is.na(PAS_ENGINE_FILE)) PAS_ENGINE_FILE
+    else "pepperAnthracnoseSim 내장 (v5 와 동일 규칙)",
+    if (exists("pa_inoculum_ready")) "/ D_inoc: 정식 pa_inoculum_ready()"
+    else "/ D_inoc: 내장", "\n")
 
 dir.create(file.path(rootDir, "Output"), showWarnings = FALSE)
 dir.create(file.path(rootDir, "Figs"),   showWarnings = FALSE)

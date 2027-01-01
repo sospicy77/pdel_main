@@ -2,7 +2,7 @@
 # pepperAnthracnoseSim v1.0 — 고추탄저병 시뮬레이션 모형 (병진전곡선)
 #
 # 목적
-#   pepperAnthracnoseRisk (v4) 가 내는 '감염위험'을 감염률(infection rate)로 바꾸고,
+#   pepperAnthracnoseRisk (v5) 가 내는 '감염위험'을 감염률(infection rate)로 바꾸고,
 #   고추열매 표면적 growth module 과 결합하여 일별 병진전(disease progress) 을
 #   시뮬레이션한다. 예측모형(pa_predict, 살포 의사결정)과는 산출물이 다르다.
 #
@@ -10,7 +10,9 @@
 #     시뮬레이션 pas_simulate()  : 병이 얼마나 진전하는가 (병진전곡선, 8/15 피해도)
 #
 # 출처 — 본 스크립트는 새로 만든 식이 거의 없다. 살균제저항성모형의 모듈 이식이다.
-#   (1) 감염위험 엔진        : pepperAnthracnoseRisk v4 (Ahn et al. 2008)
+#   (1) 감염위험 엔진        : pepperAnthracnoseRisk_v5.R 을 그대로 source 해서 쓴다
+#                              (self-contained — v1.0~v3.0 코드 포함). ACCIR 과
+#                              접종원 가용일 D_inoc 의 권위 있는 출처.
 #                              BW = -0.659*T + 25.108, IR = wet/BW, 6시간 건조 초기화
 #   (2) 열시간 변환 + rho    : Scripts/thermalAnthrRisk.R
 #                              일 최고 ACCIR -> 도일(dd) 축 -> 로지스틱 relrho
@@ -28,6 +30,7 @@
 #   (A) 시간 원점. 저항성모형은 기상자료 첫날을 t=0 으로 썼다. 시뮬레이션 모형은
 #       정식일을 t=0 으로 한다. 열매 growth 가 정식일부터 시작해야 하기 때문이다.
 #   (B) 도일(dd) 축 매핑 루프의 연산자 우선순위 버그를 고쳤다. §pas_rho 주석 참조.
+#   (C) D_inoc 호출 시 lead = 0 을 명시한다. §pas_inoculum_ready 주석 참조.
 #   (C) 엽면습윤 판정. thermalAnthrRisk 는 lwet 컬럼을 썼고, v4 는 RH>=90 또는 강우로
 #       판정한다. v4 기준을 따른다.
 #
@@ -42,7 +45,7 @@
 
 ## 설정 ------------------------------------------------------------------------
 PAS <- list(
-  ## --- (1) 감염위험 엔진 : pepperAnthracnoseRisk v4 의 PA_V4 와 동일 -----------
+  ## --- (1) 감염위험 엔진 : pepperAnthracnoseRisk v5 의 PA_V4 와 동일 -----------
   rh_on      = 90,          # 엽면습윤 판정 상대습도 (%)
   rain_on    = 0,           # 엽면습윤 판정 강우 (mm, 초과)
   temp_range = c(20, 33),   # 유효 기온범위 (C)
@@ -102,6 +105,36 @@ PAS <- list(
   col_rh     = "hm",
   col_rain   = "rn_60m"
 )
+
+
+# 0. 위험도 예측모형 자동 로드 #################################################
+#
+# pepperAnthracnoseRisk_v5.R 은 self-contained 다 (v1.0~v3.0 코드를 그대로 포함).
+# 같은 폴더에 있으면 자동으로 source 해서 그 엔진을 쓴다. 이 파일이 ACCIR 과
+# 접종원 가용일 D_inoc 의 권위 있는 출처이므로, 내장 구현보다 항상 우선한다.
+#
+# §이전 판과의 차이 — v4 는 단독 source 가 불가능했다 (v1~v3 를 자동 source 하도록
+#   되어 있어 네 파일이 모두 필요했고, v4 파일만으로는 오류가 났다). 그래서 앞선
+#   판의 시뮬레이션은 같은 규칙을 내장 구현으로 다시 쓰고 두 경로가 같은 값을
+#   내는지 대조하는 방식을 썼다. v5 가 self-contained 가 되면서 그 우회가 필요
+#   없어졌고, 이제 정식 엔진을 직접 호출한다. 내장 구현은 파일이 없을 때를 위한
+#   대체 경로로만 남긴다 (pas_hourly 의 use_v4 = FALSE).
+PAS_ENGINE_FILE <- NA_character_      # 실제로 읽은 위험도모형 파일 (없으면 NA)
+local({
+  if (exists("pepperAnthracnoseRisk4") && exists("pa_inoculum_ready")) {
+    PAS_ENGINE_FILE <<- "(이미 로드되어 있던 엔진)"
+    return(invisible())
+  }
+  d <- tryCatch(dirname(normalizePath(sys.frame(1)$ofile)), error = function(e) ".")
+  for (f in c("pepperAnthracnoseRisk_v5.R", "pepperAnthracnoseRisk_v4.R")) {
+    pth <- file.path(d, f)
+    if (file.exists(pth)) {
+      source(pth, local = FALSE)
+      PAS_ENGINE_FILE <<- f
+      break
+    }
+  }
+})
 
 
 # 1. 시간별 감염위험 엔진 ######################################################
@@ -238,11 +271,19 @@ pas_inoculum_ready <- function(dly, planting_doy = NA,
                                rain_win = PAS$rain_win) {
 
   if (exists("pa_inoculum_ready"))
+    ## §lead 는 반드시 0 으로 고정한다.
+    ##   v5 의 pa_inoculum_ready(raw = FALSE) 는 D_inoc 이 아니라
+    ##   D_start = D_inoc - lead 를 돌려준다. lead 는 보호살균제를 며칠 앞서
+    ##   뿌릴지를 정하는 '살포 일정의 안전여유'이지 접종원이 실제로 준비되는
+    ##   날이 아니다. 설명서도 lead = 7 을 운용상 선택지로 제시한다.
+    ##   시뮬레이션은 실제 병 진전을 재현하므로 여기에 안전여유를 넣으면
+    ##   유행이 실제보다 그만큼 일찍 시작해 버린다. PA_V4$lead 가 나중에
+    ##   바뀌어도 영향을 받지 않도록 호출할 때마다 0 을 명시한다.
     return(pa_inoculum_ready(dly[, c("doy", "date", "tmean", "rain")],
                              planting_doy = planting_doy,
                              gdd_base = gdd_base, gdd_req = gdd_req,
                              rain_mm = rain_mm, rain_n = rain_n,
-                             rain_win = rain_win))
+                             rain_win = rain_win, lead = 0))
 
   n    <- nrow(dly)
   from <- if (is.na(planting_doy)) dly$doy[1] else max(planting_doy, dly$doy[1])
