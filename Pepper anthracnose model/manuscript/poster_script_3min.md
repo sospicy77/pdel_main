@@ -8,8 +8,9 @@
 
 ### [0:00] Open — the puzzle *(제목 옆에 서서, 포스터를 아직 가리키지 말 것)*
 
-A Korean pepper grower sprays for anthracnose about **eight times** a season.
-They start in **May**. The disease doesn't appear until **July**.
+A Korean pepper grower sprays for anthracnose **eight times before mid-August**,
+and keeps going into September. They start in **May**. The disease doesn't
+appear until **July**.
 
 So why May? Because nobody has told them when to start. When you don't know,
 you start early.
@@ -18,8 +19,7 @@ you start early.
 
 ### [0:20] What we did *(Fig. 1A 쪽으로 손을 옮기며)*
 
-We asked what would happen if protection began when the weather said inoculum
-was actually there.
+We asked what if protection began when the weather said inoculum had arrived.
 
 So we added **one rule** to an hourly infection model. Don't start until two
 things are true: **560 degree-days** accumulated since transplanting, **and**
@@ -33,11 +33,11 @@ We derived it on **eighteen unsprayed plots** — that turns out to matter.
 
 ### [0:50] Result 1 — half the sprays *(Fig. 2 를 손바닥으로 짚으며)*
 
-Then we applied it, **unchanged**, to 179 commercial farms over two seasons.
-Fourteen hundred and twenty sprays.
+Then we applied it, **unchanged**, to 179 commercial farms over two seasons —
+fourteen hundred and twenty sprays recorded up to mid-August.
 
-**Seven hundred and thirty-seven — fifty-two percent — fell before the rule's
-start date.** The median farm drops from eight sprays to under four.
+**Seven hundred and thirty-seven of them fell before the rule's start date** —
+half the recorded programme. The median farm drops from eight to under four.
 
 And look where they come from. *(월별 막대를 왼쪽부터 쓸어 가리키며)*
 Every single May spray. Ninety-eight percent of June. Almost nothing in July.
@@ -50,8 +50,7 @@ The obvious objection is that those sprays were protecting something.
 
 They weren't. We checked three ways, in each season separately. Farms that
 sprayed more early had **no less disease**, **no later onset**, and **no lower
-chance** of disease at all. The pooled correlation with severity is essentially
-exactly zero.
+chance** of getting it. The pooled correlation with severity is zero.
 
 Five farms sprayed nothing before July. One got anthracnose.
 
@@ -63,21 +62,21 @@ Second objection — why not simply say "start the first of July"?
 
 Because you can always save more by starting later. The question is what you're
 risking. So we **fixed the risk** — the worst-case margin at any farm — and
-asked what each approach saves.
+compared.
 
-At the model's own safety level, the best possible calendar saves **forty-five
-percent**. The model saves **fifty-two**. Seven points.
+At the model's own safety level, the best possible calendar avoids **634**
+applications. The model avoids **737**. A hundred more, at the same risk.
 
 Why? A calendar gives every farm **one** date, so it must be pulled back for the
-earliest farm in the worst season. Everyone pays for that one farm. The model
-reads **each farm's own** weather.
+earliest farm in the worst season. Everyone pays for that farm. The model reads
+**each farm's own** weather.
 
 ---
 
 ### [2:30] The twist — rainfall is the whole thing *(Fig. 1B 의 보라색 마커를 짚으며)*
 
 One more result, and it surprised us. Remove the rainfall term and the advantage
-falls **below one point**.
+nearly **vanishes**.
 
 2026 was warmer and drier. The full rule started **eight days later**, matching
 the later disease. A heat-only rule started **two days earlier** — wrong
@@ -103,9 +102,10 @@ Half the sprays, no more disease, and a start date that moves with the season.
 Korean pepper growers spray eight times a season and start in May, but
 anthracnose doesn't arrive until July. We added one rule to an infection model —
 wait for 560 degree-days **and** two 10-mm rains in a fortnight. On 179 farms
-that removes **half of all sprays**, almost all of them May and June, and those
-sprays had no measurable effect on disease. It beats the best fixed calendar
-date by seven points at the same safety level, and it never started late.
+that removes **737 sprays — half of everything recorded to mid-August**, almost
+all of it May and June — and those sprays had no measurable effect on disease.
+At the same safety level the best fixed calendar date avoids only 634, and the
+rule never started late.
 
 ---
 
@@ -131,11 +131,30 @@ as **lead time**, not by re-tuning: a 7-day lead still beats the calendar by 6.1
 points, whereas re-tuning to the same margin drops to 1.4 and reverses the
 seasonal response.
 
+**"But Colletotrichum latently infects leaves in May–June and moves to fruit in July."**
+That pathway is real — quiescent infection of young chilli leaves, activated at
+senescence, is described for *C. truncatum* (Ranathunge et al. 2012; De Silva et
+al. 2017). We are not contradicting it. We tested its **operational prediction**:
+if early sprays protect those leaves, farms spraying more in May–June should have
+less fruit disease in August. Across 179 farms, no relationship at all. Either
+foliar latency contributes little relative to splash from soil and debris, or the
+sprays did not reach the tissue — many growers use **curative systemics** here,
+believing the expensive product protects better. We cannot separate those without
+tissue assays. **이 질문이 제일 날카로우니 준비해 두세요.**
+
 **"Did richer farms spray more?" / confounding**
 We tested early spraying against continuous cropping, previous-season
 anthracnose, weed mat, seasonal weather risk, transplanting date and cultivar
 resistance. All *P* ≥ 0.11. One association was real: farms with an earlier
 *D*~inoc~ sprayed more — risk, not wealth, and it runs *against* our null result.
+
+**"Your season stops on 15 August — growers spray into September."**
+Correct, and it matters for the percentage, not the count. The survey closed
+with the disease assessment, so the August figure covers 15 days. Every avoided
+application falls in late June or early July, well inside the window, so **737 is
+complete**; 51.9% is an upper bound and would be nearer a third against a full
+season. That is why the calendar comparison is given in applications — 737
+against 634 — which the truncation does not touch. **이 질문도 먼저 인정하세요.**
 
 **"Will this work in a wet year?"**
 Unknown, and we say so. 2025 and 2026 were wet and dry relative to each other,

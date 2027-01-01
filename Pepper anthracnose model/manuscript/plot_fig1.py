@@ -54,7 +54,7 @@ ax.annotate('',xy=(m['minlead'],m['save']-.5),xytext=(m['minlead'],sv+.5),
 ax.text(m['minlead']+.25,(m['save']+sv)/2,'+%.1f points\nat the same\nsafety margin'%(m['save']-sv),
         fontsize=10,color=TXT,fontweight='bold',va='center',linespacing=1.45)
 ax.set_xlabel('Required minimum margin before observed onset  (days)')
-ax.set_ylabel('Applications saved  (% of 1,420)')
+ax.set_ylabel('Applications saved  (% of 1,420 recorded to 15 Aug)')
 ax.set_title('(B)  The rainfall term carries the whole advantage',loc='left',fontsize=11.5,pad=10,color=TXT)
 ax.set_xlim(-.6,10.6); ax.set_ylim(34,56)
 ax.legend(frameon=False,fontsize=9.5,loc='upper right',handletextpad=.5)

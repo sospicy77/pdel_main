@@ -20,7 +20,7 @@ for i in range(4):
     if sav[i]>15: ax.text(i,kep[i]+5+sav[i]/2,'%.0f'%sav[i],ha='center',va='center',color='white',fontsize=11.5,fontweight='bold',zorder=4)
     if kep[i]>15: ax.text(i,kep[i]/2,'%.0f'%kep[i],ha='center',va='center',color='white',fontsize=11.5,fontweight='bold',zorder=4)
     ax.text(i,kep[i]+sav[i]+28,'%.0f%%'%(100*sav[i]/tot[i]),ha='center',fontsize=10.5,color=C2,fontweight='bold')
-ax.set_xticks(x); ax.set_xticklabels(['May','June','July','August'])
+ax.set_xticks(x); ax.set_xticklabels(['May','June','July','August\n(1-15)'])
 ax.set_ylabel('Applications across %d farms'%NF); ax.set_ylim(0,700)
 ax.set_title('(A)  Avoidable applications are almost all in May and June',loc='left',fontsize=11.5,pad=10,color=TXT)
 ax.legend(frameon=False,fontsize=10,loc='upper left'); ax.grid(axis='y',color='#ededed',lw=.8)
