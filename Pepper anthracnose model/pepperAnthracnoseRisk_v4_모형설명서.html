@@ -303,7 +303,7 @@ AIRs 는 AIR 을 <b>게이트로만</b> 쓴다. 더해지는 것은 IR 이고, A
 AIR 을 전부 더하면 930.6 으로 전혀 다른 수가 된다.</p>
 
 <h2>6. API</h2>
-<pre><code>source("pepperAnthracnoseRisk_v4.R")        # v1~v3 자동 로드
+<pre><code>source("pepperAnthracnoseRisk_v4.R")        # 이 파일 하나면 된다 (v1~v3 포함)
 
 w   &lt;- read.csv("hourly_Y26O001.csv")
 res &lt;- pepperAnthracnoseRisk4(w)            # 시간별 2,664행
@@ -383,7 +383,7 @@ pa_exposure3(res)       #&gt; 0.4938   (min-max 0~1)</code></pre>
 <tr><td class="b" style="color:var(--series-2)">v4.0</td><td class="d">접종원 가용일 모듈 &middot; 살포 경보 함수</td></tr>
 </table>
 <p style="font-size:13.5px;color:var(--text-secondary)">
-v1.0&#126;v3.0 파일은 그대로 두었다. v4 를 <code>source()</code> 하면 셋이 자동으로 로드된다.</p>
+v4.0 은 <strong>self-contained</strong> 다. v1.0&#126;v3.0 의 코드를 그대로 포함하므로 v4 파일 하나만 있으면 모든 기능이 동작하며, 다른 파일을 같은 폴더에 두거나 <code>source()</code> 할 필요가 없다. v1.0&#126;v3.0 파일도 저장소에 그대로 남겨 두었다 &mdash; 버전별 동작을 비교하거나 이전 결과를 재현할 때 쓴다. 병합판은 285개 지점에서 11개 산출 항목을 기존 방식과 대조해 전부 일치함을 확인했다.</p>
 
 <footer>
 주 인용 &mdash; Ahn, M.-I., Kang, W.S., Park, E.W., Yun, S.-C. (2008)
