@@ -1,4 +1,9 @@
-# Fungicide resistance model — reviewed and repaired scripts
+# Fungicide resistance model
+
+Two things live here. **README.md**, this file, records the review and repair
+of the scripts as they were handed over. **CALIBRATION.md** covers the fit to
+the 2024 field data: the three modules the model needed before incidence
+could be fitted at all, and how the joint calibration is run.
 
 Thirteen scripts were handed over, several of them competing copies of the
 same file. This directory holds one canonical set. Every change is recorded
@@ -20,6 +25,15 @@ in the header of the file it was made in, marked `FIX`.
 | `Scripts/dateToDegreeDay.R` | Signature changed; see below. |
 | `Scripts/severityToIncidence.R` | Severity ↔ incidence conversion. |
 | `development_script_parameterization.R` | Beta sweep, now runnable, as `fitBeta()`. |
+| `calibrate_2024.R` | **Joint fit** to Suwon and Jeonju 2024. See CALIBRATION.md. |
+| `validate.R` | The 2024 fit applied to site-years it was not fitted to. |
+| `Scripts/prepareWeather.R` | Repairs the 15:00 export fault in every weather file. |
+| `Scripts/loadObservations.R` | Reads the long observation file; no reliance on row order. |
+| `Scripts/incidenceModule.R` | Incidence from cumulative symptomatic area. |
+| `Scripts/odeModel_fit.R` | The fitted model: eight states, Cs added. |
+| `Scripts/runSiteYear.R` | One site-year of the fitted model. |
+| `Scripts/calibrate.R` | The joint objective and the optimiser. |
+| `Scripts/plotCalibration.R` | Figures for the fit. |
 
 Not handed over, so not here: `createOutput.R`, `plotStatevariables1.R`,
 `plotStatevariables2.R`, `plotFreqResistance.R`, `plotFungicideConc.R`, the
@@ -97,11 +111,16 @@ FALSE so that nothing moves until you ask it to.
   `baserho` only asymptotically. `k_rho = 1.2` came in with the patch.
 - **Leaf wetness.** A disabled branch once read Suwon with `lwet >= 4` and
   every other site with `lwet == 1`; all sites are now read as `lwet == 1`.
-  If a site records leaf wetness on another scale its wet hours are wrong.
-  The rule is the `wet_rule` argument. Check the scale of each weather file.
+  The rule is the `wet_rule` argument. **Settled for the files now in
+  `Input/raw_hourly/`:** leaf wetness is 0/1 in every one of them, 2023 and
+  2025 included, so `lwet == 1` is right and the old `>= 4` branch would have
+  read no wet hours at all. A file on another scale would still need the
+  argument.
 - **`alpha = 0.559`, `beta = 0.109`** in `severityToIncidence.R` are
-  empirical constants of unrecorded origin, and every predicted incidence
-  rests on them.
+  empirical constants of unrecorded origin. They no longer stand between the
+  model and a predicted incidence: the fitted model derives incidence from
+  cumulative symptomatic area instead (CALIBRATION.md). `severityToIncidence.R`
+  is kept for the original pipeline.
 - **`halfLife`.** The site runs used 75 degree-days; the defaults file
   carried 105 (a 7-day half-life at 15 degree-days per day).
 - **`min_incidence`.** Predicted incidence had a hard floor of 0.01, so a

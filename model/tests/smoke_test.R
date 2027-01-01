@@ -83,5 +83,68 @@ fb <- fitBeta(rootDir, "Input/hourly_suwon_2023.csv",
 ok("returns one row per beta, sorted by rmse",
    nrow(fb) == 3 && !is.unsorted(fb$rmse))
 
+cat("\nJ. the repaired weather reader\n")
+w <- data.frame(
+  datetime = c("2024-06-01 13:00:00", "2024-06-01 14:00:00",
+               "2024-06-02 00:00:00",            # the 15:00 row, mis-stamped
+               "2024-06-01 16:00:00", "2024-06-01 17:00:00",
+               "2024-06-02 00:00:00"),           # the real midnight
+  temp = c(20, 21, 22, 21, 20, 15), lwet = c(0, 0, 0, 0, 0, 1),
+  stringsAsFactors = FALSE)
+rw <- repairWeather(w, verbose = FALSE)
+ok("the mis-stamped row lands at 15:00",
+   format(rw$datetime[3], "%Y-%m-%d %H:%M") == "2024-06-01 15:00")
+ok("no row is lost and none is duplicated",
+   nrow(rw) == 6 && !any(duplicated(rw$datetime)))
+ok("the real midnight is still there",
+   any(format(rw$datetime, "%Y-%m-%d %H:%M") == "2024-06-02 00:00"))
+
+cat("\nK. the incidence module\n")
+Cs <- seq(0, 2000, length.out = 400)
+i1 <- incidenceFromCumArea(Cs, kappa = 300)
+i2 <- incidenceFromCumArea(Cs, kappa = 300, shape = 2.5)
+ok("Poisson link is monotone and inside [0,1]",
+   !is.unsorted(i1) && all(i1 >= 0 & i1 <= 1))
+ok("Weibull link is monotone and inside [0,1]",
+   !is.unsorted(i2) && all(i2 >= 0 & i2 <= 1))
+ok("shape > 1 lowers incidence at low lesion area",
+   i2[2] < i1[2])
+# Only over the range where the link has not saturated: once exp(-x)
+# underflows to 0 the incidence is exactly 1 and no inverse can recover Cs.
+# The check is relative, not absolute: as incidence approaches 1 the
+# information left in 1 - I runs out of double precision, so the recovered
+# area carries an absolute error that grows with the area itself while the
+# relative error stays at the 1e-7 floor.
+relerr <- function(a, b) max(abs(a - b) / pmax(abs(b), 1e-9))
+u1 <- i1 < 1 - 1e-12; u2 <- i2 < 1 - 1e-12
+ok("the link inverts, Poisson",
+   relerr(cumAreaFromIncidence(i1[u1][-1], 300), Cs[u1][-1]) < 1e-6)
+ok("the link inverts, Weibull",
+   relerr(cumAreaFromIncidence(i2[u2][-1], 300, shape = 2.5), Cs[u2][-1]) < 1e-6)
+ok("zero area gives zero incidence", i1[1] == 0 && i2[1] == 0)
+
+cat("\nL. the eighth state changes nothing upstream of it\n")
+li <- s$l_input
+l_out8 <- getFungicideDynamics(li, vector("list", 10), s$thermal_risk)
+# At lsoda's default tolerance the two runs differ by about 1e-3 in absolute
+# area. That is the solver, not the model: carrying an eighth state changes
+# the step sizes error control picks. Tightening the tolerance drives the
+# difference down in step with it (1e-3 at 1e-6, 8e-7 at 1e-10, 8e-9 at
+# 1e-12), which is what a purely numerical difference does and what a real
+# one would not. The comparison is therefore made at a tight tolerance.
+m7 <- lsoda(li$v_initialValues, 0:li$t_end, odeModel_dev_one, parms = NA,
+            l_input = li, l_output = l_out8, rtol = 1e-10, atol = 1e-10)
+m8 <- lsoda(c(li$v_initialValues, 0), 0:li$t_end, odeModel_fit, parms = NA,
+            l_input = li, l_output = l_out8, rtol = 1e-10, atol = 1e-10)
+ok("odeModel_fit reproduces odeModel_dev_one on the first seven states",
+   max(abs(m7[, 2:8] - m8[, 2:8])) < 1e-5,
+   sprintf("(max diff %.2e)", max(abs(m7[, 2:8] - m8[, 2:8]))))
+ok("cumulative symptomatic area never decreases", !is.unsorted(m8[, 9]))
+li$fitnessCost <- 0.3
+m8c <- lsoda(c(li$v_initialValues, 0), 0:li$t_end, odeModel_fit, parms = NA,
+             l_input = li, l_output = l_out8)
+ok("a fitness cost slows the resistant strain",
+   tail(m8c[, 6] + m8c[, 7], 1) < tail(m8[, 6] + m8[, 7], 1))
+
 cat(sprintf("\n%d passed, %d failed\n", pass, fail))
 if (fail > 0) quit(status = 1)
