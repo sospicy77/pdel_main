@@ -1,0 +1,9 @@
+"order","state","meaning","unit","initial_value"
+1,"A","total fruit surface area of one plant","cm2 per plant",1
+2,"H","healthy fruit area","cm2 per plant",1
+3,"Ls","latent lesion area, sensitive strain","cm2 per plant",0
+4,"Is","infectious lesion area, sensitive strain","cm2 per plant",0
+5,"Lr","latent lesion area, resistant strain","cm2 per plant",0
+6,"Ir","infectious lesion area, resistant strain","cm2 per plant",0
+7,"D","removed (post-infectious) lesion area","cm2 per plant",0
+8,"Cs","cumulative symptomatic area, for incidence","cm2 per plant",0

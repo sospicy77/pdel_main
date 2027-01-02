@@ -1,0 +1,10 @@
+"site","year","site_year","inoculation_date","inoculation_dd","paired_assessment","paired_date","paired_degree_days","assessments_kept","plants","area_ai_cm2_plant","theta","theta_source","obs_frequency","sim_frequency","obs_incidence","sim_incidence"
+"busan",2023,"busan_2023","2023-07-04",666,5,"2023-08-16",1348,5,250,0.6464,0.13043,"first observation",0.85714,0.9676,NA,NA
+"jeonju",2023,"jeonju_2023","2023-07-03",638,5,"2023-08-22",1456,5,275,0.5876,0.16667,"first observation",1,0.9982,NA,NA
+"suwon",2023,"suwon_2023","2023-07-04",622,4,"2023-08-08",1186,4,375,0.4309,0.001,"first observation",0.52174,0.157,NA,NA
+"busan",2024,"busan_2024","2024-06-14",371,5,"2024-08-06",1213,5,72,2.2444,0.173,"first observation",0.83968,0.9376,0.946666667,1
+"cheongyang",2024,"cheongyang_2024","2024-06-14",307,4,"2024-08-07",1096,4,300,0.5386,0.001,"first observation",0.375,0.3197,0.979166667,0.951
+"chuncheon",2024,"chuncheon_2024","2024-06-15",322,3,"2024-07-24",854,3,112,1.4428,0.0312,"first observation",0.24,0.5436,0.2875,0.0483
+"jeonju",2024,"jeonju_2024","2024-06-14",348,5,"2024-08-06",1182,5,72,2.2444,0.0488711206340054,"fitted in calibration",0.5697,0.6487,0.96,0.9887
+"suwon",2024,"suwon_2024","2024-06-14",302,5,"2024-08-07",1128,5,75,2.1546,0.156022043440783,"fitted in calibration",0.97333,0.9245,0.9783,0.9999
+"suwon",2025,"suwon_2025","2025-07-10",732,6,"2025-08-29",1566,6,350,0.4617,0.001,"first observation",0.290322580645161,0.2962,0.176666667,0.1327

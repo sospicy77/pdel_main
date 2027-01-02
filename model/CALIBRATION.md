@@ -1355,3 +1355,32 @@ Year symbols are fixed in both scripts, 2023 a circle, 2024 a square and
 used to be assigned by position among the years a figure held, which
 gave 2024 a circle in the incidence scatter, where there is no 2023, and
 a square in the frequency one.
+
+---
+
+## A shareable copy of everything the two scatters rest on
+
+```
+Rscript make_model_input_export.R        # writes the CSVs
+python3 -I make_model_input_workbooks.py # writes the two workbooks
+```
+
+`Output/model_input_export/` then holds
+
+* `scatter_model_inputs_2023_2025.xlsx` — README, the eight state
+  equations and the driving functions, the state variables and their
+  initial values, one row per site-year, the assessments, the spray
+  dates and every parameter with its source;
+* `scatter_weather_2023_2025.xlsx` — one sheet per site-year, hourly,
+  with a degree-day column.
+
+Both stop where the figures stop. Each site-year is carried only to the
+assessment at which its observed resistant-strain frequency is highest,
+and nothing after that date is included: not the later assessments, not
+the later sprays, not the later weather. Suwon 2023 and Chuncheon 2024
+are the two where this removes anything.
+
+The README of each names the three things a reader has to be told:
+`plants` counts seedlings rather than fruit, Cheongyang and Chuncheon
+2024 carry estimated leaf wetness and assumed spray dates, and Chuncheon
+2024 has no incidence deviations.
