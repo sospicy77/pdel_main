@@ -540,3 +540,50 @@ record in `Input/obs_total_info.csv`, which keeps the assessments the list
 stops short of, so nothing observed has been discarded. Adopting the file
 changed no pair, no statistic and no point on the scatter.
 
+
+---
+
+## Every site-year with an incidence assessment
+
+```
+Rscript incidence_allsites.R && python3 -I make_incidence_workbook.py
+```
+
+writes `Output/incidence_allsites.xlsx` and
+`Output/incidence_allsites_scatter.png`, the companion of the
+resistant-strain pair. Nine site-years carry an incidence, six are
+simulated; cheongyangR, jeonjuR and suwonR 2024 are the resistant-cultivar
+plots and the model does not apply to them. No incidence was assessed in
+2023.
+
+The truncation rule removed nothing here. Observed incidence rose
+monotonically at every site-year, so the date of the maximum is the last
+assessment and the two rules coincide. The rule is kept all the same.
+
+| site-year | pair | dd | observed | simulated |
+|---|---|---|---|---|
+| busan_2024 | #5 | 1213 | 0.947 | 1.000 |
+| cheongyang_2024 | #5 | 1186 | 0.979 | 0.036 |
+| chuncheon_2024 | #5 | 1146 | 0.983 | 0.000 |
+| jeonju_2024 | #5 | 1182 | 0.960 | 0.989 |
+| suwon_2024 | #6 | 1128 | 0.978 | 1.000 |
+| suwon_2025 | #6 | 1566 | 0.177 | 0.133 |
+
+*n* = 6, *R*² 0.119, CCC 0.237, RMSE 0.557. Without Cheongyang and
+Chuncheon: *n* = 4, *R*² 0.999, CCC 0.994, RMSE 0.039.
+
+**Two points carry the whole-set statistics.** Cheongyang and Chuncheon
+2024 report leaf wetness for 8 % and 5 % of hours against 28-36 %
+everywhere else. Infection risk accrues only in wet hours, so their
+epidemics barely start and the model puts incidence at 0.04 and 0.000
+against an observed 0.98. Nothing about the incidence submodel is being
+tested at those two sites; their weather record is. Both figures are
+reported, and the figure carries both.
+
+**The four usable site-years are close, but three of them are saturated.**
+Busan and Suwon 2024 predict 1.000 and Jeonju 0.989 against observed
+0.947, 0.978 and 0.960, so the agreement there says mainly that the model
+reaches full infection when the field nearly did. Only Suwon 2025, at
+0.133 against 0.177, tests the link away from its ceiling. An *R*² of
+0.999 over four points, three of them at the top and one near the bottom,
+should not be read as four independent confirmations.
