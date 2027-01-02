@@ -1,4 +1,4 @@
-# Deferring the start of the spray season: an inoculum-availability rule removes half of the recorded fungicide applications against pepper anthracnose while preceding observed onset
+# An inoculum-availability rule defers the spray season against pepper anthracnose, removing half of the recorded applications while preceding observed onset
 
 **Running title:** An inoculum-availability rule for pepper anthracnose
 

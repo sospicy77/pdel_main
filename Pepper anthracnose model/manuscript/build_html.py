@@ -51,7 +51,7 @@ for i,n in enumerate((1,2,3)):
 h=h.replace('<h2 id="references">References</h2>','<h2 id="references">References</h2>\n<div id="refs">')+'\n</div>'
 out=('<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8">\n'
  '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
- '<title>Deferring the start of the spray season \u2014 manuscript draft</title>\n'
+ '<title>An inoculum-availability rule for pepper anthracnose \u2014 manuscript draft</title>\n'
  '<style>'+CSS+'</style></head><body><main>\n'
  '<p class="meta">Manuscript draft &middot; pepper anthracnose prediction model &middot; '
  'pepperAnthracnoseRisk v4.0<br>Savings from 109 sprayed farms (2026); safety from 100 farm-seasons '
