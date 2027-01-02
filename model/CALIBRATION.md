@@ -358,3 +358,45 @@ show which.
 The Jeonju 2025 block of `obs_total_info.csv` carries four
 `standardDeviation_Inci` values and nothing else: no incidence, no
 frequency, no dates. It cannot be used as it stands.
+
+---
+
+## Busan 2024 in detail
+
+`Rscript validate_siteyear.R busan 2024` writes
+`Output/validation_busan_2024.png` and `Output/validation_busan_2024.csv`.
+The script is the general form of `validate_suwon2025.R` and takes any
+site-year. θ comes from the first observed frequency, 0.173.
+
+| date | dd | freq. obs | freq. pred | inci. obs | inci. pred |
+|---|---|---|---|---|---|
+| 2024-07-11 | 762 | 0.173 | 0.173 | 0.250 | 0.288 |
+| 2024-07-16 | 826 | 0.335 | 0.363 | 0.477 | 0.720 |
+| 2024-07-23 | 946 | 0.840 | 0.557 | 0.825 | 0.997 |
+| 2024-07-30 | 1077 | 0.567 | 0.782 | 0.917 | 1.000 |
+| 2024-08-06 | 1213 | 0.467 | 0.922 | 0.947 | 1.000 |
+
+Frequency: *R*² 0.278, CCC 0.490, RMSE 0.259. Incidence: *R*² 0.922,
+CCC 0.879, RMSE 0.142.
+
+The two series fail in opposite directions, and the figure shows why better
+than the statistics do. Incidence is reproduced in shape and timing but
+saturates at 1.000 from 946 dd onwards, where the field stayed at 0.825 to
+0.947: the model admits no ceiling below complete infection, while the field
+retained a few per cent of clean fruit to the end. Frequency tracks the first
+two readings almost exactly and then diverges, the observed series peaking at
+0.840 and falling to 0.467 while the simulated one continues to 0.922. The
+residuals change sign at the peak, from −0.283 to +0.455.
+
+Busan is the clearest case of the structural limit noted for Jeonju: with
+neither mutation, migration nor a fitness penalty, the resistant fraction is
+monotone by construction. Nothing in the parameter set can bend it back down,
+so a season whose frequency peaks mid-way cannot be fitted however the
+parameters are chosen. Saturating incidence compounds this: once incidence
+is at 1 there is no healthy area left, selection runs on the lesion
+population alone, and the simulated frequency rises faster than any field
+observation could.
+
+As at Suwon 2025, the last reading converts to a degree-day beyond the
+recorded end of season (1213 against 1204), so the final prediction is read
+at the end of the integration. The two dates should agree.
