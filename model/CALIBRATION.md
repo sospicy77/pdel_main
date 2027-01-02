@@ -707,10 +707,11 @@ Rscript estimated_wetness_sites.R
 ```
 
 Both wetness sensors were found faulty and the lwet column was withdrawn
-from both sheets at source. Their humidity was then **replaced outright
-by that of the nearby station** supplied for each site, so each record
-now carries the site's own temperature and rain with the station's
-humidity. There is one record per site-year and nothing is compared
+from both sheets at source. Chuncheon's humidity was then **replaced
+outright by that of the nearby station**, so its record carries the
+site's own temperature and rain with the station's humidity. Cheongyang
+was tried the same way and then **put back on its own humidity**, which
+is what it now runs on; the two versions are compared below. There is one record per site-year and nothing is compared
 against anything: `make_proxy_weather.py` and `proxy_compare.R` are gone,
 the separate proxy files with them, and what they showed is summarised
 below.
@@ -740,7 +741,7 @@ rather than 738.
 | Suwon 2024 | 2103 | 621 | 29.5 (sensor) |
 | Jeonju 2024 | 2869 | 806 | 28.1 (sensor) |
 | Busan 2024 | 2269 | 666 | 29.4 (sensor) |
-| Cheongyang 2024 | 2263 | 1038 | **45.9 (estimated)** |
+| Cheongyang 2024 | 2263 | 731 | **32.3 (estimated)** |
 | Chuncheon 2024 | 2245 | 733 | **32.7 (estimated)** |
 
 Cheongyang, θ = 0.001, inoculation 358 dd, sprays at 808, 935 and 1058,
@@ -766,17 +767,25 @@ Chuncheon, θ = 0.001, inoculation 350 dd, sprays at 676, 786, 902 and
 
 | site | series | *R*² | CCC | RMSE |
 |---|---|---|---|---|
-| Cheongyang | frequency | 0.541 | 0.162 | 0.221 |
-| Cheongyang | incidence | undefined | 0.000 | 0.567 |
+| Cheongyang | frequency | 0.549 | 0.163 | 0.221 |
+| Cheongyang | incidence | 0.535 | 0.0000000002 | 0.567 |
 | Chuncheon | frequency | 0.000002 | 0.0007 | 0.269 |
 | Chuncheon | incidence | 0.824 | 0.111 | 0.549 |
 
-Cheongyang's incidence *R*² is undefined because the prediction is the
-constant 1.000 at all four assessments, so the regression has nothing to
-work with. That is the whole of the problem there: at 45.9 % of hours wet
-the epidemic saturates at about 730 degree-days, before the first
-assessment, where the field stood at 0.109 and did not reach 0.95 until
-the end of the season.
+Cheongyang's incidence prediction is 1.000 at all four assessments to
+three decimal places, which is the whole of the problem there: the
+epidemic saturates before the first assessment, where the field stood at
+0.109 and did not reach 0.95 until the end of the season. Its CCC is
+therefore zero, and the *R*² of 0.535 comes from differences far below
+the third decimal and means nothing.
+
+**Which humidity Cheongyang runs on makes no difference to that.** On
+the station's humidity it is 45.9 % of hours wet and saturates at about
+730 degree-days; on its own, 32.3 %, it saturates a little later and
+still well before the first assessment. Every figure in the table above
+is the same to three decimals either way, and the final resistant
+frequency moves only from 0.115 to 0.115. The site-year is not sensitive
+to the choice, so it now runs on its own record.
 
 **Chuncheon has swapped one failure for another.** Under the humidity it
 carried in the previous workbook, 42.1 % of hours wet, its incidence
