@@ -210,9 +210,7 @@ legend("topleft", bty = "n", cex = 0.85, y.intersp = 1.15,
        legend = c(sprintf("n = %d", g[["n"]]),
                   sprintf("R2 = %.3f", g[["R2"]]),
                   sprintf("CCC = %.3f", g[["CCC"]]),
-                  sprintf("RMSE = %.3f", g[["RMSE"]]),
-                  sprintf("bias = %+.3f", bias),
-                  sprintf("slope = %.2f (P = %.2f vs 1)", cf["observed","Estimate"], p_slope)))
+                  sprintf("RMSE = %.3f", g[["RMSE"]])))
 legend(x = 0.02, y = 0.66, bty = "n", cex = 0.8, y.intersp = 1.2,
        legend = c(paste(yrs), "1:1", "least squares"),
        pch    = c(c(21,22,24)[seq_along(yrs)], NA, NA),
