@@ -17,7 +17,7 @@ from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-FIRST_AUTHOR = "Author"          # 쪽 머리글용 — 제1저자 확정 후 바꾼다
+FIRST_AUTHOR = "Jeong"          # 제1저자 Wonjae Jeong
 JOURNAL = "Plant Disease"
 
 
@@ -176,11 +176,12 @@ HEAD = [
     'Deferring the Start of the Spray Season for Pepper Anthracnose: '
     'An Inoculum-Availability Rule, Its Safety Margin, and the Applications It Removes',
     '',
-    '<First A. Author>^1^, <Further co-authors>^2^, Kwang-Hyung Kim^1,2,3,4^*',
-    '^1^ Department of Agricultural Biology and Chemistry, Seoul National University, '
-    'Seoul, Republic of Korea',
-    '^2^ Department of Agricultural Biotechnology, Seoul National University, Seoul, '
+    'Wonjae Jeong^1^, Noh-Hyun Lee^1^, Jeong-Hyeon Byeon^1^, Dong-been Cho^1^, Hana Cho^1^, '
+    'Juhyeong Han^1^, Min Son^1^, Eun-Taek Hwang^1^, Kwang-Hyung Kim^1,2,3,4^*',
+    '^1^ Department of Agricultural Biotechnology, Seoul National University, Seoul, '
     'Republic of Korea',
+    '^2^ Department of Agricultural Biology and Chemistry, Seoul National University, '
+    'Seoul, Republic of Korea',
     '^3^ Research Institute of Agriculture and Life Sciences, Seoul National University, '
     'Seoul, Republic of Korea',
     '^4^ Plant Health Center, Seoul National University, Seoul 08826, Republic of Korea',

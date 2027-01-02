@@ -4,10 +4,10 @@
 
 ---
 
-**Authors:** <First A. Author>^1^, <Further co-authors>^2^, Kwang-Hyung Kim^1,2,3,4^\*
+**Authors:** Wonjae Jeong^1^, Noh-Hyun Lee^1^, Jeong-Hyeon Byeon^1^, Dong-been Cho^1^, Hana Cho^1^, Juhyeong Han^1^, Min Son^1^, Eun-Taek Hwang^1^, Kwang-Hyung Kim^1,2,3,4^\*
 
-^1^ Department of Agricultural Biology and Chemistry, Seoul National University, Seoul, Republic of Korea
-^2^ Department of Agricultural Biotechnology, Seoul National University, Seoul, Republic of Korea
+^1^ Department of Agricultural Biotechnology, Seoul National University, Seoul, Republic of Korea
+^2^ Department of Agricultural Biology and Chemistry, Seoul National University, Seoul, Republic of Korea
 ^3^ Research Institute of Agriculture and Life Sciences, Seoul National University, Seoul, Republic of Korea
 ^4^ Plant Health Center, Seoul National University, Seoul 08826, Republic of Korea
 
@@ -245,7 +245,7 @@ Finally, a limitation of scope. This work addresses when the season should begin
 
 The authors thank the growers who took part in the surveys for their time and for access to their fields.
 
-Author contributions: <A.B.> and K.-H.K. designed the research. <A.B.> conducted the survey, analysed the data and wrote the paper; K.-H.K. supervised all processes and reviewed the final manuscript.
+Author contributions: W.J. and K.-H.K. designed the research. W.J. analysed the data and wrote the paper; N.-H.L., J.-H.B., D.-B.C., H.C., J.H., M.S. and E.-T.H. conducted the grower surveys and the disease assessments; K.-H.K. supervised all processes and reviewed the final manuscript.
 
 **Data availability:** The survey records, hourly weather series and analysis code supporting the findings of this study are available from the corresponding author on reasonable request.
 
