@@ -39,14 +39,16 @@ li{margin:.3em 0}
 MARK=['FIGPLACEHOLDERALPHA','FIGPLACEHOLDERBETA','FIGPLACEHOLDERGAMMA']
 src=io.open('manuscript_draft.md',encoding='utf-8').read()
 for i,n in enumerate((1,2,3)):
-    src=re.sub(r'(\*\*Figure %d\.\*\*)'%n, MARK[i]+r'\n\n\1', src, count=1)
+    pat = r'(\*\*Fig\. %d\.\*\*)' % n
+    assert re.search(pat, src), '캡션 **Fig. %d.** 를 찾을 수 없음' % n
+    src = re.sub(pat, MARK[i] + r'\n\n\1', src, count=1)
 io.open('_t.md','w',encoding='utf-8').write(src)
 subprocess.run(['pandoc','_t.md','-f','markdown-citations+subscript','-t','html5','-o','_t.html'],check=True)
 h=io.open('_t.html',encoding='utf-8').read()
 for i,n in enumerate((1,2,3)):
     assert MARK[i] in h, 'marker %d lost'%n
     b64=base64.b64encode(open('Fig%d.png'%n,'rb').read()).decode()
-    h=h.replace('<p>%s</p>'%MARK[i],'<img src="data:image/png;base64,%s" alt="Figure %d">'%(b64,n))
+    h=h.replace('<p>%s</p>'%MARK[i],'<img src="data:image/png;base64,%s" alt="Fig. %d">'%(b64,n))
     assert MARK[i] not in h, 'marker %d not wrapped in <p>'%n
 h=h.replace('<h2 id="references">References</h2>','<h2 id="references">References</h2>\n<div id="refs">')+'\n</div>'
 out=('<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8">\n'
