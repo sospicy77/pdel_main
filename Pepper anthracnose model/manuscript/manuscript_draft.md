@@ -4,16 +4,19 @@
 
 ---
 
-**Authors:** <First A. Author>^1^, <Second B. Author>^2^
+**Authors:** <First A. Author>^1^, <Further co-authors>^2^, Kwang-Hyung Kim^1,2,3,4^\*
 
-^1^ <Department, Institution, City, Postal code, Republic of Korea>
-^2^ <Department, Institution, City, Postal code, Republic of Korea>
+^1^ Department of Agricultural Biology and Chemistry, Seoul National University, Seoul, Republic of Korea
+^2^ Department of Agricultural Biotechnology, Seoul National University, Seoul, Republic of Korea
+^3^ Research Institute of Agriculture and Life Sciences, Seoul National University, Seoul, Republic of Korea
+^4^ Plant Health Center, Seoul National University, Seoul 08826, Republic of Korea
 
-**Corresponding author:** <Name>; E-mail: <address>
+\*Corresponding author: Kwang-Hyung Kim
+Phone: +82-2-880-4672; E-mail: sospicy77@snu.ac.kr
 
-**Funding:** <Grant numbers and funding bodies. Plant Disease prints this as a separate item in the first-page footnote block, not in the Acknowledgments, and the details are supplied at manuscript upload.>
+**Funding:** This work was supported by the Rural Development Administration of Korea (RS-2025-02273201).
 
-**e-Xtra:** <Supplementary material, if any.> The author(s) declare no conflict of interest.
+**e-Xtra:** Supplementary material is available online. The author(s) declare no conflict of interest.
 
 ---
 
@@ -240,9 +243,13 @@ Finally, a limitation of scope. This work addresses when the season should begin
 
 ## Acknowledgments
 
-The authors thank the growers who took part in the surveys for their time and for access to their fields, and <names> for assistance with the disease assessments.
+The authors thank the growers who took part in the surveys for their time and for access to their fields.
 
-**Data availability:** <The survey records, hourly weather series and analysis code supporting the findings of this study are available from the corresponding author on reasonable request.>
+Author contributions: <A.B.> and K.-H.K. designed the research. <A.B.> conducted the survey, analysed the data and wrote the paper; K.-H.K. supervised all processes and reviewed the final manuscript.
+
+**Data availability:** The survey records, hourly weather series and analysis code supporting the findings of this study are available from the corresponding author on reasonable request.
+
+**Declaration of generative AI and AI-assisted technologies in the writing process:** During the preparation of this work the authors used a generative AI assistant for data analysis, figure preparation and drafting of the text. The authors reviewed and edited the content as needed and take full responsibility for the content of the publication.
 
 ---
 
