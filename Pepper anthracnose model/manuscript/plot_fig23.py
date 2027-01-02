@@ -83,7 +83,7 @@ for y, c in ((2025, C1), (2026, C2)):
 r = spearmanr(E, SEV)
 ax.set_xlabel('May–June applications'); ax.set_ylabel('Fruit severity, 15 Aug')
 ax.set_ylim(-.03, .88); ax.set_xticks([0, 3, 6, 9, 12])
-stat(ax, '$\\rho$ = %+.3f\nP = %.2f' % (r.statistic, r.pvalue))
+stat(ax, '$\\rho$ = %+.3f' % r.statistic)
 panel(ax, 'A', leg(ax), ncol=2)
 
 # ── (B) 초발일 ─────────────────────────────────────────────────────────────
@@ -95,7 +95,7 @@ for y, c in ((2025, C1), (2026, C2)):
 r2 = spearmanr(Eo, ON)
 ax.set_xlabel('May–June applications'); ax.set_ylabel('Observed onset  (DOY)')
 ax.set_ylim(183, 238); ax.set_xticks([0, 2, 4, 6, 8])
-stat(ax, '$\\rho$ = %+.3f\nP = %.2f' % (r2.statistic, r2.pvalue))
+stat(ax, '$\\rho$ = %+.3f' % r2.statistic)
 panel(ax, 'B', leg(ax), ncol=2)
 
 # ── (C) 발병 비율 ──────────────────────────────────────────────────────────
@@ -113,7 +113,6 @@ ax.set_xticks(range(3)); ax.set_xticklabels(['lowest', 'middle', 'highest'])
 ax.set_xlabel('May–June applications, tertiles')
 ax.set_ylabel('Farms with anthracnose  (%)')
 ax.set_ylim(0, 66)
-stat(ax, 'P = %.2f' % pf)
 panel(ax, 'C')
 
 tidy(axs, grid='y')
