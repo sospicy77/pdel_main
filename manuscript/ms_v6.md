@@ -15,14 +15,14 @@ Phone: +82-2-880-4672; E-mail: [CORRESPONDING AUTHOR E-MAIL — fill in locally 
 **Highlights**
 
 - A fungicide resistance model was built for a fruit-infecting pathogen for the first time.
-- Fruit growth, infection and fungicide dynamics modules run on a degree-day scale.
-- Field data from four site-years parameterised and validated the model.
-- Resistance ratio was most elastic to the fungicide-induced loss of infection efficiency.
-- Higher dose and more sprays raised resistance without reducing disease incidence.
+- Fruit growth, infection, fungicide and incidence modules run on a degree-day scale.
+- Resistant-strain frequency and disease incidence were fitted to field data simultaneously.
+- Incidence follows the cumulative symptomatic fruit area, not the standing lesion area.
+- Pooled fit gave *R*² of 0.93 for resistant-strain frequency and 0.98 for incidence.
 
 **Abstract**
 
-Fungicide resistance reduces fungicide efficacy, lowering crop productivity and imposing economic losses on growers through increased labour and input requirements. Resistance management strategies are therefore needed to sustain both the useful life of fungicides and crop production, and mathematical models of selection for resistance offer an indirect means of assessing whether a given strategy is sound. Here we developed a mathematical model, validated against field data, to predict the ratio of fungicide-resistant strains under fungicide treatment scenarios for *Colletotrichum scovillei*, the causal agent of pepper anthracnose. The model comprises fruit growth, infection and fungicide dynamics modules, which together account for the seasonal development of pepper fruit as influenced by weather, the infection mechanism of the pathogen, and the effect of fungicide applications. Its feasibility was evaluated using the quinone outside inhibitor fungicide pyraclostrobin as a case study, with field experiments conducted at four sites over two growing seasons (2023 and 2024) for parameterisation and validation. The model predicted the temporal change in the ratio of resistant strains reasonably well (*R*² = 0.758–0.980), whereas its prediction of disease incidence was less satisfactory. An elasticity analysis identified the maximum reduction in infection efficiency of the sensitive strain caused by pyraclostrobin as the parameter with by far the greatest effect on both the resistant strain ratio and disease incidence. Simulating fungicide dose and application frequency showed that both accelerated selection for resistance without reducing incidence, providing insight into model-based resistance management.
+Fungicide resistance lowers crop productivity and imposes economic losses on growers, so strategies are needed to sustain both the useful life of fungicides and crop production. Mathematical models of selection for resistance offer an indirect means of assessing whether a given strategy is sound. Here we developed a model, fitted to field data, to predict the frequency of fungicide-resistant strains of *Colletotrichum scovillei*, the causal agent of pepper anthracnose. The model comprises fruit growth, infection, fungicide dynamics and disease incidence modules, which account for the weather-driven development of pepper fruit, the infection mechanism of the pathogen and the effect of fungicide applications. Incidence was derived from the cumulative symptomatic fruit area rather than from the standing lesion area, so that predicted incidence, like observed incidence, cannot fall. With the quinone outside inhibitor fungicide pyraclostrobin as a case study, and calibrated simultaneously against the frequency of resistant isolates and the incidence of anthracnose in two fields in 2024, the model accounted for 93 % of the variance in frequency (concordance correlation coefficient, CCC = 0.959) and 98 % of that in incidence (CCC = 0.990). Applied unchanged to fields held back from calibration, it transferred well for incidence but less well for frequency, which fell late in the season at two sites as selection alone cannot produce. The shape parameter of the dose–response curve proved identifiable only as a lower bound: the data establish that a label-rate application suppresses the sensitive strain almost completely while its residue persists, but not how efficacy rises with concentration.
 
 **Keywords:** Fungicide resistance modelling; *Colletotrichum scovillei*; QoI fungicide; pepper anthracnose; process-based model; integrated pest management
 
@@ -52,7 +52,9 @@ To test the model, the development of resistance in *C. scovillei*, the causal a
 
 The G143A mutation in the cytochrome *b* gene, a substitution of glycine by alanine at codon 143, is associated with QoI resistance in *C. scovillei* (Fraaije et al., 2002; Bäumler et al., 2003). The frequency of G143A-resistant isolates was assessed five times using allele-specific PCR. Fungicide applications were carried out immediately after the first to fourth samplings, allowing a selection period of approximately seven days between assessments.
 
-Two of the four site/year combinations (Jeonju and Busan in 2023) were used for parameter estimation, while the remaining two datasets (Suwon and Jeonju in 2024) were used to test the model.
+Disease incidence was recorded in the field as the proportion of diseased fruits, at six readings at Suwon and five at Jeonju in 2024. The Suwon and Jeonju datasets of 2024 are the only ones carrying both observation series with a complete record of application dates, and the model was calibrated on them. Datasets from Busan in 2024 and Suwon in 2025 were held back and used to evaluate the calibrated model.
+
+Two further 2024 datasets, from Cheongyang and Chuncheon, were excluded. Leaf wetness was recorded for 8 % and 5 % of hours at those two stations against 28–36 % at every other site (Section 3.3, Table 7), and since infection risk accrues only during wet hours those records cannot drive an epidemic; the Chuncheon record also ends before its own final reading date. The hourly weather records required one correction before use: on 87 to 156 days per file, across all nine files, the 15:00 observation carried a timestamp of 00:00 on the following day, which removed an afternoon hour and duplicated a midnight hour. Such records were restored to their own day before degree-days and wet hours were accumulated.
 
 ## 2.2. Model structure
 
@@ -110,6 +112,20 @@ $$\frac{dD}{dt} = \left( \frac{1}{t_{I}} \right)I_{s} + \left( \frac{1}{t_{I}} \
 
 These describe, in order, the healthy area, the latent area of the sensitive strain, the infectious area of the sensitive strain, the latent area of the resistant strain, the infectious area of the resistant strain, and the dead area. Here *A*~I~ denotes the area of artificially inoculated lesions and θ the initial proportion of resistant strains at inoculation.
 
+### 2.2.5. Disease incidence module
+
+Equations (6)–(11) describe standing areas: area leaves *I*~s~ and *I*~r~ for *D* once the infectious period has elapsed. Any quantity built from the standing lesion area can therefore fall, whereas observed incidence cannot, a fruit once scored as diseased remaining so for the rest of the season. An additional state variable, the cumulative symptomatic fruit area *C*~s~, was therefore introduced. It accrues at the rate at which latent area becomes visible:
+
+$$\frac{dC_{s}}{dt} = \left( \frac{1}{t_{L}} \right)\left( L_{s} + L_{r} \right) + A_{I}F\#(12)$$
+
+The two terms are those that enter *I*~s~ and *I*~r~ in Eqns (8) and (10), so *C*~s~ is the integral of the flux of symptom appearance, nothing is counted twice, and the latent period supplies the lag between infection and the appearance of a scorable lesion.
+
+Disease incidence, the proportion of fruits bearing at least one lesion, was obtained from *C*~s~ by assuming that lesions fall over the fruits of a plant independently of one another. The proportion of fruits with at least one lesion is then the complement of the zero term of a Poisson distribution, which generalises to
+
+$$I(t) = 1 - e^{- \left( C_{s}(t)/\kappa \right)^{p}}\#(13)$$
+
+where κ (cm² plant^−1^) is the cumulative symptomatic area at which 1 − 1/e = 63 % of the fruits carry a lesion, an interpretation that holds for any *p* because *C*~s~ = κ returns 1 − 1/e whatever the exponent. Setting *p* = 1 recovers the Poisson form; *p* > 1 describes lesions that, while still few, fall preferentially on fruits already bearing one, so that early lesion area buys less incidence than independent placement would. Both forms were fitted and compared (Section 3.2.1). Because *C*~s~ only increases, predicted incidence only increases, and it saturates at 1 without further constraint.
+
 **Table 1.** Definitions and dimensions of the state variables in the model of pyraclostrobin resistance in *Colletotrichum scovillei* derived in this paper.
 
 | State variable | Definition | Dimension |
@@ -121,6 +137,7 @@ These describe, in order, the healthy area, the latent area of the sensitive str
 | *L*~r~ | Fruit area occupied by latent lesions of the resistant pathogen strain | cm² |
 | *I*~r~ | Fruit area occupied by infectious lesions of the resistant pathogen strain | cm² |
 | *D* | Dead fruit area | cm² |
+| *C*~s~ | Cumulative symptomatic fruit area, from which disease incidence is derived | cm² |
 | *F* | Area of initial fruit occupied by infectious lesions of both the sensitive and the resistant pathogen strain | cm² |
 | *C* | Pyraclostrobin concentration | µg mL^−1^ |
 
@@ -138,20 +155,29 @@ These describe, in order, the healthy area, the latent area of the sensitive str
 | *F*~0~ | Initial area of infectious lesions on artificially inoculated pepper fruit | 1 | cm² | 1 |
 | *A*~I~ | Area of pepper fruit used for artificial inoculation | Variable, see text | cm² | 1 |
 | λ | Rate of decrease of the area of infectious lesions on artificially inoculated pepper fruit | 0.7 | *t*^−1^ | 2 |
-| θ | Initial ratio of the resistant anthracnose strain | 0.01 | ^b^ | 3 |
+| θ | Initial ratio of the resistant anthracnose strain | 0.156 (Suwon 2024); 0.0489 (Jeonju 2024) | ^b^ | 6 |
 | ρ | Transmission rate^c^ | Variable, see text | *t*^−1^ | 4 |
+| ρ~base~ | Scale of the transmission rate | 0.1435 | *t*^−1^ | 6 |
+| *Th*~up~ | Upper threshold of the accumulated infection risk | 2.4 | ^b^ | 1 |
+| *Th*~dwn~ | Down threshold of the accumulated infection risk | 0.8 | ^b^ | 1 |
+| *k* | Steepness of the logistic normalisation of the accumulated infection risk | 1.2 | ^b^ | 1 |
 | 1/δ | Length of the latent stage | 110 | *t* | 1 |
 | 1/μ | Length of the infectious stage | 294 | *t* | 1 |
+| **Disease incidence** | | | | |
+| κ | Cumulative symptomatic area at which 63 % of fruits bear a lesion | 44.81 | cm² plant^−1^ | 6 |
+| *p* | Exponent of the incidence relationship | 2.443 | ^b^ | 6 |
 | **Fungicide — pyraclostrobin** | | | | |
+| τ~0.5~ | Half-life of pyraclostrobin | 75 | *t* | 5 |
 | ν | Decay rate of pyraclostrobin | Variable, see text | *t*^−1^ | 5 |
 | α | Proportional reduction of infection efficiency by pyraclostrobin | Eqn (5) in text | – | 3 |
 | α~max~ | Maximum proportional reduction of infection efficiency by pyraclostrobin | 1 | – | 3 |
-| β | Shape parameter of the dose–response curve | 0.11 | – | 1 |
+| β | Shape parameter of the dose–response curve | 0.11^e^ | mL µg^−1^ | 1 |
 
 ^a^ '*t*' represents degree-days.
 ^b^ Dimensionless.
 ^c^ A compound parameter that is the product of the sporulation rate per unit area of infectious lesion, the probability that a spore lands on fruit, and the infection efficiency of the spore.
-^d^ Reference 1 = this study, unpublished data; 2 = arbitrary constant; 3 = Hobbelen et al. (2011); 4 = Ahn et al. (2008); 5 = Gao et al. (2019).
+^d^ Reference 1 = this study, unpublished data; 2 = arbitrary constant; 3 = Hobbelen et al. (2011); 4 = Ahn et al. (2008); 5 = Gao et al. (2019); 6 = estimated by joint calibration in this study (Section 2.3.5).
+^e^ Held fixed rather than estimated; the data identify β only as a lower bound (Section 3.2.2, Table 4).
 
 ## 2.3. Parameter estimation
 
@@ -159,9 +185,9 @@ The upper threshold (*Th*~up~), down threshold (*Th*~dwn~) and baserho (ρ~base~
 
 ### 2.3.1. Growth of the chili pepper fruit surface
 
-To simulate the increase in pepper fruit surface area, the length (*l*) and width (*w*) of pepper fruits longer than 3 cm were measured once a week at four field sites (Suwon, Jeonju, Busan and Chuncheon) during the 2023 growing season. The measurements were converted to fruit surface area (*s*) using Eqn (12), and the surface areas of all fruits on a single plant were summed. The resulting total fruit surface area per plant was fitted to a logistic growth curve to estimate the growth parameters.
+To simulate the increase in pepper fruit surface area, the length (*l*) and width (*w*) of pepper fruits longer than 3 cm were measured once a week at four field sites (Suwon, Jeonju, Busan and Chuncheon) during the 2023 growing season. The measurements were converted to fruit surface area (*s*) using Eqn (14), and the surface areas of all fruits on a single plant were summed. The resulting total fruit surface area per plant was fitted to a logistic growth curve to estimate the growth parameters.
 
-$$s = \frac{\pi}{2}w\sqrt{\frac{1}{4}w^{2} + l^{2}}\#(12)$$
+$$s = \frac{\pi}{2}w\sqrt{\frac{1}{4}w^{2} + l^{2}}\#(14)$$
 
 In the field, pepper fruit infected with anthracnose eventually dries out and drops to the ground, so that the growth of total fruit surface area declines as the number of infected fruits increases. This effect was not incorporated into the growth curve, which was allowed to approach *A*~max~; instead, infectious area that had passed through the infectious period was converted to dead area. In all simulations, an initial value of 1 cm² was used for both the total fruit area (*A*) and the healthy fruit area (*H*). The growth of pepper fruit surface area in the absence of anthracnose is shown in Fig. 2a.
 
@@ -169,26 +195,30 @@ In the field, pepper fruit infected with anthracnose eventually dries out and dr
 
 The initial lesion area (*F*~0~) was estimated by dividing the surface area of artificially inoculated lesions by the total number of pepper seedlings. The compound parameter (ρ) was estimated by modifying the anthracnose infection risk (IR) model of Ahn et al. (2008):
 
-$$IR = \frac{1}{- 0.659T + 25.108}\#(13)$$
+$$IR = \frac{1}{- 0.659T + 25.108}\#(15)$$
 
 $$
 {AIR}_{t} = \left\{ \begin{aligned}
 {AIR}_{t - 1} + {IR}_{t},\ \  & accdrh < 6 \\
 0,\ \  & otherwise
-\end{aligned} \right.\ \#(14)
+\end{aligned} \right.\ \#(16)
 $$
 
-The infection risk becomes zero under dry conditions, when the accumulated dry hours (*accdrh*) exceed 6 h; otherwise, under wet conditions, it accumulates as the accumulated infection risk (AIR). To incorporate AIR into the model, it was normalised using an upper threshold (*Th*~up~) and a down threshold (*Th*~dwn~) and multiplied by the baserho parameter (ρ~base~) to give the compound parameter ρ:
+The infection risk becomes zero under dry conditions, when the accumulated dry hours (*accdrh*) exceed 6 h; otherwise, under wet conditions, it accumulates as the accumulated infection risk (AIR). Infection risk accrues only in hours recorded as wet. To incorporate AIR into the model, it was normalised and multiplied by the baserho parameter (ρ~base~) to give the compound parameter ρ. Normalisation is logistic about the upper threshold (*Th*~up~), with steepness *k*, and is set to zero below the down threshold (*Th*~dwn~):
+
+$$\rho = \frac{\rho_{base}}{1 + e^{- k\left( AIR - {Th}_{up} \right)}},\ \ AIR > {Th}_{dwn};\ \ \ \rho = 0\ \ otherwise\#(17)$$
+
+An earlier version of the model normalised AIR piecewise-linearly between the two thresholds,
 
 $$
 \rho = \frac{\rho_{base}}{{Th}_{up} - {Th}_{dwn}}\left\{ \begin{aligned}
 0,\ \  & AIR \leq {Th}_{dwn} \\
 AIR - {Th}_{dwn},\ \  & {Th}_{dwn} \leq AIR \leq {Th}_{up} \\
 {Th}_{up} - {Th}_{dwn},\ \  & AIR \geq {Th}_{up}
-\end{aligned} \right.\ \#(15)
+\end{aligned} \right.\ \#(18)
 $$
 
-Data from Jeonju and Busan in 2023 were used to estimate *Th*~up~, *Th*~dwn~ and ρ~base~.
+which reaches ρ~base~ at *Th*~up~ and holds there, whereas the logistic form reaches half of ρ~base~ at *Th*~up~ and approaches it asymptotically. Both are implemented; the logistic form was used throughout. *Th*~up~ and *Th*~dwn~ were set to 2.4 and 0.8 and *k* to 1.2; ρ~base~ was estimated by joint calibration (Section 2.3.5).
 
 The latent period (1/δ) was determined under laboratory conditions by inoculating intact pepper fruit at 25 °C and 100 % relative humidity and recording the time to spore formation. The infectious period (1/μ) was assessed by wound-inoculating pepper fruit under laboratory conditions, allowing sporulation from lesions over a 7-day period, and then measuring the germination rate of a 5 × 10⁴ conidia mL^−1^ suspension at 7-day intervals for up to 4 weeks.
 
@@ -200,19 +230,31 @@ The maximum proportional reduction in infection efficiency (α~max~) of the sens
 
 According to the University of Hertfordshire (n.d.), the degradation rate of pyraclostrobin is influenced by several weather-related factors. Because the effects of these factors on pyraclostrobin degradation could not be quantified accurately in this study, we referred to Gao et al. (2019). The decay rate (υ) was converted from the half-life (τ~0.5~) as:
 
-$$\upsilon = \frac{- \ln(0.5)}{\tau_{0.5}}\#(16)$$
+$$\upsilon = \frac{- \ln(0.5)}{\tau_{0.5}}\#(19)$$
+
+### 2.3.5. Joint calibration
+
+The parameters ρ~base~, κ, *p* and θ were estimated by fitting the model simultaneously to both observation series of the Suwon and Jeonju 2024 datasets. Both series are proportions, so squared errors on the two are directly comparable and no rescaling was applied. Each series contributed its mean, rather than its sum, of squared errors, so that the site-year with six incidence readings did not outweigh the one with five:
+
+$$SSE = \sum_{site}\left\lbrack w\,\overline{\left( f_{obs} - f_{sim} \right)^{2}} + (1 - w)\,\overline{\left( I_{obs} - I_{sim} \right)^{2}} \right\rbrack\#(20)$$
+
+where *f* is the frequency of the resistant strain, *I* the disease incidence and *w* = 0.5. Parameters were estimated on the logarithmic scale by the Nelder–Mead simplex from several starting points, with the best solution then re-optimised.
+
+ρ~base~, κ and *p* were treated as common to both sites. θ was estimated separately for each, because the first observed frequency was 0.206 at Suwon and 0 at Jeonju and no single value can produce both. The zero at Jeonju is an absence among roughly 24 isolates rather than a demonstrated absence from the field, so θ was estimated on a logarithmic scale with a lower bound rather than fixed at zero: the model contains no mutation term, and θ = 0 would exclude the resistant strain for the whole season.
+
+The latent period, the infectious period and α~max~ were held at their measured or assumed values. β was also held fixed, at 0.11, for the reason set out in Section 3.2.2.
 
 ## 2.4. Simulations
 
 ### 2.4.1. Model testing
 
-After parameterisation, the model was used to simulate the development of resistance in *C. scovillei* populations on pepper fruit in response to pyraclostrobin treatment. Simulations were performed using the 2024 Suwon and Jeonju datasets to estimate the proportion of resistant strains. Each predicted proportion corresponds to the mean observed proportion for the respective site/year combination. The initial frequency of resistant strains (θ) was set to 0.01 and the number of pyraclostrobin applications to four. Although the sampling times for anthracnose lesions and the number of fungicide applications differed slightly among site/year combinations, they were set at intervals of approximately seven days.
+The calibrated model was first compared with the two datasets it was fitted to, and then applied, with its parameters unchanged, to the datasets held back from calibration. In the latter case θ was taken from each dataset's own first observed frequency, a measured rather than an estimated quantity, and floored at 0.001 where that observation was zero. Fit was summarised by the coefficient of determination (*R*²), Lin's concordance correlation coefficient (CCC) and the root mean squared error (RMSE), for each series and pooled over sites. The two forms of the incidence relationship, Eqn (13) with *p* fixed at 1 and with *p* estimated, were compared on the calibration datasets by the small-sample Akaike information criterion (AICc).
 
 ### 2.4.2. Elasticity analysis
 
 To identify the parameters to which the predicted proportion of resistant strains is most sensitive, an elasticity analysis was performed on the parameters related to the life cycle of the pepper anthracnose pathogen, the dose–response curve parameters of pyraclostrobin, the decay rate, and the proportional reduction in infection efficiency. Parameter sensitivity expresses the extent to which the model prediction changes in response to a change in the parameter; the elasticity of each model parameter was therefore calculated as the change in the predicted proportion of resistant strains (d*Y*) resulting from a change d*P* in parameter *P*:
 
-$$elasticity = \frac{dY}{Y_{0}}/\frac{dP}{P_{0}}\#(17)$$
+$$elasticity = \frac{dY}{Y_{0}}/\frac{dP}{P_{0}}\#(21)$$
 
 where *P*~0~ is the default value of the parameter and *Y*~0~ the predicted selection ratio obtained with the default parameter set. Each parameter was varied from 75 % to 125 % of *P*~0~, so that d*P* = 1.25*P*~0~ − 0.75*P*~0~ = 0.5*P*~0~. Because α~max~ cannot exceed 1, it was varied from 75 % to 100 % of its default value.
 
@@ -256,31 +298,114 @@ The fungicide dynamics module was used to calculate the fungicide concentration.
 
 **Fig. 4.** Change in fungicide concentration with respect to degree-days, simulated using weather data from the 2024 Suwon field.
 
-## 3.2. Model parameterisation and validation
+## 3.2. Joint calibration on resistant-strain frequency and disease incidence
 
-The model predicted that, as degree-days accumulated and pyraclostrobin applications imposed increasing selection pressure, the fruit surface area produced by resistant strains expanded progressively. During calibration, the model achieved *R*² values of 0.708 and 0.857 for the 2023 Jeonju and Busan datasets, respectively, corresponding to a mean explanatory power of 81.8 %. For the 2023 Jeonju dataset, however, the model tended to predict a steeper increase in the resistant strain population than was observed. Based on these calibration results, validation was carried out with the 2024 datasets: the model achieved an *R*² of 0.758 and a concordance correlation coefficient (CCC) of 0.857 for Suwon, and an *R*² of 0.980 and a CCC of 0.990 for Jeonju (Fig. 5).
+### 3.2.1. Form of the incidence relationship
 
-![](media/image5.png){width="6.27in" height="5.52in"}
+The two forms of Eqn (13) were fitted to the Suwon and Jeonju 2024 datasets under otherwise identical conditions (Table 9). Allowing the exponent to be estimated halved the objective and was favoured by 13 units of AICc.
 
-**Fig. 5.** Observed and simulated ratio of resistant strains with respect to degree-days for model parameterisation and model validation. Hollow squares indicate the mean of the observed resistant ratios and vertical bars the standard deviation around that mean; black solid lines indicate the model prediction. Calibration is represented by Jeonju 2023 and Busan 2023, and validation by Suwon 2024 and Jeonju 2024.
+**Table 3.** Comparison of the two forms of the incidence relationship, Eqn (13), fitted jointly to the resistant-strain frequency and the disease incidence of Suwon 2024 and Jeonju 2024 (*n* = 21 observations). *k* is the number of estimated parameters.
 
-The model estimates the resistant proportion from the areas of sensitive and resistant lesions on pepper fruit. Because disease incidence is also an important consideration in integrated pest management, we examined whether the model also predicts incidence accurately (Fig. 6). For the 2024 Suwon dataset the model appeared to show high explanatory power (94 %), but a comparison of predicted and observed incidence showed that the model overestimated the rate of increase, indicating that the fit was not satisfactory. For the Jeonju field the explanatory power was considerably lower, at 38 %.
+| Form of *I*(*C*~s~) | Objective | *k* | AICc |
+|---|---|---|---|
+| Poisson (*p* fixed at 1) | 0.025242 | 4 | −66.76 |
+| Stretched (*p* estimated) | 0.011479 | 5 | −79.81 |
 
-![](media/image6.png){width="6.25in" height="5.21in"}
+The reason is visible in the observed series (Fig. 5). Incidence remained below 0.2 for about three weeks after artificial inoculation and then rose to near 1 within a fortnight. The Poisson form is concave in *C*~s~ and so rises fastest at the outset; it cannot reproduce that delay whatever values the remaining parameters take. The stretched form was used throughout.
 
-**Fig. 6.** Observed and simulated incidence of pepper anthracnose with respect to degree-days, using data from Suwon and Jeonju in 2024. Hollow squares indicate the observed diseased fruit area ratio and black solid lines the simulated diseased fruit area ratio.
+### 3.2.2. Parameter estimates
 
-The predicted and observed resistant strain ratios and disease incidences were also compared jointly across all 2024 sites used for model testing (Fig. 7). Points lying close to the 1:1 line indicate a good fit. For the ratio of resistant strains the model showed good explanatory power, with an *R*² of 0.853 and a CCC of 0.907. For disease incidence the explanatory power was lower than for the resistant ratio (*R*² = [VALUE TO BE CONFIRMED]; CCC = [VALUE TO BE CONFIRMED]), consistent with the overestimation of the rate of increase in incidence described above.
+Estimated values are listed in Table 2: ρ~base~ = 0.1435 degree-day^−1^, κ = 44.81 cm² plant^−1^ and *p* = 2.443, common to both sites, with θ = 0.156 at Suwon and 0.0489 at Jeonju.
 
-![](media/image7.png){width="6.29in" height="2.77in"}
+β was held fixed rather than estimated, and the reason is worth stating because a free estimate fits marginally better while meaning less. Profiling β, with every other parameter re-estimated at each value, showed the objective to be flat above approximately 0.3 mL µg^−1^ (Table 4). At that value a single application of 50 µg mL^−1^ already reduces the infection efficiency of the sensitive strain to 3 × 10^−7^, and every larger value does the same; left free, the estimate ran to 36.9. The data therefore identify β only as a lower bound, which amounts to the statement that an application suppresses infection by the sensitive strain almost completely for as long as the residue persists. β was fixed at 0.11, at a cost of 4.7 % in the objective. The half-life was held at 75 degree-days for the same reason: estimated alongside β it reached 600 degree-days, about six weeks, which no reported half-life for pyraclostrobin supports, the two parameters being only weakly distinguishable from four applications.
 
-**Fig. 7.** Scatter plot of predicted versus observed mean ratio of resistant strains and disease incidence on chili pepper (*Capsicum annuum*) for all site datasets used for model testing. The solid line is the 1:1 line through the origin, representing a perfect model fit. Data obtained from the experimental plots in the two sites are represented by two different symbols.
+**Table 4.** Profile of the dose–response shape parameter β. At each value, ρ~base~, κ, *p* and both θ were re-estimated. α is the proportional reduction in infection efficiency immediately after an application of 50 µg mL^−1^.
 
-## 3.3. Elasticity analysis
+| β (mL µg^−1^) | Objective | α at 50 µg mL^−1^ | ρ~base~ (*t*^−1^) | κ (cm²) | *p* |
+|---|---|---|---|---|---|
+| 0.02 | 0.034394 | 0.368 | 0.177 | 114.3 | 1.38 |
+| 0.05 | 0.015603 | 0.082 | 0.191 | 110.5 | 1.81 |
+| 0.11 | 0.011488 | 0.0041 | 0.142 | 44.0 | 2.43 |
+| 0.30 | 0.010979 | 3.1 × 10^−7^ | 0.136 | 38.9 | 2.55 |
+| 1.00 | 0.010971 | 0 | 0.136 | 38.7 | 2.55 |
+| 5.00 | 0.010971 | 0 | 0.136 | 38.6 | 2.55 |
+| 36.9 | 0.010971 | 0 | 0.136 | 38.6 | 2.55 |
 
-The parameter with the greatest influence on both the ratio of resistant strains and disease incidence was α~max~ (Table 3). The model predicted that a smaller reduction in the infection efficiency of sensitive strains by pyraclostrobin leads to a lower proportion of resistant strains but a higher disease incidence. Next in influence on the resistant strain ratio were λ and μ, which affect disease development. For disease incidence, the parameter with the second largest influence after α~max~ was δ, which governs the latent period, followed by λ and μ; factors affecting disease development therefore dominate the sensitivity of disease incidence.
+### 3.2.3. Goodness of fit
 
-**Table 3.** Elasticity of the model parameters with respect to the ratio of resistant strains and to disease incidence. Parameters were varied from 75 % to 125 % of their default values (default values are listed in Table 2). The parameter α~max~ was varied from 75 % to 100 % of its default value, since it is a fraction and cannot exceed its default value of one.
+Simulated and observed series are shown in Fig. 5 and the corresponding statistics in Table 5. Pooled over both sites, the model accounted for 93.4 % of the variance in the resistant-strain frequency (CCC = 0.959, RMSE = 0.093) and 98.1 % of the variance in disease incidence (CCC = 0.990, RMSE = 0.053). The two series were therefore reproduced simultaneously.
+
+**Table 5.** Goodness of fit of the jointly calibrated model on the datasets used for calibration.
+
+| Site-year | Series | *n* | *R*² | CCC | RMSE |
+|---|---|---|---|---|---|
+| Suwon 2024 | resistant-strain frequency | 5 | 0.941 | 0.962 | 0.083 |
+| Suwon 2024 | disease incidence | 6 | 0.992 | 0.992 | 0.051 |
+| Jeonju 2024 | resistant-strain frequency | 5 | 0.846 | 0.899 | 0.102 |
+| Jeonju 2024 | disease incidence | 5 | 0.993 | 0.985 | 0.056 |
+| Pooled | resistant-strain frequency | 10 | 0.934 | 0.959 | 0.093 |
+| Pooled | disease incidence | 11 | 0.981 | 0.990 | 0.053 |
+
+![](media/fig_joint_fit_series.png){width="6.27in" height="5.85in"}
+
+**Fig. 5.** Observed and simulated resistant-strain frequency (left) and disease incidence (right) against degree-days for Suwon 2024 (top) and Jeonju 2024 (bottom). Solid lines are the simulation, open circles the observed means with vertical bars showing one standard deviation, and crosses the simulated value at each observation date. Both series were fitted simultaneously.
+
+![](media/fig_joint_fit_1to1.png){width="6.27in" height="3.29in"}
+
+**Fig. 6.** Predicted against observed resistant-strain frequency (left) and disease incidence (right), pooled over the two datasets used for calibration. The solid line is the 1:1 line through the origin, representing a perfect fit.
+
+The weakest of the four series was the resistant-strain frequency at Jeonju (*R*² = 0.846). The observed values were 0, 0.037, 0, 0.436 and 0.570: the series returned to zero at the third sampling. Selection in a model without mutation, migration or a fitness penalty cannot produce a decline, and with roughly 24 isolates per sampling a sequence of no, one and no resistant isolates lies within sampling variation. The model followed the trend through those points rather than the points themselves.
+
+## 3.3. Evaluation against datasets not used for calibration
+
+The calibrated parameters were applied unchanged to the datasets held back from calibration, each taking θ from its own first observed frequency (Table 6).
+
+**Table 6.** Performance of the calibrated model on datasets not used for calibration.
+
+| Site-year | Frequency *R*² / CCC | Incidence *R*² / CCC |
+|---|---|---|
+| Busan 2024 | 0.278 / 0.490 | 0.922 / 0.879 |
+| Suwon 2025 | 0.749 / 0.674 | 0.733 / 0.353 |
+
+At Busan 2024 incidence transferred well (*R*² = 0.922, CCC = 0.879) but frequency did not (*R*² = 0.278). The observed frequency rose to 0.840 at the third sampling and then fell to 0.467 at the fifth; as at Jeonju, the model has no mechanism by which the resistant fraction can decrease.
+
+The Cheongyang and Chuncheon datasets of 2024 were excluded for the reason given in Section 2.1. Their weather records report far fewer wet hours than those of any other site (Table 7), and because infection risk accrues only during wet hours the model generates almost no epidemic from them: at Cheongyang, simulated incidence reached 0.036 where the field reached 0.979, giving the combination of a high *R*² with a CCC of essentially zero that marks a prediction of the right shape on the wrong scale. Whether those two stations record leaf wetness on a different scale or were failing has not been established.
+
+**Table 7.** Hours of recorded leaf wetness in the hourly weather records of the 2024 and 2025 site-years.
+
+| Site-year | Hours | Wet hours | % |
+|---|---|---|---|
+| Suwon 2024 | 2103 | 621 | 30 |
+| Jeonju 2024 | 2869 | 806 | 28 |
+| Busan 2024 | 2269 | 666 | 29 |
+| Suwon 2025 | 2880 | 1047 | 36 |
+| Cheongyang 2024 | 2263 | 182 | 8 |
+| Chuncheon 2024 | 2245 | 118 | 5 |
+
+Suwon 2025 is examined in more detail because it is the only season that falls outside the thermal pattern of the others (Fig. 7). Artificial inoculation fell at 732 degree-days, against 302 at the same site in 2024, and the four applications fell over the last third of the season rather than in its middle. Both series were underestimated: predicted incidence at the final reading was 0.130 against 0.477 observed, and the predicted frequency 0.292 against 0.417. For incidence the two statistics disagree (*R*² = 0.733, CCC = 0.353) because the model reproduces the order of the readings while falling below every one of them.
+
+The shortfall lies in the representation of fungicide efficacy, not in the inoculum. Removing the four applications sends predicted incidence at the final reading from 0.130 to 1.000, so the whole of the gap lies between those two. Re-running the season across β, with every other parameter held at its calibrated value, separates the two series (Table 8): incidence is reproduced almost exactly at β = 0.05, where selection is then far too weak to raise the frequency past 0.087, while at β = 0.30 the frequency is close but incidence has collapsed to 0.094. The joint objective for 2025 is itself flat from β = 0.07 upwards and does not choose between them.
+
+**Table 8.** Effect of the dose–response shape parameter β on the Suwon 2025 predictions, with every other parameter held at the value estimated from the 2024 datasets. Observed values at the final reading were 0.417 for the resistant-strain frequency and 0.477 for disease incidence.
+
+| β (mL µg^−1^) | Incidence *R*² | Incidence CCC | Incidence at the final reading | Frequency *R*² | Frequency at the final reading |
+|---|---|---|---|---|---|
+| 0.02 | 0.679 | 0.371 | 1.000 | 0.839 | 0.012 |
+| 0.05 | 0.870 | 0.906 | 0.503 | 0.764 | 0.087 |
+| 0.11 | 0.733 | 0.353 | 0.130 | 0.749 | 0.292 |
+| 0.30 | 0.644 | 0.226 | 0.094 | 0.763 | 0.385 |
+
+![](media/fig_validation_suwon2025.png){width="6.27in" height="5.85in"}
+
+**Fig. 7.** The model calibrated on the 2024 datasets, applied unchanged to Suwon 2025. Top, resistant-strain frequency (left) and disease incidence (right) against degree-days: solid lines are the simulation, open circles the observed means with vertical bars showing one standard deviation, crosses the simulated value at each reading, and dotted vertical lines the four fungicide applications. Bottom, the same predictions against their observations, with the 1:1 line.
+
+## 3.4. Elasticity analysis
+
+*[Editorial note: Sections 3.4 and 3.5, and Table 9 and Fig. 8, were produced with the parameter set that preceded the joint calibration (θ = 0.01, the piecewise normalisation of AIR, and incidence taken from standing lesion area). They must be recomputed with the values of Table 2 before they are reported alongside Sections 3.2 and 3.3. The text below is retained unchanged for that purpose.]*
+
+The parameter with the greatest influence on both the ratio of resistant strains and disease incidence was α~max~ (Table 9). The model predicted that a smaller reduction in the infection efficiency of sensitive strains by pyraclostrobin leads to a lower proportion of resistant strains but a higher disease incidence. Next in influence on the resistant strain ratio were λ and μ, which affect disease development. For disease incidence, the parameter with the second largest influence after α~max~ was δ, which governs the latent period, followed by λ and μ; factors affecting disease development therefore dominate the sensitivity of disease incidence.
+
+**Table 9.** Elasticity of the model parameters with respect to the ratio of resistant strains and to disease incidence. Parameters were varied from 75 % to 125 % of their default values (default values are listed in Table 2). The parameter α~max~ was varied from 75 % to 100 % of its default value, since it is a fraction and cannot exceed its default value of one.
 
 | Parameter | Resistant ratio | Parameter | Disease incidence |
 |---|---|---|---|
@@ -293,7 +418,7 @@ The parameter with the greatest influence on both the ratio of resistant strains
 | θ | 0.24 | β | −0.16 |
 | δ | −0.16 | ν | 0.13 |
 
-## 3.4. Simulations with variation in timing and dosage
+## 3.5. Simulations with variation in timing and dosage
 
 The fungicide resistance model makes it possible to predict the density of the resistant strain population under a range of within-season scenarios. Simulations in which the dose and the number of applications of pyraclostrobin were varied are presented in Fig. 8. In the dose variation simulation, the proportion of resistant strains rose sharply as the fungicide concentration increased. Five weeks after disease onset, the proportion of resistant strains remained at the initial 1 % in the absence of fungicide treatment, and reached 40 % at 25 µg mL^−1^, 77.4 % at 50 µg mL^−1^, 85.6 % at 100 µg mL^−1^ and 86.2 % at 200 µg mL^−1^. In the frequency variation simulation, an increasing number of applications also tended to raise the proportion of resistant strains: the proportion remained at 1 % without treatment, and reached 22.6 % with two applications at the early and middle stages, 10 % with two applications at the middle and late stages, 77.4 % with four applications and 85.9 % with eight applications. Disease incidence, by contrast, was not appreciably affected by either the dose or the number of applications of the single fungicide.
 
@@ -305,11 +430,17 @@ The fungicide resistance model makes it possible to predict the density of the r
 
 This study presents, to our knowledge, the first field-validated fungicide resistance model for a disease of plant fruit. By modifying and extending a model originally developed for foliar fungal pathogens, we were able to apply it to a disease affecting fruit. Whereas modelling foliar fungal diseases generally requires yield loss to be estimated indirectly from the reduction in photosynthetic area, a fruit-based fungicide resistance model allows incidence to be measured directly, so that disease incidence and the proportion of resistant strains can be considered together. Because the pathogen life cycle is divided into latent and infectious periods, the model can be adapted to other fruit diseases caused by fungal pathogens controlled by foliar fungicide sprays by adjusting the parameters alone. Here we focused on pepper, a major crop in Korea in which anthracnose causes severe damage and for which effective resistance management strategies are lacking, and developed a model simulating the increase in the proportion of resistant strains. Further research applying the model to other fruit diseases managed by foliar application — such as apple anthracnose, mango anthracnose and strawberry grey mould — would allow its generalisability to be assessed.
 
+*[Editorial note: the paragraph below rests on the elasticity analysis of Section 3.4 and must be revisited once that analysis has been recomputed with the calibrated parameter set.]*
+
 The high elasticity of α~max~ relative to the other parameters indicates that the reduction in the infection efficiency of sensitive strains caused by the fungicide has a strong influence on the change in diseased pepper fruit area in this model. A decrease in the transmission capacity of sensitive strains due to fungicide treatment reflects the efficacy of the fungicide; it can therefore reduce the proportion of resistant strains, but inevitably increases disease incidence. Spray strategies should consequently aim to limit the selective advantage conferred on resistant strains, while incorporating fungicides with different modes of action to keep disease incidence under control. The fact that δ showed high elasticity for disease incidence but low elasticity for the proportion of resistant strains suggests that, although the latent period strongly influences disease development, its effect on the resistant strain ratio is minor. Extending the latent period — for example through host resistance or cultural practice — could therefore reduce incidence irrespective of the level of fungicide resistance.
 
-One limitation of the model is that many simulations rest on assumptions made in the absence of validation data: (1) that initial inoculum is present in all fields; (2) that fungicide application does not increase the mutation rate; and (3) that the half-life of the fungicide is unaffected by environmental factors such as rain, wind and ultraviolet radiation. Given that most pepper growers in Korea apply fungicides against anthracnose, it is reasonable to assume that initial inoculum is present in the field by the time conditions become conducive to disease. Further research is nevertheless needed on the potential increase in mutation rate following fungicide application and on the effects of environmental conditions on the half-life and efficacy of the fungicide.
+One limitation of the model is that many simulations rest on assumptions made in the absence of validation data: (1) that initial inoculum is present in all fields; (2) that fungicide application does not increase the mutation rate; and (3) that the half-life of the fungicide is unaffected by environmental factors such as rain, wind and ultraviolet radiation. A fourth limitation is that the initial frequency of the resistant strain was estimated separately for each site and is predicted by nothing in the model; for the model to forecast rather than reconstruct, that frequency would have to be supplied, whether by an early-season assay or by carry-over from the preceding season. Given that most pepper growers in Korea apply fungicides against anthracnose, it is reasonable to assume that initial inoculum is present in the field by the time conditions become conducive to disease. Further research is nevertheless needed on the potential increase in mutation rate following fungicide application and on the effects of environmental conditions on the half-life and efficacy of the fungicide.
 
-The prediction of disease incidence was less accurate than that of the resistant strain ratio, with the model overestimating the rate of increase in incidence at Suwon and explaining only 38 % of the variation at Jeonju. One likely reason is that the model tracks diseased fruit area, whereas incidence was recorded in the field as the proportion of diseased fruit, so that the two quantities coincide only under particular lesion-size distributions. In addition, infected fruits dry out and drop from the plant, which removes diseased area from the canopy in a way that the fixed logistic growth curve does not represent. Clarifying the relationship between disease incidence and severity in future work is expected to improve both the precision and the reliability of the model.
+Disease incidence is reproduced well once it is derived from the cumulative symptomatic area rather than from the standing lesion area. The distinction matters for a reason that is easy to overlook: standing lesion area falls as lesions pass out of the infectious stage, so any incidence derived from it can fall, whereas a fruit once scored as diseased stays diseased. Tracking the integral of the symptom-appearance flux removes that inconsistency, and it also supplies the lag between infection and scoring without any further assumption, the latent period already being in the flux. The remaining step, from symptomatic area to the proportion of fruits affected, required an exponent greater than one (*p* = 2.44), which says that while lesions are few they fall preferentially on fruits that already bear one. That is what would be expected if inoculum disperses over short distances in rain splash, and it is consistent with the observed epidemics remaining near 5 % for three weeks before rising steeply. Direct measurement of the number and size of lesions per fruit would test this interpretation and would give κ and *p* an independent footing.
+
+A second finding concerns what the field data can and cannot determine. The shape parameter of the dose–response curve, β, is identifiable only as a lower bound: above roughly 0.3 mL µg^−1^ the objective is flat, because by then an application removes essentially all infection by the sensitive strain for as long as the residue persists (Table 4). The data therefore support the statement that a label-rate application suppresses the sensitive strain almost completely, but they do not determine how steeply efficacy rises with concentration, and a value estimated from them would be an artefact of the flat region rather than a measurement. Separating β from the half-life would require either applications at several concentrations within one season or an independent measurement of the decay of pyraclostrobin under field conditions. The 2025 season at Suwon, which was not used for calibration, qualifies this. There the data do bear on β, and the two observation series disagree about it: the value that reproduces the continuing epidemic is far too low to produce the observed rise in the resistant fraction, and the value that reproduces the rise suppresses the epidemic almost entirely (Table 8). With a single fungicide acting only on the sensitive strain, the model cannot do both. Immigration of sensitive inoculum from outside the plot, a fitness penalty on the resistant strain, or a less complete representation of efficacy would each relieve the tension, and a refit on the 2024 and 2025 seasons together would show which of them the data prefer.
+
+The model reproduces a rising resistant fraction but cannot reproduce a falling one, and the field data fall twice: at Jeonju the observed frequency returned to zero at the third sampling, and at Busan it dropped from 0.840 to 0.467 over the last two samplings. With roughly 24 isolates per assessment, part of this is sampling variation. The model nevertheless has no mechanism for a decline, containing neither mutation, nor migration, nor a fitness penalty on the G143A genotype. A fitness penalty is implemented but was set to zero here; it would allow the trajectory to level off, yet still not to fall. Immigration of sensitive inoculum from neighbouring untreated plantings is the more plausible mechanism and would be worth representing explicitly, since it bears directly on how much of a refuge a resistance management strategy needs.
 
 Because this study used a single fungicide, it cannot fully reproduce the fungicide programmes that growers actually apply. Developing and validating the model further so that alternation and mixture strategies using fungicides with different modes of action can be simulated would therefore be of considerable help in establishing resistance management strategies. In addition, the effective life of a fungicide — the number of growing seasons over which a single fungicide can be used under a given set of conditions — could be derived by calculating the healthy area duration. Since previous studies have shown a relationship between healthy area duration and crop yield (Waggoner and Berger, 1987; Bryson et al., 1997), deriving the effective life in order to inform resistance management would be a worthwhile extension.
 
@@ -317,7 +448,7 @@ Finally, this study treated strains affected by the fungicide as sensitive and t
 
 # 5. Conclusions
 
-A process-based model was developed to predict the proportion of pyraclostrobin-resistant *C. scovillei* strains on chili pepper fruit, combining a fruit growth module, an infection module driven by a weather-based infection risk, and a fungicide dynamics module on a degree-day scale. Parameterised with two site-years of field data and validated against two independent site-years, the model reproduced the temporal increase in the ratio of resistant strains reasonably well (*R*² = 0.758–0.980; CCC = 0.857–0.990), although its prediction of disease incidence was less satisfactory. The elasticity analysis identified the maximum proportional reduction in the infection efficiency of sensitive strains (α~max~) as the parameter with by far the greatest influence on both the resistant strain ratio and disease incidence, indicating that the selective advantage conferred on resistant strains is the dominant driver of resistance development in this system. Scenario simulations showed that increasing either the dose or the number of applications of a single QoI fungicide markedly accelerated selection for resistance without a corresponding reduction in disease incidence, underlining the need to combine fungicides with different modes of action. By extending a field-validated foliar disease framework to a fruit-infecting pathogen, this model provides a basis for evaluating fungicide resistance management strategies in pepper anthracnose and, with appropriate re-parameterisation, in comparable fruit disease systems.
+A process-based model was developed to predict the proportion of pyraclostrobin-resistant *C. scovillei* strains on chili pepper fruit, combining a fruit growth module, an infection module driven by a weather-based infection risk, and a fungicide dynamics module on a degree-day scale. Disease incidence was obtained from the cumulative symptomatic fruit area, which removes the inconsistency that arises when incidence is derived from standing lesion area and can therefore fall. Calibrated simultaneously on both observation series from two fields, the model accounted for 93 % of the variance in the frequency of resistant strains (CCC = 0.959) and 98 % of that in disease incidence (CCC = 0.990); applied unchanged to fields held back from calibration, it transferred well for incidence but less well for frequency. Two limits of what the data can determine emerged. The shape parameter of the dose–response curve is identifiable only as a lower bound, so the field data establish that a label-rate application suppresses the sensitive strain almost completely while the residue persists but not how steeply efficacy rises with concentration; and the observed frequency of resistant isolates fell late in the season at two sites, which selection without mutation, migration or a fitness penalty cannot reproduce. By extending a field-validated foliar disease framework to a fruit-infecting pathogen, this model provides a basis for evaluating fungicide resistance management strategies in pepper anthracnose and, with appropriate re-parameterisation, in comparable fruit disease systems.
 
 # Acknowledgements
 

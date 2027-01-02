@@ -40,8 +40,8 @@ plotSeries <- function(res, rootDir, file = NULL, width = 9, height = 4.2) {
       }
       points(d$dd, d$obs, pch = 21, bg = "white", col = "black", cex = 1.25)
       points(d$dd, d$pred, pch = 4, col = "#1f6feb", cex = 1.1)
-      sp <- res$builds[[k]]$l_input$v_tSpray_dd
-      if (!is.null(sp)) abline(v = sp, lty = 3, col = "grey65")
+      sp <- res$builds[[k]]$dd_spray
+      if (length(sp) > 0) abline(v = sp, lty = 3, col = "grey65")
       g <- gofStats(d$obs, d$pred)
       legend("topleft", bty = "n", cex = 0.85,
              legend = c(sprintf("R2 = %.3f", g[["R2"]]),

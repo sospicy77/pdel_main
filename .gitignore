@@ -2,5 +2,6 @@
 *.docx
 *.html
 model/tests/_sandbox/
+model/_sandbox/
 model/Output/*.rds
 model/Input/hourly_*.csv

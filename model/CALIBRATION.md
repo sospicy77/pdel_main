@@ -277,3 +277,84 @@ the end.
   from somewhere.
 - The wet-hour discrepancy at Cheongyang and Chuncheon.
 - Chuncheon's reading date falling outside its own season.
+
+---
+
+## Suwon 2025 in detail
+
+`Rscript validate_suwon2025.R` applies the 2024 parameters, unchanged, to the
+2025 Suwon season and writes `Output/validation_suwon2025.png` and
+`Output/validation_suwon2025.csv`. θ is taken from the first observed
+frequency, which is 0 and is therefore floored at 0.001.
+
+The season is not comparable with 2024 on the degree-day axis. Artificial
+inoculation fell at 732 dd, against 302 dd at Suwon in 2024, and the season
+ran to 1557 dd against 1118 dd. The four applications fell at 1105, 1206,
+1328 and 1466 dd, that is to say over the last third of the season, whereas
+in 2024 they fell in its middle.
+
+| date | dd | freq. obs | freq. pred | inci. obs | inci. pred |
+|---|---|---|---|---|---|
+| 2025-07-25 | 967 | 0.000 | 0.001 | 0.012 | 0.001 |
+| 2025-08-01 | 1105 | 0.000 | 0.001 | 0.060 | 0.021 |
+| 2025-08-07 | 1206 | 0.000 | 0.005 | 0.060 | 0.055 |
+| 2025-08-15 | 1328 | 0.000 | 0.021 | 0.177 | 0.086 |
+| 2025-08-23 | 1466 | 0.385 | 0.096 | 0.177 | 0.110 |
+| 2025-08-29 | 1566 | 0.417 | 0.292 | 0.477 | 0.130 |
+
+Frequency: *R*² 0.749, CCC 0.674, RMSE 0.129. Incidence: *R*² 0.733,
+CCC 0.353, RMSE 0.150. The two statistics disagree for incidence because the
+model reproduces the order of the readings while underestimating every one of
+them; the last is 0.130 against 0.477.
+
+The last sampling, 29 August, converts to 1566 dd while the recorded end of
+season converts to 1557 dd, so the final prediction is read at the end of the
+integration rather than 9 dd later. The difference is immaterial here but the
+two dates should agree.
+
+### What the shortfall is, and is not
+
+**Not the inoculated area.** `area_ai` is `161.594 / numFruit`, and
+`numFruit` is 350 in 2025 against 75 in 2024, so the inoculum term is 4.7
+times smaller. Substituting the 2024 value does not repair the fit, it
+destroys it: incidence at the last reading goes from 0.130 to 0.996 and its
+*R*² from 0.733 to 0.359. The model is extremely sensitive to this one term,
+which deserves attention in its own right: `A_I` is defined as an area per
+fruit but computed from however many fruits were scored, a quantity set by
+survey effort rather than by the field.
+
+**The applications, and therefore β.** Removing the four applications sends
+predicted incidence to 1.000. The whole of the shortfall lies between that
+and the 0.130 obtained with them, so it is the representation of fungicide
+efficacy that holds the epidemic back. Re-running 2025 across β, with
+everything else fixed:
+
+| β | incidence *R*² | incidence CCC | incidence, last | frequency *R*² | frequency, last |
+|---|---|---|---|---|---|
+| 0.02 | 0.679 | 0.371 | 1.000 | 0.839 | 0.012 |
+| 0.05 | 0.870 | 0.906 | 0.503 | 0.764 | 0.087 |
+| 0.11 | 0.733 | 0.353 | 0.130 | 0.749 | 0.292 |
+| 0.30 | 0.644 | 0.226 | 0.094 | 0.763 | 0.385 |
+
+The two series pull in opposite directions. Incidence is reproduced almost
+exactly at β = 0.05 (0.503 against 0.477 observed), where selection is then
+far too weak to raise the resistant frequency past 0.087 against 0.417
+observed; at β = 0.30 the frequency is close but incidence has collapsed to
+0.094. The joint objective for 2025 is flat from β = 0.07 upwards
+(0.0190–0.0195), so it does not choose between them either.
+
+This qualifies rather than contradicts the 2024 finding. In 2024 the data
+could not identify β at all. In 2025 they can, and the two series disagree
+about its value, which is a structural tension: with a single fungicide
+acting only on the sensitive strain, the model cannot both let the epidemic
+continue through the spray period and select hard enough to produce the
+observed jump in resistant frequency. Immigration of sensitive inoculum, a
+fitness penalty on the resistant strain, or a leakier representation of
+efficacy would each relieve it, and a refit on 2024 and 2025 together would
+show which.
+
+### Other 2025 data
+
+The Jeonju 2025 block of `obs_total_info.csv` carries four
+`standardDeviation_Inci` values and nothing else: no incidence, no
+frequency, no dates. It cannot be used as it stands.

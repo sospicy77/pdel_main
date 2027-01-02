@@ -71,8 +71,15 @@ buildSiteYear <- function(rootDir, site, year, pars = list(), verbose = FALSE) {
   dd_read     <- if (is.null(obs$read)) dd_sampling else
                  vapply(obs$read, function(d) as.numeric(dd(d)), numeric(1))
 
+  # Degree-days of the applications, for plotting. l_input$v_tSpray holds
+  # calendar dates; getFungicideDynamics() converts them internally, so until
+  # now nothing exposed them on the degree-day axis and the figures drew no
+  # spray lines (abline(v = NULL) fails silently).
+  dd_spray <- if (length(obs$spray) == 0) numeric(0) else
+              vapply(obs$spray, function(d) as.numeric(dd(d)), numeric(1))
+
   list(l_input = l_input, thermal_risk = thermal_risk, obs = obs,
-       dd_sampling = dd_sampling, dd_read = dd_read,
+       dd_sampling = dd_sampling, dd_read = dd_read, dd_spray = dd_spray,
        baserho = if (is.null(pars$baserho)) 0.28 else pars$baserho)
 }
 
