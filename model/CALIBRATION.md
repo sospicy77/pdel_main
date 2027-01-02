@@ -529,3 +529,14 @@ within about 0.1 of the observed endpoint across three seasons and five
 sites, with no parameter refitted outside the two calibration site-years.
 It does not show that the model would predict a season in advance, because
 θ still has to be supplied from an assay at the start of it.
+
+**The observation list is now a file.** `Input/resistant_ratio_observations.csv`
+holds the record as the project keeps it: each site-year runs to the
+assessment it is paired at, and suwonR 2024 is left out. It is what the
+workbook's observations sheet shows. `resistance_allsites.R` no longer
+derives that list; it reads the file and checks every pair against it, and
+warns if the two disagree. The model is still driven from the full raw
+record in `Input/obs_total_info.csv`, which keeps the assessments the list
+stops short of, so nothing observed has been discarded. Adopting the file
+changed no pair, no statistic and no point on the scatter.
+

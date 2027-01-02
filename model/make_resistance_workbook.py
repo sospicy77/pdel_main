@@ -64,10 +64,15 @@ put(ws, [["item", "description"]] + [
                    "curve, the inoculated area and rho were estimated on the susceptible "
                    "cultivar, so the model does not apply to them. Chuncheon 2023 has six "
                    "assessments in the source workbook but no hourly weather."],
+ ["observations sheet", "The record as the project keeps it, held in "
+                        "Input/resistant_ratio_observations.csv: each site-year runs to the "
+                        "assessment it is paired at, and suwonR 2024 is left out. The model "
+                        "is still driven from the full raw record in Input/obs_total_info.csv, "
+                        "and every pair was checked against this sheet."],
  ["caution", "Cheongyang and Chuncheon 2024 report leaf wetness for 8 % and 5 % of hours "
              "against 28-36 % everywhere else. Infection risk accrues only in wet hours, "
              "so their simulations are driven by a weather record that is probably wrong."],
- ["source", "Input/obs_total_info.csv, itself taken from "
+ ["source", "Input/resistant_ratio_observations.csv and Input/obs_total_info.csv, taken from "
             "2024_2025_병진전_저항성균주비율_살포일_기상_데이터_v5.xlsx."],
  ["written by", "model/resistance_allsites.R, then model/make_resistance_workbook.py."],
 ], widths=[18, 110])
@@ -77,6 +82,7 @@ for row in ws.iter_rows(min_row=2):
 
 rows = read("resistance_allsites_observations.csv")
 put(wb.create_sheet("observations"), rows, widths=[13, 8, 12, 13, 16])
+
 
 for sheet, fn in [("paired", "resistance_allsites_paired.csv"),
                   ("paired_uniform_theta", "resistance_allsites_paired_uniformTheta.csv")]:

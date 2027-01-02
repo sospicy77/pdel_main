@@ -61,22 +61,14 @@ have <- have[order(have$year, have$site), ]
 EXCLUDE <- c("jeonjuR", "suwonR")          # resistant-cultivar plots
 fitted_theta <- readRDS(fitFile)$best$pars$theta
 
-# --- every assessment, from the table itself, so that the site-years the
-# --- model cannot run still appear in the record
-num <- function(x) as.numeric(sub("^num", "", x))
-allobs <- data.frame()
-for (i in seq_len(nrow(have))) {
-  site <- have$site[i]; year <- have$year[i]
-  rr <- tab[tab$valuename == "resistantRatio" & tab$site == site & tab$year == year, ]
-  rr <- rr[order(num(rr$num)), ]
-  sd_ <- tab[tab$valuename == "samplingDate" & tab$site == site & tab$year == year, ]
-  sd_ <- sd_[order(num(sd_$num)), ]
-  dts <- if (nrow(sd_) >= nrow(rr)) sd_$value[seq_len(nrow(rr))] else
-         c(sd_$value, rep(NA, nrow(rr) - nrow(sd_)))
-  allobs <- rbind(allobs, data.frame(
-    site = site, year = year, assessment = seq_len(nrow(rr)),
-    date = dts, observed_ratio = as.numeric(rr$value)))
-}
+# --- the observation list is a FILE, not something this script derives.
+# --- Input/resistant_ratio_observations.csv is the record as the project
+# --- keeps it: each site-year runs to the assessment it is paired at, and
+# --- suwonR 2024 is left out. Input/obs_total_info.csv stays the full raw
+# --- record and is still what the model is driven from.
+obsListFile <- file.path(rootDir, "Input", "resistant_ratio_observations.csv")
+if (!file.exists(obsListFile)) stop("missing ", obsListFile)
+allobs <- read.csv(obsListFile, stringsAsFactors = FALSE)
 
 runOne <- function(site, year, rule, thetaRule) {
   key <- paste(site, year, sep = "_")
@@ -137,6 +129,24 @@ collect <- function(thetaRule) {
 
 paired  <- collect("manuscript")
 paired2 <- collect("uniform")
+
+# Does the pair agree with the observation list?
+for (i in seq_len(nrow(paired))) {
+  k <- allobs$site == paired$site[i] & allobs$year == paired$year[i] &
+       allobs$assessment == paired$paired_assessment[i]
+  if (!any(k)) {
+    warning("assessment ", paired$paired_assessment[i], " of ", paired$site_year[i],
+            " is not in ", basename(obsListFile)); next
+  }
+  if (!isTRUE(all.equal(as.numeric(allobs$observed_ratio[k])[1],
+                        paired$observed[i], tolerance = 1e-4)))
+    warning(paired$site_year[i], ": observation list has ",
+            allobs$observed_ratio[k][1], ", the run paired ", paired$observed[i])
+}
+inList <- paste(allobs$site, allobs$year, sep = "_")
+miss <- setdiff(paired$site_year, inList)
+if (length(miss)) warning("paired but not in the observation list: ",
+                          paste(miss, collapse = ", "))
 
 g <- gofStats(paired$observed, paired$simulated)
 lmfit <- lm(simulated ~ observed, data = paired)
