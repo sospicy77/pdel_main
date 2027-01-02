@@ -26,8 +26,11 @@
 # reading date, 2024-08-08, falls after its own end of season and past the
 # end of its weather record, so that dateToDegreeDay() refuses it and the
 # whole site-year is lost even when only the resistant frequency is wanted.
+# weather_file overrides Input/hourly_<site>_<year>.csv, for running a
+# site-year on a repaired or surrogate weather record without disturbing
+# the observations, which are still looked up by site and year.
 buildSiteYear <- function(rootDir, site, year, pars = list(), verbose = FALSE,
-                          use_read_dates = TRUE) {
+                          use_read_dates = TRUE, weather_file = NULL) {
 
   obs <- loadObservations(rootDir, site, year)
 
@@ -49,7 +52,9 @@ buildSiteYear <- function(rootDir, site, year, pars = list(), verbose = FALSE,
     l_input[[nm]] <- pars[[nm]]
   }
 
-  wth <- file.path("Input", paste0("hourly_", site, "_", year, ".csv"))
+  wth <- if (is.null(weather_file)) {
+    file.path("Input", paste0("hourly_", site, "_", year, ".csv"))
+  } else weather_file
   if (!file.exists(file.path(rootDir, wth))) {
     stop("buildSiteYear(): ", wth, " is missing. Run prepareAllWeather() first.")
   }

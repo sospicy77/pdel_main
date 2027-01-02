@@ -696,3 +696,59 @@ hours from 2023-10-10, which is a missing-value sentinel read as a number
 and is why that file sums to 9.6 million mm of rain. The model reads only
 `temp` and `lwet`, so nothing computed here is affected, but the column
 should be cleaned before it is used for anything else.
+
+---
+
+## Chuncheon 2024 with leaf wetness estimated from humidity
+
+```
+Rscript chuncheon_rh.R
+```
+
+Chuncheon's humidity record looks sound where its wetness sensor does not,
+so wetness was reconstructed from humidity and rain. The rule was chosen
+on the **seven sound site-years**, as the one whose hour-by-hour agreement
+with their sensors is highest, and only then applied here, so that it is a
+reconstruction rather than a parameter fitted to the answer.
+
+| rule | agreement | worst site | bias in wet fraction |
+|---|---|---|---|
+| **RH ≥ 90 % or raining** | **0.877** | 0.832 | −0.030 |
+| RH ≥ 89 % or raining | 0.877 | 0.839 | −0.006 |
+| RH ≥ 91 % or raining | 0.873 | 0.822 | −0.057 |
+| RH ≥ 89 % | 0.865 | 0.832 | −0.027 |
+
+The estimate puts Chuncheon at 38.4 % of hours wet against the sensor's
+5.3 %, which is where the other site-years sit.
+
+| dd | date | observed freq | sensor | estimate | observed inci | sensor | estimate |
+|---|---|---|---|---|---|---|---|
+| 738 | 07-13 | 0.000 | 0.001 | 0.001 | 0.064 | 0.000 | 0.035 |
+| 786 | 07-16 | 0.083 | 0.001 | 0.001 | 0.033 | 0.000 | 0.077 |
+| 902 | 07-24 | 0.240 | 0.004 | 0.021 | 0.288 | 0.000 | 0.156 |
+| 1022 | 07-31 | 0.182 | 0.004 | 0.150 | 0.958 | 0.000 | 0.221 |
+| 1146 | 08-07 | 0.080 | 0.004 | 0.433 | 0.983 | 0.000 | 0.296 |
+
+**The wetness record explains part of the failure, not all of it.** With
+the sensor the model produces no epidemic whatever: incidence 0.000 at
+every reading. With the estimate an epidemic starts, at about the right
+time, and reaches 0.296 against an observed 0.983. *R*² for incidence
+rises from 0.738 to 0.880 — the shape is now right — but CCC only from
+0.000005 to 0.265 and RMSE from 0.628 to 0.455, so the level is still far
+out. Observed incidence went from 0.288 to 0.958 in one week, which the
+model does not approach even when wet hours are restored.
+
+For the frequency the estimate is no better: 0.433 against an observed
+0.080. Two things sit behind that. Chuncheon records **no spray dates at
+all**; the four in `obs_total_info.csv` are v5's assumption, its
+assessment dates with the last excluded, so the selection pressure driving
+that curve is itself assumed. And the observed series runs 0, 0.083,
+0.240, 0.182, 0.080 — it peaks and then falls by two thirds, which no
+version of this model can produce.
+
+So Chuncheon is not rescued by repairing the weather. It needs its real
+spray dates as well, and its late frequencies explained, before it can
+test anything. It stays out of the analysis, now for a reason that has
+been looked into rather than assumed. `Input/hourly_chuncheon_2024_rh.csv`
+holds the reconstructed record; `buildSiteYear(..., weather_file = )`
+takes it.
