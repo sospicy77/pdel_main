@@ -1475,3 +1475,37 @@ None of this moves a fitted or reported number. Deviations are only ever
 drawn as whiskers: calibration, validation and every goodness-of-fit
 figure read the means and weight them equally. The affected figures have
 been redrawn.
+
+### Suwon 2025: the deviations can be recomputed, but only for one assessment
+
+`Input/incidence_replicates_2025.csv` holds the per-replicate readings from
+the workbook's `2025_병조사_원자료` sheet: three inoculum groups of ten
+replicates, twenty fruit each. Blanks in 발병과실수 mean no diseased fruit
+rather than a missing reading, which the arithmetic confirms — 2 + 1 + 4
+diseased fruit out of 30 x 20 gives 7/600 = 1.1667 %, the reported mean to
+the digit.
+
+Recomputing that assessment reproduces the v4 workbook exactly:
+
+| unit of replication | value |
+|---|---|
+| population sd over the 30 replicates | **4.0173236** (v4 stored 4.0173236) |
+| sample sd over the 30 replicates | 4.0860008 |
+| sample sd over the three group means | 0.7637626 |
+
+So the 2025 deviations were computed over the individual replicates, while
+the 2024 ones are the sample standard deviation over the three blocks. The
+two years are not on the same footing: a replicate is twenty fruit, so its
+spread is much the wider of the two.
+
+**The raw sheets for assessments 2 to 6 were never supplied.** The
+`원본시트` column names only `수원_1차_250725`; the workbook the other five
+came from is not among the files given. They cannot be recomputed here. The
+v4 workbook does hold their deviations — 15.3514386, 7.4255565, 16.7696816,
+16.3774913, 21.0844861 — and the check above shows those are exactly what
+recomputing from the replicates yields, so they are the raw-derived values
+rather than a separate estimate.
+
+Adopting them means shifting them one place, as the means were shifted when
+the dates were corrected, which leaves the first assessment without one and
+drops the last. Not done: the call is the project's, not this script's.

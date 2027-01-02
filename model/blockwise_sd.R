@@ -42,3 +42,32 @@ for (site in unique(b$site)) {
                   "" else "   <- MISMATCH"))
   }
 }
+
+# --- Suwon 2025 ------------------------------------------------------------
+# A different unit of replication. Input/incidence_replicates_2025.csv holds
+# the per-replicate readings from the workbook's 2025_병조사_원자료 sheet:
+# three inoculum groups of ten replicates, twenty fruit each. Only the first
+# assessment is there; the source sheets for the other five were never
+# supplied. Blanks in 발병과실수 mean no diseased fruit, not a missing
+# reading, which the arithmetic below confirms.
+r25 <- read.csv(file.path(rootDir, "Input", "incidence_replicates_2025.csv"),
+                stringsAsFactors = FALSE)
+r25$pct <- 100 * r25$fruit_diseased / r25$fruit_examined
+pop_sd <- function(x) sqrt(mean((x - mean(x))^2))
+
+cat("\nSuwon 2025\n")
+for (d in unique(r25$date)) {
+  v <- r25$pct[r25$date == d]
+  gm <- tapply(r25$pct[r25$date == d], r25$inoculum_group[r25$date == d], mean)
+  cat(sprintf("  %s  n=%d  mean=%.7f %%\n", d, length(v), mean(v)))
+  cat(sprintf("    group means          : %s\n",
+              paste(sprintf("%.2f", gm), collapse = ", ")))
+  cat(sprintf("    sd over %2d replicates: population %.7f   sample %.7f\n",
+              length(v), pop_sd(v), sd(v)))
+  cat(sprintf("    sd over %d group means: population %.7f   sample %.7f\n",
+              length(gm), pop_sd(gm), sd(gm)))
+}
+cat("  the v4 workbook stored 4.0173236 for this assessment, which is the\n",
+    "  population standard deviation over the replicates, not over the group\n",
+    "  means. The 2024 deviations are the sample standard deviation over the\n",
+    "  three blocks, so the two years are not on the same footing.\n", sep = "")
