@@ -1,7 +1,7 @@
 "site","year","site_year","rule","assessments","paired_assessment","paired_date","degree_days","reading_dates","theta","observed","simulated","residual"
 "busan",2024,"busan_2024","last assessment",5,5,"2024-08-06",1213,"as recorded",0.173,0.946666667,1,0.053333333
 "cheongyang",2024,"cheongyang_2024","resistant-strain pairing date",5,5,"2024-08-07",1096,"as recorded",0.001,0.979166667,0.950980190686683,-0.0281864763133168
-"chuncheon",2024,"chuncheon_2024","resistant-strain pairing date",5,3,"2024-07-24",854,"as recorded",0.001,0.2875,0.0295963035759327,-0.257903696424067
+"chuncheon",2024,"chuncheon_2024","resistant-strain pairing date",5,3,"2024-07-24",854,"as recorded",0.0312,0.2875,0.0483146441736011,-0.239185355826399
 "jeonju",2024,"jeonju_2024","last assessment",5,5,"2024-08-06",1182,"as recorded",0.0488711206340054,0.96,0.988733369547374,0.0287333695473742
 "suwon",2024,"suwon_2024","last assessment",6,6,"2024-08-07",1128,"as recorded",0.156022043440783,0.9783,0.999915041303994,0.0216150413039937
 "suwon",2025,"suwon_2025","last assessment",6,6,"2025-08-29",1566,"as recorded",0.001,0.176666667,0.132722533464336,-0.0439441335356637

@@ -1,8 +1,8 @@
 "statistic","value"
 "n",6
-"R2",0.970293604335621
-"CCC",0.959894624699287
-"RMSE",0.110587176692845
+"R2",0.973928582636023
+"CCC",0.964484312916841
+"RMSE",0.10333800503362
 "n (without Cheongyang and Chuncheon)",4
 "R2 (without Cheongyang and Chuncheon)",0.998827411575079
 "CCC (without Cheongyang and Chuncheon)",0.994067228766636

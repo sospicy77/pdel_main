@@ -965,6 +965,180 @@ were tried and all saturated, which was taken to mean the humidity was
 not at fault; in fact the inoculum was three times too strong in every
 one of them.
 
+**Chuncheon's first assessment was not zero either: it found 3.12 %
+resistant isolates, not none.** With θ at 0.0312 rather than the floor
+of 0.001, the incidence comes right and the frequency runs away.
+
+| dd | freq observed | simulated | inci observed | simulated |
+|---|---|---|---|---|
+| 636 | 0.031 | 0.032 | 0.064 | 0.004 |
+| 739 | 0.083 | 0.067 | 0.033 | 0.018 |
+| 854 | 0.240 | 0.544 | 0.288 | 0.048 |
+| 970 | 0.182 | 0.891 | 0.958 | 0.365 |
+| 1092 | 0.080 | 0.971 | 0.983 | 0.987 |
+
+Incidence: *R*² 0.721, CCC **0.765**, RMSE 0.288, against 0.835, 0.043
+and 0.592 at the floor. The end of the season is matched almost exactly,
+0.987 against 0.983, where before it reached 0.063. θ did that, not the
+weather or the inoculum: a resistant fraction of three per cent escapes
+the fungicide, and that is enough epidemic to carry the season.
+
+The same three per cent destroys the frequency. *R*² 0.203, CCC 0.089,
+RMSE 0.527. The first two assessments are reproduced, 0.032 and 0.067
+against 0.031 and 0.083, and then the simulated population goes to 0.544,
+0.891 and 0.971 while the field went to 0.240, 0.182 and 0.080.
+
+This is the sharpest statement the model has made about this site-year:
+**if three per cent of the population was resistant when the first spray
+went on, then after four sprays of pyraclostrobin nearly all of it must
+be.** The field says eight per cent. One of the two is wrong, and the
+arithmetic of selection under an almost continuous fungicide cover is
+not easily argued with, so the isolations are the place to look: about
+25 isolates an assessment, from a plot that ended at 98 % incidence.
+
+Note also that the two series now want opposite things from θ at this
+site. Incidence needs it at 0.0312 or thereabouts to grow at all;
+frequency needs it near the floor to stay as low as observed. No single
+value satisfies both, which is what "fails in opposite directions" has
+meant at Chuncheon all along, now visible within one site-year rather
+than between two.
+
+Chuncheon stays out.
+
+## Why the frequency curve leapt to theta at inoculation
+
+It was not selection, and it was not a dynamic of the model. It was a
+0/0 convention in the plotting, and it is fixed.
+
+`runSiteYear.R` reports the frequency as
+
+```
+lesion  <- Ls + Is + Lr + Ir
+m$freq  <- (Lr + Ir) / lesion
+```
+
+Before the artificial inoculation every one of those four compartments is
+exactly zero: `rhoAt()` returns 0 for `t < t_ai`, so no natural infection
+occurs, and the inoculum term `area_ai * F` is likewise zero. The ratio is
+therefore undefined, and the old line `m$freq[!is.finite(m$freq)] <- 0`
+filled it with a zero. A plot drew that fill as a real prediction of no
+resistance, and the curve appeared to jump vertically from 0 to θ the
+instant the inoculation happened.
+
+What actually happens at `t_ai` is that the first lesions come into
+existence, and they are the inoculum, which `odeModel_fit()` splits by
+construction:
+
+```
+dIs/dt  <- ... + area_ai * (1 - theta) * F
+dIr/dt  <- ... + area_ai *      theta  * F
+```
+
+so the very first instant at which the ratio is defined, it equals θ
+exactly. At Cheongyang, θ = 0.350 taken from the first assessment:
+
+| dd | Is | Ir | freq |
+|---|---|---|---|
+| 356 | 0 | 0 | undefined (was drawn as 0) |
+| 357 | 0 | 0 | undefined (was drawn as 0) |
+| **358 = t_ai** | 7.32e-07 | 3.94e-07 | **0.350** |
+| 359 | 0.390 | 0.210 | 0.350 |
+| 500 | 0.481 | 0.259 | 0.350 |
+| 700 | 0.762 | 0.410 | 0.350 |
+| 803 | 3.55 | 1.91 | 0.350 |
+| 808 = first spray | 3.60 | 1.94 | 0.350 |
+| 828 | 3.78 | 2.03 | 0.350 |
+
+`m$freq` is now left NA before `t_ai`, so the curve simply starts at the
+inoculation. Nothing else changes: no observation falls before `t_ai`, so
+no fitted or reported number moves, and the smoke test still passes at 26
+of 26.
+
+**The flat stretch afterwards is the more interesting half.** From
+inoculation until the first application the frequency does not move at
+all, to four decimal places, even while the lesion area rises and falls
+by a factor of two. With `fitnessCost` at 0 the sensitive and resistant
+equations are identical except for `alpha`, and `alpha` is exactly 1
+while the concentration is 0, so both strains are multiplied by the same
+factor at every step and their ratio is conserved. **In this model the
+fungicide is the only thing that can move the frequency.** Weather enters
+only through how much secondary infection happens while a spray is still
+active.
+
+That is also why neither substitute weather record improved the frequency
+series at Cheongyang or Chuncheon, while both changed the incidence: the
+frequency is set by θ and the spray schedule, and the weather can only
+modulate it.
+
+The two records step at different degree-days, 307 against 358, because
+the proxy runs about a degree cooler, so the same calendar date converts
+to fewer degree-days. The spray dates move with it, 728, 852 and 970
+against 808, 935 and 1058. The rise begins at the first application on
+either scale: on the proxy the frequency is 0.3500 at 728 dd and 0.5045
+at 748.
+
+---
+
+## What numFruit is, and what fixing Cheongyang's plant count did
+
+`numFruit` in `obs_total_info.csv` is **a count of plants, not of
+fruits**. The model is written per plant: `A(t)` is the summed fruit
+surface of one plant, `Amax` 1723 cm², `kappa` 44.8 cm² per plant, and
+severity is lesion area over `A`. The inoculation term must therefore be
+cm² per plant, and `runSiteYear.R` forms it as
+
+```
+area_ai <- 161.594 / obs$nFruit[1]
+```
+
+The total, **161.594 cm², is the same at every plot by design**: the
+same lesion area was inoculated each time, whatever the plot's size. So
+the per-plant inoculum genuinely is larger where there are fewer plants,
+and the spread in `area_ai` across site-years is real rather than an
+artefact. Section 2.3 of the manuscript describes the same division, "by
+the total number of pepper seedlings". Only the key's name was
+misleading, and that is now flagged in the code.
+
+**Cheongyang's count was wrong and has been corrected, from 96 plants to
+300.** `Input/numPlants.csv` holds the corrected table; `area_ai` falls
+from 1.683 to 0.539 cm² per plant, which puts it with the 2023 and 2025
+site-years rather than three times above them.
+
+| site-year | plants | area_ai (cm² per plant) |
+|---|---|---|
+| Suwon 2023 | 375 | 0.431 |
+| Jeonju 2023 | 275 | 0.588 |
+| Busan 2023 | 250 | 0.646 |
+| Suwon 2024 | 75 | 2.155 |
+| Jeonju 2024 | 72 | 2.244 |
+| Busan 2024 | 72 | 2.244 |
+| **Cheongyang 2024** | **300** | **0.539** |
+| Chuncheon 2024 | 112 | 1.443 |
+| Suwon 2025 | 350 | 0.462 |
+
+**It turns Cheongyang's incidence from a failure into a good fit.**
+
+| dd | observed | at 96 plants | at 300 plants |
+|---|---|---|---|
+| 728 | 0.109 | 0.852 | **0.121** |
+| 852 | 0.317 | 1.000 | 0.602 |
+| 970 | 0.846 | 1.000 | **0.851** |
+| 1096 | 0.950 | 1.000 | **0.944** |
+
+*R*² rises from 0.535 to 0.881 and CCC from 0.112 to 0.912, with RMSE
+0.143. Three of the four assessments are matched to within 0.015; the
+one that is not is the second, where the simulated epidemic is about
+two weeks ahead of the field. The frequency also improves, to 0.293
+against an observed 0.375, CCC 0.450, which is as close as the model can
+come with θ pinned at its floor by a first assessment that found no
+resistant isolates.
+
+So Cheongyang's saturation was the plant count, not the weather, and the
+earlier reading of it here was wrong: three versions of its humidity
+were tried and all saturated, which was taken to mean the humidity was
+not at fault; in fact the inoculum was three times too strong in every
+one of them.
+
 **Chuncheon is unchanged and still fails, in the other direction.** Its
 incidence reaches 0.063 against an observed 0.983, and making its
 inoculum *larger* is what helps: incidence CCC 0.064 as recorded, 0.372
