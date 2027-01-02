@@ -47,8 +47,13 @@ ax.axvline(mT, color=C2, lw=2.6, ls='--', zorder=5)
 ax.axvline(mK, color=C1, lw=2.6, ls='--', zorder=5)
 ax.annotate('', xy=(mK, 48), xytext=(mT, 48),
             arrowprops=dict(arrowstyle='->', color=TXT, lw=2.2), zorder=6)
-ax.text((mT + mK) / 2, 50, '%.1f \u2190 %.1f' % (mK, mT), ha='center',
-        fontsize=(FS_BASE + 1) * 2, color=TXT, fontweight='bold')
+_t = ax.text((mT + mK) / 2, 50, '%.1f \u2190 %.1f' % (mK, mT), ha='center',
+             fontsize=24, color=TXT, fontweight='bold')
+# 글자가 두 점선 사이에 들어가는지 확인
+fig.canvas.draw()
+_bb = _t.get_window_extent().transformed(ax.transData.inverted())
+print('   2B 라벨 x %.2f~%.2f / 점선 %.1f~%.1f -> %s'
+      % (_bb.x0, _bb.x1, mK, mT, 'OK' if _bb.x0 >= mK and _bb.x1 <= mT else 'OVERFLOW'))
 ax.set_xlabel('Applications per farm'); ax.set_ylabel('Number of farms')
 ax.set_xlim(-.5, 17); ax.set_ylim(0, 58)
 ax.set_xticks([0, 4, 8, 12, 16])
