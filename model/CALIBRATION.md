@@ -765,12 +765,14 @@ almost entirely resistant, because under this much fungicide cover only
 the resistant strain can carry the epidemic. The observed final frequency
 is 0.080.
 
-**A set of real spray dates was supplied and then withdrawn**, five
-applications from 2024-07-03, at 595, 676, 786, 902 and 1022 degree-days.
-Run on those, the disagreement is sharper, not softer: final frequency
-0.854 and final incidence 0.020, because the two extra early applications
-tighten the fungicide's hold on the sensitive strain. The assumed dates
-above are what the analysis uses.
+**A set of spray dates recalled from memory was tried and then set
+aside**, five applications from 2024-07-03, at 595, 676, 786, 902 and
+1022 degree-days. Run on those, the disagreement is sharper, not softer:
+final frequency 0.854 and final incidence 0.020, because the two extra
+early applications tighten the fungicide's hold on the sensitive strain.
+Since they rest on recollection rather than a record, the analysis keeps
+the assumed dates above, which follow the same rule as every other
+site-year without a record.
 
 Something other than the wetness record is wrong at Chuncheon. The
 candidates are the frequency assay, about 25 isolates an assessment in a
