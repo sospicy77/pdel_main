@@ -106,8 +106,15 @@ for (i in seq_len(nrow(siteyears))) {
                  stringsAsFactors = FALSE)
   w$degree_days <- round(cumsum(ifelse(w$temp >= 11.1,
                                        (w$temp - 11.1) / 24, 0)), 3)
-  w <- w[w$degree_days <= dd_end, c("year", "mon", "day", "hour",
-                                    "temp", "lwet", "degree_days")]
+  # Whole calendar days only. The infection-risk submodel takes each day's
+  # maximum accumulated risk, so a day cut in half would give a different
+  # rho for the degree-days it covers. Keep every day up to and including
+  # the one in which the run's last degree-day falls, and drop the rest.
+  day_id  <- with(w, sprintf("%04d-%02d-%02d", year, mon, day))
+  reached <- which(w$degree_days >= dd_end)
+  last_day <- if (length(reached)) day_id[reached[1]] else tail(day_id, 1)
+  w <- w[day_id <= last_day, c("year", "mon", "day", "hour",
+                               "temp", "lwet", "degree_days")]
   write.csv(w, file.path(OUT, sprintf("weather_%s_%d.csv", site, year)),
             row.names = FALSE)
   cat(sprintf("%-16s pair #%d at %4d dd  | %d assessments, %d sprays, %d weather hours\n",

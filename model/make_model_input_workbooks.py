@@ -8,7 +8,7 @@ Output/model_input_export/
     scatter_model_inputs_2023_2025.xlsx   everything but the weather
     scatter_weather_2023_2025.xlsx        one sheet per site-year
 """
-import csv, os
+import csv, os, shutil
 import openpyxl
 from openpyxl.styles import Font, Alignment
 
@@ -60,6 +60,7 @@ EQUATIONS = [
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "Output", "model_input_export")
+SCRIPT = "run_anthracnose_resistance_model.R"
 
 KOREAN = {"suwon": "Suwon", "jeonju": "Jeonju", "busan": "Busan",
           "cheongyang": "Cheongyang", "chuncheon": "Chuncheon"}
@@ -125,6 +126,20 @@ readme(wb, [
  "  assessments       the field observations, one row per assessment.",
  "  spray_dates       the fungicide applications the run reaches.",
  "  model_parameters  every parameter the runs used, with its source.",
+ "",
+ "THE MODEL ITSELF",
+ "  run_anthracnose_resistance_model.R, beside these two workbooks, is the",
+ "  whole model in one file: it needs no other script and no other data.",
+ "  Put all three in one folder and run",
+ "",
+ "      install.packages(c(\"deSolve\", \"readxl\"))   # once",
+ "      Rscript run_anthracnose_resistance_model.R",
+ "",
+ "  It runs every site-year here and writes model_run_results.csv,",
+ "  model_run_timeseries.csv and model_run_scatter.png. Its foot has worked",
+ "  examples of changing the dose, removing the fungicide and altering a",
+ "  parameter. The steps below are what that script does, for anyone",
+ "  implementing it afresh in another language.",
  "",
  "HOW TO RUN ONE SITE-YEAR",
  "  1. Take its sheet from scatter_weather_2023_2025.xlsx. Work in degree-days:",
@@ -213,7 +228,8 @@ readme(wb, [
  "                         nothing below 11.1 degC and no upper cut-off",
  "",
  "The model reads temp and lwet and nothing else; humidity and rainfall never",
- "enter it. Each sheet stops at the degree-day the run stops at, which is the",
+ "enter it, and run_anthracnose_resistance_model.R in this folder turns them",
+ "into the infection rate itself. Each sheet stops at the degree-day the run stops at, which is the",
  "assessment where the observed resistant-strain frequency is highest. Hours",
  "after that took no part in either figure.",
  "",
@@ -243,3 +259,9 @@ for k in keys:
 p = os.path.join(OUT, "scatter_weather_2023_2025.xlsx")
 wb.save(p)
 print("written:", p, "| sheets:", wb.sheetnames)
+
+# ------------------------------------------------- the standalone model
+src = os.path.join(HERE, "standalone", SCRIPT)
+dst = os.path.join(OUT, SCRIPT)
+shutil.copyfile(src, dst)
+print("copied :", dst)

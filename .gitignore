@@ -5,3 +5,7 @@ model/tests/_sandbox/
 model/_sandbox/
 model/Output/*.rds
 model/Input/hourly_*.csv
+
+# Produced by running the standalone model inside the export folder
+model/Output/model_input_export/model_run_*.csv
+model/Output/model_input_export/model_run_*.png

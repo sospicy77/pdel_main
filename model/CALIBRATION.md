@@ -1372,7 +1372,30 @@ python3 -I make_model_input_workbooks.py # writes the two workbooks
   initial values, one row per site-year, the assessments, the spray
   dates and every parameter with its source;
 * `scatter_weather_2023_2025.xlsx` — one sheet per site-year, hourly,
-  with a degree-day column.
+  with a degree-day column;
+* `run_anthracnose_resistance_model.R` — the model in one file, copied
+  there from `standalone/`, which is where it is maintained.
+
+The script needs nothing but the two workbooks and `deSolve`, plus
+`readxl` or `openxlsx` to open them. Put the three files in one folder
+and run it:
+
+```
+Rscript run_anthracnose_resistance_model.R
+```
+
+It reproduces both scatters from the workbooks alone, to within 6e-5 of
+the figures this repository draws, the difference being integrator
+tolerance and the rounding of the exported degree-days. It writes
+`model_run_results.csv`, `model_run_timeseries.csv` and
+`model_run_scatter.png`, and its foot carries worked examples of doubling
+the dose, removing the fungicide and changing a parameter.
+
+It is a second implementation, not a wrapper: it rebuilds the infection
+rate from temperature and leaf wetness, the fungicide concentration from
+the application dates, and integrates the eight equations itself, in
+about 300 lines of commented base R and `deSolve`. That it lands on the
+same numbers as `Scripts/` is a check on both.
 
 Both stop where the figures stop. Each site-year is carried only to the
 assessment at which its observed resistant-strain frequency is highest,
