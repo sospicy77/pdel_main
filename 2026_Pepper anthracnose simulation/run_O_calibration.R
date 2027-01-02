@@ -44,7 +44,23 @@ SUBSET    <- NA          # ID 접두사로 부분집합을 보고 싶을 때만 
 ## 감쇠 기작 (§.pas_deriv). 아래 값은 O_damping_profile.csv 단면의 최적점이다.
 TURN     <- 0.001        # 과실 회전율 (1/도일)
 REMOVAL  <- 0.010        # 이환과 즉시제거 추가율 (removal = 1 인 지점에만)
-PAR0     <- c(baserho = 0.21, prim = 0.05)   # prim = baserho * xi0 (§재매개화)
+## 적합 모수 — 2026 O계열 22행에서 식별 가능한 조합 (FINDINGS.md §8)
+##   baserho  최대 감염률. 어떤 설정에서도 하한에 붙는다 = 자료는 단환을 지지한다
+##   prim     baserho * xi0 (§재매개화). 척도
+##   xi_decay 1차접종원 감쇠율. 유행 구간의 '모양'을 정한다.
+##            이 모수를 넣은 것이 R2 를 -0.007 -> +0.178 로 바꾼 유일한 변경이다.
+PAR0     <- c(baserho = 0.21, prim = 0.05, xi_decay = 0.02)
+
+## 다중 시작점은 PAR0 에서 만든다. 손으로 적으면 PAR0 에 모수를 더했을 때 이름이
+## 어긋나 optim 에 비유한값이 들어간다 (실제로 xi_decay 를 더했을 때 그렇게 깨졌다).
+STARTS <- local({
+  base <- list(c(baserho = 0.05, prim = 1), c(baserho = 0.50, prim = 0.005))
+  lapply(base, function(b) {
+    v <- PAR0
+    for (k in intersect(names(b), names(v))) v[[k]] <- b[[k]]
+    v
+  })
+})
 
 RUN_PROFILE  <- FALSE    # TRUE 면 감쇠율 단면을 다시 계산한다 (약 40분)
 PROF_TURN    <- c(0, 0.001, 0.003, 0.01, 0.03, 0.10)
@@ -120,8 +136,7 @@ if (RUN_PROFILE) {
     cc <- pas_calibrate(sites, par0 = PAR0, loss = LOSS,
                         fixed = list(link = LINK, turn = tu, removal = rm_),
                         cache = cache, fit_space = FIT_SPACE,
-                        starts = list(c(baserho = 0.05, prim = 1),
-                                      c(baserho = 0.50, prim = 0.005)))
+                        starts = STARTS)
     cat(sprintf("  turn=%-6.3f removal=%-5.3f baserho=%-8.4f xi0=%-10.4g | sev RMSE=%.4f R2=%+.3f\n",
                 tu, rm_, cc$par[["baserho"]], cc$par[["xi0"]],
                 cc$fit_sev[["RMSE"]], cc$fit_sev[["R2"]]))
@@ -158,13 +173,12 @@ if (RUN_PROFILE) {
 
 
 ## 4. 캘리브레이션 -------------------------------------------------------------
-cat(sprintf("\n=== 캘리브레이션 (baserho, prim) · turn=%.3f removal=%.3f ===\n",
+cat(sprintf("\n=== 캘리브레이션 · turn=%.3f removal=%.3f ===\n",
             TURN, REMOVAL))
 cal <- pas_calibrate(sites, par0 = PAR0, loss = LOSS,
                      fixed = list(link = LINK, turn = TURN, removal = REMOVAL),
                      cache = cache, fit_space = FIT_SPACE,
-                     starts = list(c(baserho = 0.05, prim = 1),
-                                   c(baserho = 0.50, prim = 0.005)))
+                     starts = STARTS)
 cat("\n적합 모수:\n"); print(signif(cal$par, 5))
 cat("\n적합도 — severity 공간 (적합 기준):\n"); print(round(cal$fit_sev, 4))
 cat("\n적합도 — incidence 공간 (관측 원단위):\n"); print(round(cal$fit, 4))

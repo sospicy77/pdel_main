@@ -72,8 +72,15 @@ PAS <- list(
   ## --- 자연 1차접종원 (인공접종 F/area_ai 를 대체) ----------------------------
   xi0        = 0.05,        # D_inoc 이후 상시 공급되는 유효 전염원 면적 (cm^2)
                             #                                   ## 캘리브레이션 대상 2
-  xi_decay   = 0,           # 1차접종원 감쇠율 (1/도일). 0 = 감쇠 없음(상시 공급).
-                            #   저항성모형의 lambda=0.7 처럼 감쇠시키려면 값을 준다.
+  xi_decay   = 0.0078495,   # 1차접종원 감쇠율 (1/도일).        ## 캘리브레이션 대상 6
+                            #   2026 O계열 22행 적합값 (FINDINGS.md §8).
+                            #   반감 ln2/0.00785 = 88 도일 = 7월 기온에서 약 6일.
+                            #   0 으로 두면 D_inoc 이후 1차접종원이 계절 내내 같은
+                            #   양으로 공급된다는 뜻이 되는데, 그러면 D_inoc 이 이른
+                            #   지점이 기상과 무관하게 유리해져 지점 간 순위가 무너진다.
+                            #   이 모수를 넣은 것이 적합을 R2 -0.007 -> +0.178 로
+                            #   바꾼 유일한 변경이다.
+                            #   저항성모형의 lambda=0.7 에 해당하는 자리다.
 
   ## --- 감쇠 기작 (§.pas_deriv) -------------------------------------------------
   turn       = 0.01,        # 과실 회전율 (1/도일).            ## 캘리브레이션 대상 3
@@ -516,6 +523,12 @@ pas_area_rate <- function(t, Amax = PAS$Amax, b = PAS$A_b, r = PAS$A_r)
 #' @param turn         과실 회전율 (1/도일)
 #' @param removal       이환과 즉시제거 추가율 (1/도일)
 #' @param removal_flag  이 지점에 제거 관행이 있으면 1, 없으면 0
+#' @param gdd_base,gdd_req,rain_mm,rain_n,rain_win
+#'   접종원 가용일 D_inoc 판정 모수. 호출마다 바꿀 수 있도록 인자로 뺐다.
+#'   §이전 판에서는 PAS 전역값만 보았기 때문에 pas_simulate(gdd_req = ...) 가
+#'   조용히 무시되었다 (pas_hourly 로 흘러가 버림). gdd_req = 560 은 설명서가
+#'   "본 자료에서 역산한 값, 다른 지역·품종에서는 재확인이 필요" 라고 밝힌
+#'   모수이므로 적합 대상이 될 수 있어야 한다.
 #' @param ...          PAS 모수 덮어쓰기 (baserho, xi0, tL, tI, ...)
 #'
 #' @return list(
@@ -525,6 +538,11 @@ pas_area_rate <- function(t, Amax = PAS$Amax, b = PAS$A_b, r = PAS$A_r)
 #'   dd                                   # 도일별 원자료
 #' )
 pas_simulate <- function(wth, planting_doy = NA, t_inoc_doy = NA,
+                         gdd_base = PAS$gdd_base,
+                         gdd_req  = PAS$gdd_req,
+                         rain_mm  = PAS$rain_mm,
+                         rain_n   = PAS$rain_n,
+                         rain_win = PAS$rain_win,
                          baserho  = PAS$baserho,
                          xi0      = PAS$xi0,
                          xi_decay = PAS$xi_decay,
@@ -554,7 +572,10 @@ pas_simulate <- function(wth, planting_doy = NA, t_inoc_doy = NA,
 
   ## --- 접종원 가용일 --------------------------------------------------------
   D <- if (is.na(t_inoc_doy))
-         pas_inoculum_ready(dly, planting_doy = planting_doy) else t_inoc_doy
+         pas_inoculum_ready(dly, planting_doy = planting_doy,
+                            gdd_base = gdd_base, gdd_req = gdd_req,
+                            rain_mm  = rain_mm,  rain_n  = rain_n,
+                            rain_win = rain_win) else t_inoc_doy
 
   ## --- 도일 축 rho ----------------------------------------------------------
   rh <- pas_rho(dly, planting_doy = planting_doy, baserho = baserho,
@@ -743,6 +764,8 @@ pas_run_sites <- function(sites, ..., hourly_cache = NULL) {
 #'     turn     과실 회전율 (감쇠)
 #'     removal  이환과 즉시제거 추가율 (감쇠, removal_flag=1 인 지점에만)
 #'     rho_p    ACCIR -> rho 사상의 지수 (rho_form = "power" 일 때만 뜻이 있다)
+#'     xi_decay 1차접종원 감쇠율. 유행 구간을 D_inoc 근처로 좁힌다
+#'     gdd_req  D_inoc 열시간 임계. 유행 시작을 늦춘다
 #'
 #' @param sites  pas_run_sites() 와 같은 형식. obs 필수.
 #' @param par0   적합할 모수의 초기값. 이름 있는 벡터.
@@ -766,7 +789,12 @@ pas_run_sites <- function(sites, ..., hourly_cache = NULL) {
                     prim    = c(1e-8, 1e3),
                     turn    = c(0,    0.5),
                     removal = c(0,    0.5),
-                    rho_p   = c(0.2,  6))
+                    rho_p   = c(0.2,  6),
+                    ## 유행 구간의 '모양'을 정하는 두 모수 (§식별성 선별)
+                    xi_decay = c(0,   0.5),   # 1차접종원 감쇠율 (1/도일)
+                    gdd_req  = c(250, 780))   # D_inoc 열시간 임계 (C-day)
+                    ## gdd_req 상한 780 — 기상기록이 8/19 에 끝나므로 그 이상에서는
+                    ##   일부 지점이 끝까지 조건을 못 채워 D_inoc 이 NA 가 된다.
 
 pas_calibrate <- function(sites,
                           par0   = c(baserho = PAS$baserho,
@@ -825,6 +853,8 @@ pas_calibrate <- function(sites,
     if ("turn" %in% nm)    a$turn    <- par[["turn"]]
     if ("removal" %in% nm) a$removal <- par[["removal"]]
     if ("rho_p" %in% nm)   a$rho_p   <- par[["rho_p"]]
+    if ("xi_decay" %in% nm) a$xi_decay <- par[["xi_decay"]]
+    if ("gdd_req" %in% nm)  a$gdd_req  <- par[["gdd_req"]]
     c(a, fixed[setdiff(names(fixed), names(a))])
   }
 
@@ -863,7 +893,14 @@ pas_calibrate <- function(sites,
   }
 
   par <- unpack(op$par)$par
-  if ("prim" %in% nm) par <- c(par, xi0 = unname(par[["prim"]] / par[["baserho"]]))
+  ## §버그 수정 — baserho 를 적합하지 않고 fixed 로 넘길 때(하한에 붙는 것이
+  ##   확인되어 고정하는 경우) 여기서 par[["baserho"]] 가 없어 오류가 났다.
+  ##   to_args() 와 같은 순서로 해소한다: 적합값 > fixed > PAS 기본값.
+  if ("prim" %in% nm) {
+    br <- if ("baserho" %in% nm) par[["baserho"]]
+          else if (!is.null(fixed$baserho)) fixed$baserho else PAS$baserho
+    par <- c(par, xi0 = unname(par[["prim"]] / br))
+  }
   res <- do.call(pas_run_sites,
                  c(list(sites = sites, hourly_cache = cache),
                    to_args(unpack(op$par)$par)))
