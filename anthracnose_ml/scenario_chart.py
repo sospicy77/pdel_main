@@ -86,7 +86,7 @@ def main(prefix):
     axes[0].set_ylim(0, top)
     axes[0].set_yticks(range(0, top + 1, 20))
     axes[0].set_yticklabels([f"{v}%" for v in range(0, top + 1, 20)])
-    axes[0].set_ylabel("Probability of occurrence (severity > 3%)", fontsize=12)
+    axes[0].set_ylabel("Probability of occurrence (incidence > 3%)", fontsize=12)
     fig.suptitle(TITLE,
                  x=0.02, ha="left", fontsize=15, fontweight="bold", color=INK, y=0.995)
     fig.text(0.02, 0.905, f"Mean predicted probability across {N_FARMS} farms with exposure fixed at each level (g-computation).\n"
