@@ -639,3 +639,60 @@ fraction, 0.746 and 0.736, but not at the same disease: the early pair
 delays half incidence by 58 degree-days, the late pair by one. Timing
 moves disease without moving selection much, which is the one lever in
 these scenarios that does not trade one against the other.
+
+---
+
+## Why Cheongyang and Chuncheon 2024 are set aside
+
+```
+Rscript weather_check.R        # writes Output/weather_check.csv
+```
+
+| site-year | hours | wet % | rain h | wet given rain | wet given RH≥95 | wet at night | RH≥90 or rain |
+|---|---|---|---|---|---|---|---|
+| busan_2023 | 2688 | 37.6 | 370 | 98.9 | 97.9 | 57.1 | 36.5 |
+| busan_2024 | 2269 | 29.4 | 192 | 98.4 | 94.1 | 47.5 | 21.6 |
+| **cheongyang_2024** | 2263 | **8.0** | 312 | **58.3** | **21.6** | **6.1** | 32.3 |
+| **chuncheon_2024** | 2245 | **5.3** | 215 | **54.9** | **15.5** | **5.8** | 38.4 |
+| jeonju_2023 | 2706 | 31.9 | 305 | 91.1 | 92.1 | 48.7 | 32.1 |
+| jeonju_2024 | 2869 | 28.1 | 206 | 84.0 | 100.0 | 48.1 | 28.2 |
+| suwon_2023 | 3744 | 41.6 | 396 | 92.9 | 95.7 | 65.0 | 31.1 |
+| suwon_2024 | 2103 | 29.5 | 184 | 91.8 | 91.5 | 51.3 | 26.7 |
+| suwon_2025 | 2880 | 36.4 | 247 | 92.3 | 89.7 | 61.4 | 37.3 |
+
+`lwet` is 0/1 in every file, so this is not a scale that needs converting.
+The two sites were not dry: Cheongyang recorded 771 mm over 312 raining
+hours and Chuncheon 717 mm over 215, against 766 mm over 206 hours at
+Jeonju 2024 and 1187 mm over 184 at Suwon 2024.
+
+Three readings show the sensors under-reporting rather than the sites
+being unusual.
+
+1. **They miss the rain.** Wet in 58 % and 55 % of raining hours, against
+   84-99 % at the other seven site-years. A leaf should be wet in
+   essentially every hour it is raining.
+2. **They miss saturation.** Chuncheon spent 464 hours at RH ≥ 95 % and
+   read wet in 15.5 % of them; Cheongyang 21.6 %. Elsewhere, 89-100 %.
+3. **They record almost no dew.** Wet in 6.1 % and 5.8 % of night hours
+   against 47-65 % everywhere else. This is the clearest sign: overnight
+   dew is the most reliable wetness there is, and these two sensors
+   hardly ever saw it.
+
+A surrogate of "RH ≥ 90 % or raining" tracks the sensor closely at the
+seven sound site-years (36.5 against 37.6, 28.2 against 28.1, 26.7 against
+29.5, 37.3 against 36.4, 32.1 against 31.9; Busan 2024 and Suwon 2023 are
+the loosest, 21.6 against 29.4 and 31.1 against 41.6). At the two
+suspect site-years it gives 32.3 % and 38.4 % where the sensors gave 8.0 %
+and 5.3 %. Whatever is wrong is in the sensors, not the weather.
+
+A miscalibrated threshold, a sheltered or badly angled mounting, or a
+partly failed sensor would all produce this. The record cannot be repaired
+from here, and substituting the surrogate would make those two site-years
+a test of the surrogate rather than of the model, so they stay out of the
+analysis and are reported as excluded.
+
+**Separately: `suwon_2023.csv` carries 998753 in `prec`** for a run of
+hours from 2023-10-10, which is a missing-value sentinel read as a number
+and is why that file sums to 9.6 million mm of rain. The model reads only
+`temp` and `lwet`, so nothing computed here is affected, but the column
+should be cleaned before it is used for anything else.
