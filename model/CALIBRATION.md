@@ -1434,3 +1434,44 @@ on. They are now two sheets, `resistant_ratio` and `disease_incidence`,
 each with its own dates, degree-days and length. The scatter figures were
 never affected: `incidence_allsites.R` has always looked the reading up
 by date rather than by position.
+
+---
+
+## The incidence deviations, checked against the block records
+
+```
+Rscript blockwise_sd.R
+```
+
+`Input/incidence_blocks_2024.csv` holds the per-block readings from the
+workbook's `incidence_구역별` sheet. They exist for **Suwon and Jeonju
+2024 only**, three blocks per assessment, and for no other site-year in
+anything supplied. `blockwise_sd.R` recomputes each assessment's mean
+and sample standard deviation across those blocks and checks them
+against `obs_total_info.csv`; all ten agree to six decimal places.
+
+Checking them turned up two labelling faults in `obs_total_info.csv`,
+both present in the file as first supplied.
+
+**Jeonju 2024 lost four of its five deviations to a wrong year.** They
+were stored as `standardDeviation_Inci,2025,jeonju,num2..5`, and there
+is no Jeonju 2025 experiment. The site-year therefore ran with one
+deviation where it has five. The four rows now say 2024, and their
+values are exactly the block standard deviations recomputed above:
+0.105987, 0.092376, 0.070770, 0.069282.
+
+**Cheongyang's deviations were rotated by one.** The first was numbered
+`num6` and the rest `num1` to `num4`, so `loadObservations()`, which
+sorts on the number, put them in the order 0.2597, 0.1287, 0.0769,
+0.0498, 0.1128 where the source file has 0.1128, 0.2597, 0.1287, 0.0769,
+0.0498. The resistant-cultivar plot `cheongyangR` carried the same
+rotation. Both are renumbered 1 to 5.
+
+**Chuncheon 2024 still has none.** No block-level incidence exists for
+it in any workbook supplied, so nothing can be recomputed; its
+deviations stay absent rather than invented.
+
+None of this moves a fitted or reported number. Deviations are only ever
+drawn as whiskers: calibration, validation and every goodness-of-fit
+figure read the means and weight them equally. The affected figures have
+been redrawn.
