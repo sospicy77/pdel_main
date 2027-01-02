@@ -156,7 +156,7 @@ where κ (cm² plant^−1^) is the cumulative symptomatic area at which 1 − 1/
 | *c* | Growth rate of pepper fruit area | 0.0129 | *t*^−1 a^ | 1 |
 | **Disease — pepper anthracnose** | | | | |
 | *F*~0~ | Initial area of infectious lesions on artificially inoculated pepper fruit | 1 | cm² | 1 |
-| *A*~I~ | Area of pepper fruit used for artificial inoculation | Variable, see text | cm² | 1 |
+| *A*~I~ | Artificially inoculated lesion area per plant | Variable, see text | cm² plant^−1^ | 1 |
 | λ | Rate of decrease of the area of infectious lesions on artificially inoculated pepper fruit | 0.7 | *t*^−1^ | 2 |
 | θ | Initial ratio of the resistant anthracnose strain | 0.156 (Suwon 2024); 0.0489 (Jeonju 2024) | ^b^ | 6 |
 | ρ | Transmission rate^c^ | Variable, see text | *t*^−1^ | 4 |
@@ -196,7 +196,7 @@ In the field, pepper fruit infected with anthracnose eventually dries out and dr
 
 ### 2.3.2. Infection risk of the pepper anthracnose pathogen
 
-The initial lesion area (*F*~0~) was estimated by dividing the surface area of artificially inoculated lesions by the total number of pepper seedlings. The compound parameter (ρ) was estimated by modifying the anthracnose infection risk (IR) model of Ahn et al. (2008):
+The inoculated lesion area per plant (*A*~I~) was obtained by dividing the total surface area of artificially inoculated lesions, 161.594 cm², by the number of pepper seedlings at the site, which ranged from 72 to 375; *F*~0~ was set to 1 cm², so that the two enter the equations only as their product. The compound parameter (ρ) was estimated by modifying the anthracnose infection risk (IR) model of Ahn et al. (2008):
 
 $$IR = \frac{1}{- 0.659T + 25.108}\#(15)$$
 

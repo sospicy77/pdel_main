@@ -902,3 +902,73 @@ to fewer degree-days. The spray dates move with it, 728, 852 and 970
 against 808, 935 and 1058. The rise begins at the first application on
 either scale: on the proxy the frequency is 0.3500 at 728 dd and 0.5045
 at 748.
+
+---
+
+## What numFruit is, and what the Cheongyang plant count implies
+
+`numFruit` in `obs_total_info.csv` is **a count of plants, not of
+fruits**. The model is written per plant: `A(t)` is the summed fruit
+surface of one plant, `Amax` 1723 cm², `kappa` 44.8 cm² per plant, and
+severity is lesion area over `A`. The inoculation term must therefore be
+cm² per plant, and `runSiteYear.R` forms it as
+
+```
+area_ai <- 161.594 / obs$nFruit[1]
+```
+
+where 161.594 cm² is the total inoculated area, a constant carried over
+from the original `getUserInput_dev.R`. Section 2.3 of the manuscript
+describes the same division, "by the total number of pepper seedlings".
+The key name is a misnomer and has been flagged in the code; the units
+are right.
+
+Two things about it are still open. The total, 161.594 cm², does not
+vary by site-year, so it assumes every plot received the same amount of
+inoculum whatever its size. And the counts themselves are not on one
+scale: 250 to 375 in 2023 and 350 in 2025, against 72 to 112 in 2024,
+which makes `area_ai` three to five times larger at every 2024 site.
+
+| site-year | plants | area_ai (cm² per plant) |
+|---|---|---|
+| Suwon 2023 | 375 | 0.431 |
+| Jeonju 2023 | 275 | 0.588 |
+| Busan 2023 | 250 | 0.646 |
+| Suwon 2024 | 75 | 2.155 |
+| Jeonju 2024 | 72 | 2.244 |
+| Busan 2024 | 72 | 2.244 |
+| Cheongyang 2024 | 96 | 1.683 |
+| Chuncheon 2024 | 112 | 1.443 |
+| Suwon 2025 | 350 | 0.462 |
+
+**At Cheongyang this is enough to account for the whole failure.**
+Scanning the divisor, with everything else at its calibrated value and
+θ at its floor:
+
+| plants | area_ai | incidence *R*² / CCC / RMSE | final incidence | final frequency |
+|---|---|---|---|---|
+| 96 (as recorded) | 1.683 | 0.535 / 0.112 / 0.511 | 1.000 | 0.242 |
+| 192 | 0.842 | 0.631 / 0.594 / 0.332 | 1.000 | 0.278 |
+| 288 | 0.561 | 0.864 / 0.890 / 0.162 | 0.958 | 0.291 |
+| **384** | **0.421** | **0.941 / 0.918 / 0.130** | 0.801 | 0.298 |
+| 480 | 0.337 | 0.953 / 0.690 / 0.258 | 0.614 | 0.303 |
+| observed | | | 0.950 | 0.375 |
+
+At four times the recorded count the incidence series is reproduced
+about as well as at the two calibration sites, and the frequency is the
+closest it has come. The value that does it, `area_ai` near 0.42, is
+where the 2023 and 2025 site-years already sit. So either Cheongyang's
+plant count is about four times too small, or its plot received about a
+quarter of the assumed inoculum.
+
+**It does not work at Chuncheon, which needs the opposite.** Its
+incidence improves as `area_ai` is made *larger*: CCC 0.064 as recorded,
+0.372 at twice, 0.689 at four times, where the final incidence reaches
+0.922 against an observed 0.983. Its frequency is unmoved throughout,
+CCC staying at about -0.017, because the overshoot there comes from the
+spray schedule and not from the inoculum.
+
+So the inoculation term is a strong candidate at Cheongyang and a
+partial one at Chuncheon, in opposite directions, which is the same
+pattern the weather showed. Both site-years stay out until the plant
+counts and the inoculated area are checked against the field records.

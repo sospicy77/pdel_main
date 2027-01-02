@@ -42,6 +42,15 @@ buildSiteYear <- function(rootDir, site, year, pars = list(), verbose = FALSE,
   l_input$alphaMax <- 1
   l_input$tL       <- 110
   l_input$tI       <- 294
+  # area_ai is the artificially inoculated lesion area PER PLANT, in the
+  # same cm2-per-plant units as A(t), whose Amax of 1723 cm2 is the summed
+  # fruit surface of one plant. The divisor is therefore a count of
+  # plants, not of fruits: the key in obs_total_info.csv reads "numFruit"
+  # but holds the number of seedlings the inoculated area was spread over,
+  # which is what the manuscript describes. Do not read it as a fruit
+  # count. 161.594 cm2 is the total inoculated area, carried over as a
+  # constant from the original getUserInput_dev.R; it does not vary by
+  # site-year, so it assumes every plot received the same total.
   l_input$area_ai  <- 161.594 / obs$nFruit[1]
 
   # Fitted parameters, with the defaults of getUserInput_dev() behind them.
