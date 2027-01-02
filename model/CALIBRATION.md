@@ -400,3 +400,67 @@ The difference is immaterial but the two dates should agree.
 The Jeonju 2025 block of `obs_total_info.csv` carries four
 `standardDeviation_Inci` values and nothing else: no incidence, no
 frequency, no dates. It cannot be used as it stands.
+
+---
+
+## Elasticity of the calibrated model
+
+`Rscript elasticity.R` varies each parameter from 75 % to 125 % of its
+calibrated value (α~max~ from 75 % to 100 %) and writes
+`Output/elasticity_<site>_<year>.csv`.
+
+Three parameters are rates whose reciprocal the model stores: δ = 1/tL,
+μ = 1/tI and ν = ln2/halfLife. The multiplier is applied to the rate, so
+each sign refers to the rate named in Table 2, not to its reciprocal.
+
+**Incidence at the end of the season cannot be used.** It is 0.9997 at
+Suwon 2024 and 0.9854 at Jeonju 2024, so an elasticity read there measures
+the ceiling. Disease is summarised instead by the mean predicted incidence
+from artificial inoculation to the end of the season. The script also
+reports the degree-days to half incidence, which ranks the parameters the
+same way with the opposite sign.
+
+| parameter | freq, suwon | freq, jeonju | mean inci, suwon | mean inci, jeonju |
+|---|---|---|---|---|
+| rho_base | 0.183 | 0.729 | **1.889** | **1.708** |
+| lambda | 0.017 | 0.069 | −1.074 | −1.118 |
+| delta | 0.122 | 0.458 | 1.002 | 0.991 |
+| alphaMax | **0.915** | **1.907** | −0.384 | −0.288 |
+| kappa | 0.000 | 0.000 | −0.641 | −0.690 |
+| A_I | −0.009 | −0.038 | 0.640 | 0.736 |
+| F0 | −0.009 | −0.038 | 0.640 | 0.736 |
+| mu | 0.025 | 0.101 | −0.551 | −0.603 |
+| theta | 0.101 | 0.417 | 0.176 | 0.039 |
+| p | 0.000 | 0.000 | −0.090 | 0.065 |
+| beta | 0.067 | 0.149 | −0.039 | −0.029 |
+| nu | −0.066 | −0.139 | 0.027 | 0.014 |
+
+What it says:
+
+- **The two predictions answer to different parameters.** Resistance is
+  governed by α~max~, disease by ρ~base~, and α~max~ acts on disease in the
+  opposite direction and only fourth in size. A single product at a higher
+  dose or a greater frequency therefore cannot serve both ends.
+- **Ranking transfers, magnitudes do not.** Suwon ends at a frequency of
+  0.914, close enough to one that every elasticity in that column is
+  compressed; Jeonju ends at 0.606 and reads two to four times higher.
+- **κ and p are exactly zero for the frequency**, as they must be: they
+  transform cumulative symptomatic area into incidence and feed nothing
+  back into the epidemic. A useful check that the incidence module is
+  wired as intended.
+- **A_I and F0 are identical throughout.** The model contains them only as
+  the product A_I·F and as ρF, so they are not separately identifiable from
+  these data. Only the product is.
+- **λ is second for disease and has no source.** It is the one parameter in
+  Table 2 set by assumption, and it matters. Worth measuring.
+- **β and ν barely register**, which agrees with Section 3.2.2: over this
+  range a label-rate application removes almost all infection by the
+  sensitive strain whatever their exact values.
+
+The earlier elasticity table (α~max~ 3.35 for the ratio and −2.58 for
+incidence) came from the pre-calibration parameter set and a different
+incidence definition, and does not carry over. The qualitative conclusion
+that α~max~ dominates the resistant fraction does.
+
+Section 3.5 of the manuscript, the dose and frequency scenarios, has **not**
+been recomputed and still rests on the old parameter set.

@@ -15,10 +15,10 @@ Phone: +82-2-880-4672; E-mail: [CORRESPONDING AUTHOR E-MAIL — fill in locally 
 **Highlights**
 
 - A fungicide resistance model was built for a fruit-infecting pathogen for the first time.
-- Fruit growth, infection, fungicide and incidence modules run on a degree-day scale.
 - Resistant-strain frequency and disease incidence were fitted to field data simultaneously.
 - Incidence follows the cumulative symptomatic fruit area, not the standing lesion area.
-- Pooled fit gave *R*² of 0.93 for resistant-strain frequency and 0.98 for incidence.
+- Pooled *R*² was 0.93 for resistant-strain frequency and 0.98 for disease incidence.
+- Resistance answered to fungicide efficacy, disease to transmission, in the elasticities.
 
 **Abstract**
 
@@ -258,7 +258,11 @@ To identify the parameters to which the predicted proportion of resistant strain
 
 $$elasticity = \frac{dY}{Y_{0}}/\frac{dP}{P_{0}}\#(21)$$
 
-where *P*~0~ is the default value of the parameter and *Y*~0~ the predicted selection ratio obtained with the default parameter set. Each parameter was varied from 75 % to 125 % of *P*~0~, so that d*P* = 1.25*P*~0~ − 0.75*P*~0~ = 0.5*P*~0~. Because α~max~ cannot exceed 1, it was varied from 75 % to 100 % of its default value.
+where *P*~0~ is the value of the parameter after calibration and *Y*~0~ the prediction obtained with the calibrated set. Each parameter was varied from 75 % to 125 % of *P*~0~, so that d*P* = 1.25*P*~0~ − 0.75*P*~0~ = 0.5*P*~0~. Because α~max~ cannot exceed 1, it was varied from 75 % to 100 % of its default value.
+
+Three of the parameters are rates whose reciprocal is what the model stores, δ = 1/*t*~L~, μ = 1/*t*~I~ and ν = ln2/τ~0.5~; a multiplier was applied to the rate, that is, the stored quantity was divided by it, so that the sign of each elasticity refers to the rate named in Table 2.
+
+Two predictions were summarised. For the resistant strain the natural quantity is its frequency at the end of the season. For disease the corresponding quantity saturates: predicted incidence at the end of the season is 0.9997 at Suwon and 0.9854 at Jeonju, so an elasticity read there measures the ceiling rather than the model. Disease was therefore summarised by the mean predicted incidence between artificial inoculation and the end of the season, an area under the disease progress curve normalised by its duration, which remains responsive throughout.
 
 ### 2.4.3. Simulations with variation in timing and dosage
 
@@ -404,24 +408,38 @@ This season also bears on β, which the calibration datasets could not identify 
 
 ## 3.4. Elasticity analysis
 
-*[Editorial note: Sections 3.4 and 3.5, and Table 9 and Fig. 8, were produced with the parameter set that preceded the joint calibration (θ = 0.01, the piecewise normalisation of AIR, and incidence taken from standing lesion area). They must be recomputed with the values of Table 2 before they are reported alongside Sections 3.2 and 3.3. The text below is retained unchanged for that purpose.]*
-
 The parameter with the greatest influence on both the ratio of resistant strains and disease incidence was α~max~ (Table 9). The model predicted that a smaller reduction in the infection efficiency of sensitive strains by pyraclostrobin leads to a lower proportion of resistant strains but a higher disease incidence. Next in influence on the resistant strain ratio were λ and μ, which affect disease development. For disease incidence, the parameter with the second largest influence after α~max~ was δ, which governs the latent period, followed by λ and μ; factors affecting disease development therefore dominate the sensitivity of disease incidence.
 
-**Table 9.** Elasticity of the model parameters with respect to the ratio of resistant strains and to disease incidence. Parameters were varied from 75 % to 125 % of their default values (default values are listed in Table 2). The parameter α~max~ was varied from 75 % to 100 % of its default value, since it is a fraction and cannot exceed its default value of one.
+**Table 9.** Elasticity of the calibrated model. Each parameter was varied from 75 % to 125 % of the value it takes after calibration (Table 2), except α~max~, which was varied from 75 % to 100 % because it is a fraction that cannot exceed one. Two predictions are summarised: the frequency of the resistant strain at the end of the season, and the mean predicted incidence from artificial inoculation to the end of the season. Parameters are ordered by the larger of their two absolute elasticities at Suwon.
 
-| Parameter | Resistant ratio | Parameter | Disease incidence |
-|---|---|---|---|
-| α~max~ | 3.35 | α~max~ | −2.58 |
-| λ | 0.63 | δ | 1.34 |
-| μ | 0.44 | λ | −0.76 |
-| β | 0.39 | μ | −0.53 |
-| *F*~0~ | −0.36 | *F*~0~ | 0.45 |
-| ν | −0.35 | θ | 0.23 |
-| θ | 0.24 | β | −0.16 |
-| δ | −0.16 | ν | 0.13 |
+| Parameter | Resistant frequency, Suwon | Resistant frequency, Jeonju | Mean incidence, Suwon | Mean incidence, Jeonju |
+|---|---|---|---|---|
+| ρ~base~ | 0.18 | 0.73 | **1.89** | **1.71** |
+| λ | 0.02 | 0.07 | −1.07 | −1.12 |
+| δ | 0.12 | 0.46 | 1.00 | 0.99 |
+| α~max~ | **0.92** | **1.91** | −0.38 | −0.29 |
+| κ | 0.00 | 0.00 | −0.64 | −0.69 |
+| *A*~I~ | −0.01 | −0.04 | 0.64 | 0.74 |
+| *F*~0~ | −0.01 | −0.04 | 0.64 | 0.74 |
+| μ | 0.03 | 0.10 | −0.55 | −0.60 |
+| θ | 0.10 | 0.42 | 0.18 | 0.04 |
+| *p* | 0.00 | 0.00 | −0.09 | 0.07 |
+| β | 0.07 | 0.15 | −0.04 | −0.03 |
+| ν | −0.07 | −0.14 | 0.03 | 0.01 |
+
+The two predictions answer to different parameters, which is the central result of this analysis. The frequency of the resistant strain is governed above all by α~max~, the proportional reduction in the infection efficiency of the sensitive strain, whose elasticity exceeds that of every other parameter at both sites. Disease is governed by the transmission scale ρ~base~, with α~max~ only fourth and acting, as expected, in the opposite direction.
+
+The magnitudes differ between the two sites while the ordering does not. The predicted frequency at Suwon ends at 0.914, close enough to one that further selection has little room to show, which compresses every elasticity in that column; at Jeonju it ends at 0.606 and the same parameters read two to four times higher. The ranking should therefore be read, and the absolute values treated as site-specific.
+
+Three entries in the table are structural rather than empirical. κ and *p* have exactly zero elasticity for the resistant frequency, as they must: they transform the cumulative symptomatic area into incidence and feed nothing back into the epidemic. *A*~I~ and *F*~0~ have identical elasticities throughout, because the model contains them only as the product *A*~I~*F* and as ρ*F*, so the two cannot be estimated separately from these data and only their product is identified. And the inoculum terms influence disease (0.64 to 0.74) far more than they influence the resistant fraction (−0.01 to −0.04), since the artificially inoculated lesions are apportioned between the two strains in the ratio θ and so shift the epidemic without shifting its composition.
+
+λ, the rate at which the artificially inoculated lesions lose infectivity, is the second most influential parameter for disease at both sites. It was the one parameter in Table 2 for which no source could be found. Its value therefore deserves measurement rather than assumption.
+
+The two parameters governing the fungicide itself, β and ν, have small elasticities for both predictions, which is consistent with Section 3.2.2: over the range explored here, a label-rate application removes almost all infection by the sensitive strain whatever their exact values.
 
 ## 3.5. Simulations with variation in timing and dosage
+
+*[Editorial note: this section and Fig. 8 were produced with the parameter set that preceded the joint calibration (θ = 0.01, the piecewise normalisation of AIR, and incidence taken from standing lesion area). They must be recomputed with the values of Table 2 before they are reported alongside Sections 3.2 to 3.4. The text below is retained unchanged for that purpose.]*
 
 The fungicide resistance model makes it possible to predict the density of the resistant strain population under a range of within-season scenarios. Simulations in which the dose and the number of applications of pyraclostrobin were varied are presented in Fig. 8. In the dose variation simulation, the proportion of resistant strains rose sharply as the fungicide concentration increased. Five weeks after disease onset, the proportion of resistant strains remained at the initial 1 % in the absence of fungicide treatment, and reached 40 % at 25 µg mL^−1^, 77.4 % at 50 µg mL^−1^, 85.6 % at 100 µg mL^−1^ and 86.2 % at 200 µg mL^−1^. In the frequency variation simulation, an increasing number of applications also tended to raise the proportion of resistant strains: the proportion remained at 1 % without treatment, and reached 22.6 % with two applications at the early and middle stages, 10 % with two applications at the middle and late stages, 77.4 % with four applications and 85.9 % with eight applications. Disease incidence, by contrast, was not appreciably affected by either the dose or the number of applications of the single fungicide.
 
@@ -433,9 +451,11 @@ The fungicide resistance model makes it possible to predict the density of the r
 
 This study presents, to our knowledge, the first field-validated fungicide resistance model for a disease of plant fruit. By modifying and extending a model originally developed for foliar fungal pathogens, we were able to apply it to a disease affecting fruit. Whereas modelling foliar fungal diseases generally requires yield loss to be estimated indirectly from the reduction in photosynthetic area, a fruit-based fungicide resistance model allows incidence to be measured directly, so that disease incidence and the proportion of resistant strains can be considered together. Because the pathogen life cycle is divided into latent and infectious periods, the model can be adapted to other fruit diseases caused by fungal pathogens controlled by foliar fungicide sprays by adjusting the parameters alone. Here we focused on pepper, a major crop in Korea in which anthracnose causes severe damage and for which effective resistance management strategies are lacking, and developed a model simulating the increase in the proportion of resistant strains. Further research applying the model to other fruit diseases managed by foliar application — such as apple anthracnose, mango anthracnose and strawberry grey mould — would allow its generalisability to be assessed.
 
-*[Editorial note: the paragraph below rests on the elasticity analysis of Section 3.4 and must be revisited once that analysis has been recomputed with the calibrated parameter set.]*
+The elasticity analysis separates the two predictions cleanly, and that separation is what a resistance management strategy has to work with. Selection for resistance answers to α~max~, the reduction in the infection efficiency of the sensitive strain, more than to anything else; disease answers to the transmission scale ρ~base~, with α~max~ only fourth among the parameters and acting in the opposite direction. The efficacy of the fungicide is thus the lever that drives resistance and a secondary lever on disease, which is precisely why a single product at a higher dose or a greater frequency cannot serve both ends. What reduces disease without selecting is a reduction in transmission that does not discriminate between the strains: fungicides of another mode of action, to which neither strain is adapted, and cultural measures that lower ρ for both.
 
-The high elasticity of α~max~ relative to the other parameters indicates that the reduction in the infection efficiency of sensitive strains caused by the fungicide has a strong influence on the change in diseased pepper fruit area in this model. A decrease in the transmission capacity of sensitive strains due to fungicide treatment reflects the efficacy of the fungicide; it can therefore reduce the proportion of resistant strains, but inevitably increases disease incidence. Spray strategies should consequently aim to limit the selective advantage conferred on resistant strains, while incorporating fungicides with different modes of action to keep disease incidence under control. The fact that δ showed high elasticity for disease incidence but low elasticity for the proportion of resistant strains suggests that, although the latent period strongly influences disease development, its effect on the resistant strain ratio is minor. Extending the latent period — for example through host resistance or cultural practice — could therefore reduce incidence irrespective of the level of fungicide resistance.
+Two of the parameters that matter most for disease are also the two that the model treats most casually. λ, the rate at which artificially inoculated lesions lose infectivity, has the second largest elasticity for disease at both sites and is the one entry in Table 2 with no source; it was set by assumption. The inoculum terms *A*~I~ and *F*~0~ follow, and the model contains them only as a product, so they are not separately identifiable and what is needed is a measurement of that product rather than of either alone. Both deserve measurement before the model is used to compare strategies quantitatively.
+
+The latent period is the one parameter with appreciable influence on both predictions in the same direction: shortening it accelerates the epidemic and accelerates selection with it. Extending it, whether through host resistance or cultural practice, would therefore act on disease and on resistance together, which makes it the more attractive target of the two.
 
 One limitation of the model is that many simulations rest on assumptions made in the absence of validation data: (1) that initial inoculum is present in all fields; (2) that fungicide application does not increase the mutation rate; and (3) that the half-life of the fungicide is unaffected by environmental factors such as rain, wind and ultraviolet radiation. A fourth limitation is that the initial frequency of the resistant strain was estimated separately for each site and is predicted by nothing in the model; for the model to forecast rather than reconstruct, that frequency would have to be supplied, whether by an early-season assay or by carry-over from the preceding season. Given that most pepper growers in Korea apply fungicides against anthracnose, it is reasonable to assume that initial inoculum is present in the field by the time conditions become conducive to disease. Further research is nevertheless needed on the potential increase in mutation rate following fungicide application and on the effects of environmental conditions on the half-life and efficacy of the fungicide.
 
