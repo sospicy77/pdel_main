@@ -1,14 +1,14 @@
 # header ####################################################
 # 'chuncheon_rh.R'
 
-# Title: Chuncheon 2024 with leaf wetness estimated from humidity
+# Title: A site-year with leaf wetness estimated from humidity
 # Description: The leaf wetness sensor at Chuncheon 2024 under-reports
 #   (Rscript weather_check.R), but its humidity record looks sound: RH
 #   reaches 100 %, 464 hours sit at or above 95 %, and 82 % of raining
 #   hours are at or above 90 %. This script estimates leaf wetness from
 #   humidity and rain instead, and re-runs the site-year.
 
-#   Rscript chuncheon_rh.R
+#   Rscript chuncheon_rh.R [site year]       default: chuncheon 2024
 
 # R version: 4.2.1
 # Script version: 1.0
@@ -28,7 +28,9 @@ source(file.path(rootDir, "Scripts", "loadScripts.R"))
 
 SOUND <- c("busan_2023","busan_2024","jeonju_2023","jeonju_2024",
            "suwon_2023","suwon_2024","suwon_2025")
-TARGET_SITE <- "chuncheon"; TARGET_YEAR <- 2024
+a <- commandArgs(trailingOnly = TRUE)
+TARGET_SITE <- if (length(a) >= 1) a[1] else "chuncheon"
+TARGET_YEAR <- if (length(a) >= 2) as.integer(a[2]) else 2024
 
 rawOf <- function(key) {
   f <- file.path(rootDir, "Input", "raw_hourly", paste0(key, ".csv"))
@@ -151,7 +153,9 @@ scan <- do.call(rbind, lapply(c(0.001, 0.01, 0.05, 0.1, 0.2, 0.4, 0.6, 0.8), fun
              final_incidence = tail(r$m$inci, 1))
 }))
 print(scan, digits = 3, row.names = FALSE)
-cat("observed at the last assessment: frequency 0.080, incidence 0.983\n")
+cat(sprintf("observed at the last assessment: frequency %.3f, incidence %.3f\n",
+            tail(rEst$ratio$obs[is.finite(rEst$ratio$obs)], 1),
+            tail(rEst$inci$obs[is.finite(rEst$inci$obs)], 1)))
 
 write.csv(data.frame(
   series = c(rep("frequency", nrow(rEst$ratio)), rep("incidence", nrow(rEst$inci))),
@@ -160,10 +164,10 @@ write.csv(data.frame(
   observed = c(rEst$ratio$obs, rEst$inci$obs),
   pred_sensor = c(rSensor$ratio$pred, rSensor$inci$pred),
   pred_estimate = c(rEst$ratio$pred, rEst$inci$pred)),
-  file.path(rootDir, "Output", "chuncheon_2024_rh.csv"), row.names = FALSE)
+  file.path(rootDir, sprintf("Output/%s_%d_rh.csv", TARGET_SITE, TARGET_YEAR)), row.names = FALSE)
 
 # --- figure ------------------------------------------------------------
-png(file.path(rootDir, "Output", "chuncheon_2024_rh.png"),
+png(file.path(rootDir, sprintf("Output/%s_%d_rh.png", TARGET_SITE, TARGET_YEAR)),
     width = 9, height = 4.6, units = "in", res = 220)
 op <- par(mfrow = c(1, 2), mar = c(4.3, 4.5, 3.0, 0.8), mgp = c(2.5, 0.7, 0),
           las = 1, cex = 0.85)
@@ -183,7 +187,9 @@ pan <- function(what, o, ylab, main) {
          lty = c(NA, 2, 1), lwd = c(NA, 2, 2.2),
          col = c("black", "grey55", "#1f6feb"))
 }
-pan("freq", rEst$ratio, "Frequency of the resistant strain", "Chuncheon 2024")
-pan("inci", rEst$inci,  "Disease incidence",                 "Chuncheon 2024")
+ttl <- paste0(toupper(substring(TARGET_SITE, 1, 1)), substring(TARGET_SITE, 2),
+              " ", TARGET_YEAR)
+pan("freq", rEst$ratio, "Frequency of the resistant strain", ttl)
+pan("inci", rEst$inci,  "Disease incidence",                 ttl)
 par(op); dev.off()
-cat("\nwritten: Output/chuncheon_2024_rh.{csv,png} and ", outTmp, "\n")
+cat(sprintf("\nwritten: Output/%s_%d_rh.{csv,png} and %s\n", TARGET_SITE, TARGET_YEAR, outTmp))

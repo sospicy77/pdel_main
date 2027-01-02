@@ -782,3 +782,53 @@ than anywhere else. The site-year stays out of the analysis, and it stays
 out for a reason that has now been tested rather than assumed.
 `Input/hourly_chuncheon_2024_rh.csv` holds the reconstructed weather;
 `buildSiteYear(..., weather_file = )` takes it.
+
+---
+
+## Cheongyang 2024 with leaf wetness estimated from humidity
+
+```
+Rscript chuncheon_rh.R cheongyang 2024
+```
+
+The same reconstruction, run out of curiosity while the proper weather
+record is awaited. It should be read with more caution than Chuncheon's:
+Cheongyang's **humidity is itself suspect**, topping out at 95.5 % across
+a season with 771 mm of rain, so the rule that reproduces the seven sound
+sensors is being applied to a record whose upper end is flattened. The
+estimate gives 32.3 % of hours wet against the sensor's 8.0 %.
+
+θ = 0.350, from the first observed frequency. Three applications, at 808,
+935 and 1058 degree-days, inoculation at 358, season ends 1179.
+
+| dd | date | observed freq | sensor | estimate | observed inci | sensor | estimate |
+|---|---|---|---|---|---|---|---|
+| 808 | 07-16 | 0.350 | 0.350 | 0.353 | 0.109 | 0.014 | 1.000 |
+| 935 | 07-24 | 0.240 | 0.350 | 0.735 | 0.317 | 0.029 | 1.000 |
+| 1058 | 07-31 | 0.304 | 0.350 | 0.876 | 0.846 | 0.034 | 1.000 |
+| 1186 | 08-07 | 0.375 | 0.350 | 0.901 | 0.950 | 0.036 | 1.000 |
+
+**The estimate overshoots as badly as the sensor undershoots.** With the
+sensor record, incidence crawls to 0.036 against an observed 0.950. With
+the estimated wetness it reaches 1.000 before the first assessment, where
+the field stood at 0.109. The observed epidemic took from 0.109 to 0.950
+over 378 degree-days; the simulated one covers the same ground in about
+60. The truth lies between the two wetness records, and neither bounds it
+usefully.
+
+The frequency behaves the same way. Observed, it barely moves: 0.350,
+0.240, 0.304, 0.375 over the season, which on about 25 isolates an
+assessment is a flat line with noise. Simulated on the estimate it runs
+to 0.901. Fitting it is hopeless from either direction, and scanning θ
+does not help — every value from 0.001 to 0.8 gives a final incidence of
+1.000, so the incidence series carries no information about θ once the
+wetness is this generous.
+
+Note also that the three spray dates are themselves the assessment-date
+assumption; Cheongyang has no recorded applications either.
+
+Nothing here changes the decision to keep Cheongyang out. It does narrow
+what a corrected record would have to do: produce an epidemic that
+reaches roughly 0.95 by the end of the season but is still near 0.11 at
+808 degree-days, which is a much slower rise than either the sensor or
+the humidity surrogate implies.
