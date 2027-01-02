@@ -1369,8 +1369,8 @@ python3 -I make_model_input_workbooks.py # writes the two workbooks
 
 * `scatter_model_inputs_2023_2025.xlsx` — README, the eight state
   equations and the driving functions, the state variables and their
-  initial values, one row per site-year, the assessments, the spray
-  dates and every parameter with its source;
+  initial values, one row per site-year, the two observation series, the
+  spray dates and every parameter with its source;
 * `scatter_weather_2023_2025.xlsx` — one sheet per site-year, hourly,
   with a degree-day column;
 * `run_anthracnose_resistance_model.R` — the model in one file, copied
@@ -1407,3 +1407,30 @@ The README of each names the three things a reader has to be told:
 `plants` counts seedlings rather than fruit, Cheongyang and Chuncheon
 2024 carry estimated leaf wetness and assumed spray dates, and Chuncheon
 2024 has no incidence deviations.
+
+
+### samplingDate and readDate are two different surveys
+
+`samplingDate` carries the isolate collections behind `resistantRatio`;
+`readDate` carries the disease readings behind `diseaseIncidence`. They
+are not the same survey and at three site-years they do not even have the
+same length:
+
+| site-year | collections | readings | where they differ |
+|---|---|---|---|
+| Suwon 2024 | 5 | 6 | a reading on 07-13 with no collection |
+| Cheongyang 2024 | 4 | 5 | a reading on 07-13 with no collection |
+| Chuncheon 2024 | 5 | 5 | the last reading is 08-08, the collection 08-07 |
+| the other six | equal | equal | `readDate` absent at four; the sampling dates are then used for both |
+
+Only `samplingDate` is needed to run the model: it fixes the degree-day
+the run stops at. `readDate` is needed only to put the observed incidence
+on the right degree-day when scoring.
+
+The first export of these workbooks put both series in one sheet, indexed
+by row, which lined up Cheongyang's collection of 07-16 with a reading
+from 07-13 and left out the reading the incidence scatter actually pairs
+on. They are now two sheets, `resistant_ratio` and `disease_incidence`,
+each with its own dates, degree-days and length. The scatter figures were
+never affected: `incidence_allsites.R` has always looked the reading up
+by date rather than by position.

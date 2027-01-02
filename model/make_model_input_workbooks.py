@@ -123,7 +123,10 @@ readme(wb, [
  "  site_years        one row per site-year: where the pair was taken, what the",
  "                    model was given, and the observed and simulated values",
  "                    that became the points on the two scatters.",
- "  assessments       the field observations, one row per assessment.",
+ "  resistant_ratio   the isolate collections: one row per collection, with",
+ "                    the date it was made on and the frequency assayed.",
+ "  disease_incidence the disease readings: one row per reading, with the",
+ "                    date it was read on and the incidence recorded.",
  "  spray_dates       the fungicide applications the run reaches.",
  "  model_parameters  every parameter the runs used, with its source.",
  "",
@@ -182,6 +185,16 @@ readme(wb, [
  "  sprays            Cheongyang and Chuncheon 2024 have no spray record. Their",
  "                    assessment dates are taken as spray dates, the last",
  "                    excepted. Every other site-year carries real dates.",
+ "  two surveys       The isolate collections and the disease readings are",
+ "                    separate surveys on separate dates, and are in separate",
+ "                    sheets for that reason. Do not line them up by row",
+ "                    number: Suwon 2024 has five collections and six",
+ "                    readings, Cheongyang 2024 four and five, and at",
+ "                    Chuncheon 2024 the last reading is a day after the last",
+ "                    collection. Each sheet carries its own dates and",
+ "                    degree-days. The run ends on the collection date of the",
+ "                    pair, and the incidence reading that pairs with it is",
+ "                    the one on that same date.",
  "  deviations        Chuncheon 2024 has no incidence standard deviation: the",
  "                    values in the source file repeated its incidences digit",
  "                    for digit and were removed. Empty means unknown here,",
@@ -193,9 +206,11 @@ readme(wb, [
 sheet(wb, "model_structure", EQUATIONS, [5, 78, 66])
 sheet(wb, "state_variables", rows("state_variables.csv"), [7, 8, 44, 15, 14])
 sheet(wb, "site_years", rows("site_years.csv"),
-      [12, 7, 17, 17, 15, 17, 13, 18, 16, 8, 17, 9, 22, 14, 14, 14, 14])
-sheet(wb, "assessments", rows("assessments.csv"),
-      [12, 7, 11, 14, 12, 12, 16, 19, 18, 21])
+      [12, 7, 17, 17, 15, 13, 18, 18, 22, 8, 17, 9, 22, 14, 14, 14, 14])
+sheet(wb, "resistant_ratio", rows("resistant_ratio.csv"),
+      [12, 7, 11, 14, 12, 16, 19])
+sheet(wb, "disease_incidence", rows("disease_incidence.csv"),
+      [12, 7, 11, 13, 12, 18, 21])
 sheet(wb, "spray_dates", rows("spray_dates.csv"),
       [12, 7, 12, 12, 12, 15, 18, 10])
 sheet(wb, "model_parameters", rows("model_parameters.csv"), [30, 11, 16, 16, 42])

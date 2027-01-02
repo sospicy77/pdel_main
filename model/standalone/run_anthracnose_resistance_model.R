@@ -289,7 +289,8 @@ main <- function() {
 
   sy     <- readSheet(INPUTS, "site_years")
   sprays <- readSheet(INPUTS, "spray_dates")
-  obs    <- readSheet(INPUTS, "assessments")
+  obs_r  <- readSheet(INPUTS, "resistant_ratio")
+  obs_i  <- readSheet(INPUTS, "disease_incidence")
   ptab   <- readSheet(INPUTS, "model_parameters")
 
   pars <- list(
@@ -385,7 +386,8 @@ main <- function() {
 
   cat("\nwritten: model_run_results.csv, model_run_timeseries.csv,",
       "model_run_scatter.png\n\n")
-  invisible(list(results = res, series = series, pars = pars, obs = obs))
+  invisible(list(results = res, series = series, pars = pars,
+                 obs_ratio = obs_r, obs_incidence = obs_i))
 }
 
 # ============================================================================

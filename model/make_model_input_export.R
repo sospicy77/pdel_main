@@ -30,7 +30,7 @@ ip <- read.csv(file.path(rootDir, "Output", "incidence_allsites_paired.csv"),
 
 siteyears <- rp[order(rp$year, rp$site), c("site", "year", "site_year")]
 
-sy <- obsv <- spr <- NULL
+sy <- ratio_obs <- inci_obs <- spr <- NULL
 
 for (i in seq_len(nrow(siteyears))) {
   site <- siteyears$site[i]; year <- siteyears$year[i]
@@ -53,10 +53,10 @@ for (i in seq_len(nrow(siteyears))) {
     site = site, year = year, site_year = key,
     inoculation_date   = as.character(o$t_ai),
     inoculation_dd     = b$l_input$t_ai,
-    paired_assessment  = keep_r,
     paired_date        = as.character(b$obs$sampling[keep_r]),
     paired_degree_days = dd_end,
-    assessments_kept   = keep_r,
+    ratio_assessments     = keep_r,
+    incidence_assessments = if (nrow(ir)) ir$paired_assessment else NA_integer_,
     plants             = o$nFruit[1],
     area_ai_cm2_plant  = round(b$l_input$area_ai, 4),
     theta              = theta,
@@ -67,20 +67,38 @@ for (i in seq_len(nrow(siteyears))) {
     sim_incidence      = if (nrow(ir)) round(ir$simulated, 4) else NA_real_,
     stringsAsFactors = FALSE))
 
-  # ---- assessments kept -------------------------------------------------
-  nn <- keep_r
+  # ---- the two observation series ---------------------------------------
+  # They are separate surveys on separate dates. samplingDate carries the
+  # isolate collections behind resistantRatio; readDate carries the disease
+  # readings behind diseaseIncidence. At Suwon and Cheongyang 2024 the
+  # incidence series has one reading more than the frequency series has
+  # collections, so the two must never be lined up by position.
   gv <- function(v, k) if (is.null(v) || length(v) < k) NA else v[k]
-  for (k in seq_len(nn)) {
-    obsv <- rbind(obsv, data.frame(
+
+  for (k in seq_len(keep_r))
+    ratio_obs <- rbind(ratio_obs, data.frame(
       site = site, year = year, assessment = k,
-      sampling_date = as.character(gv(o$sampling, k)),
-      read_date     = as.character(gv(o$read, k)),
-      degree_days   = round(gv(b$dd_sampling, k)),
-      resistant_ratio    = gv(o$ratio, k),
+      sampling_date   = as.character(gv(o$sampling, k)),
+      degree_days     = round(gv(b$dd_sampling, k)),
+      resistant_ratio = gv(o$ratio, k),
       resistant_ratio_sd = gv(o$ratio_sd, k),
-      disease_incidence    = gv(o$inci, k),
-      disease_incidence_sd = gv(o$inci_sd, k),
       stringsAsFactors = FALSE))
+
+  keep_i <- if (nrow(ir)) ir$paired_assessment else NA_integer_
+  if (!is.na(keep_i)) {
+    dd_r <- if (is.null(o$read)) b$dd_sampling else
+            vapply(o$read, function(d)
+                   as.numeric(dateToDegreeDay(d, "median", b$thermal_risk)),
+                   numeric(1))
+    rdate <- if (is.null(o$read)) o$sampling else o$read
+    for (k in seq_len(keep_i))
+      inci_obs <- rbind(inci_obs, data.frame(
+        site = site, year = year, assessment = k,
+        reading_date = as.character(gv(rdate, k)),
+        degree_days  = round(gv(dd_r, k)),
+        disease_incidence    = gv(o$inci, k),
+        disease_incidence_sd = gv(o$inci_sd, k),
+        stringsAsFactors = FALSE))
   }
 
   # ---- sprays the run reaches -------------------------------------------
@@ -117,13 +135,15 @@ for (i in seq_len(nrow(siteyears))) {
                                "temp", "lwet", "degree_days")]
   write.csv(w, file.path(OUT, sprintf("weather_%s_%d.csv", site, year)),
             row.names = FALSE)
-  cat(sprintf("%-16s pair #%d at %4d dd  | %d assessments, %d sprays, %d weather hours\n",
-              key, keep_r, dd_end, nn,
+  cat(sprintf("%-16s pair #%d at %4d dd  | %d ratio, %s incidence, %d sprays, %d weather hours\n",
+              key, keep_r, dd_end, keep_r,
+              if (nrow(ir)) as.character(ir$paired_assessment) else "no",
               sum(spr$site == site & spr$year == year), nrow(w)))
 }
 
 write.csv(sy,   file.path(OUT, "site_years.csv"),  row.names = FALSE)
-write.csv(obsv, file.path(OUT, "assessments.csv"), row.names = FALSE)
+write.csv(ratio_obs, file.path(OUT, "resistant_ratio.csv"),   row.names = FALSE)
+write.csv(inci_obs,  file.path(OUT, "disease_incidence.csv"), row.names = FALSE)
 write.csv(spr,  file.path(OUT, "spray_dates.csv"), row.names = FALSE)
 
 # ---- parameters ---------------------------------------------------------
