@@ -1293,3 +1293,34 @@ So the inoculation term is a strong candidate at Cheongyang and a
 partial one at Chuncheon, in opposite directions, which is the same
 pattern the weather showed. Both site-years stay out until the plant
 counts and the inoculated area are checked against the field records.
+
+---
+
+## Chuncheon 2024 carries no incidence standard deviation
+
+The five `standardDeviation_Inci` values for Chuncheon 2024 were a copy
+of its incidence values, digit for digit:
+
+```
+diseaseIncidence,2024,chuncheon,0.063703887,0.033333333,0.2875,0.958333333,0.983333333
+standardDeviation_Inci,2024,chuncheon,0.063703887,0.033333333,0.2875,0.958333333,0.983333333
+```
+
+That is how they arrived in the first upload of `obs_freq_inci.csv`,
+and Chuncheon is the only site-year in that file where the two rows
+agree: at Cheongyang the deviations are 0.113, 0.260, 0.129, 0.077,
+0.049 against incidences of 0.109, 0.317, 0.846, 0.950, 0.979, and
+every other site-year is likewise distinct.
+
+Plotted, it drew whiskers from zero to twice the value, so the last two
+assessments spanned the whole panel. The rows have been **removed** from
+`obs_total_info.csv` rather than left in place: `fit_len()` fills the
+column with NA, and the plotting guard `any(is.finite(sd))` then skips
+the whiskers. Nothing else changes, because the deviations are used only
+for drawing; calibration, validation and every goodness-of-fit figure
+read the means alone and weight them equally.
+
+The workbook has no block-level incidence for Chuncheon or Cheongyang
+in `incidence_구역별`, only for Suwon and Jeonju 2024, so the real
+deviations cannot be recovered here. If the per-replicate records turn
+up, put them back.
