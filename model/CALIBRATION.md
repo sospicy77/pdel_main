@@ -1506,6 +1506,11 @@ v4 workbook does hold their deviations — 15.3514386, 7.4255565, 16.7696816,
 recomputing from the replicates yields, so they are the raw-derived values
 rather than a separate estimate.
 
-Adopting them means shifting them one place, as the means were shifted when
-the dates were corrected, which leaves the first assessment without one and
-drops the last. Not done: the call is the project's, not this script's.
+**Decided: Suwon 2025 carries no incidence deviation.** The v4 values were
+not adopted. The season was read without replication, so there is no spread
+to report, and the v4 figures belong to a three-group design that was
+withdrawn. All twelve of the site-year's deviation rows, frequency and
+incidence alike, stay `NA`, and its panels are drawn without whiskers.
+
+The recomputation above is kept as the record of where the v4 numbers came
+from and of what the blanks in the source mean, not as a value to restore.
