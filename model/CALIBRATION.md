@@ -832,3 +832,85 @@ what a corrected record would have to do: produce an epidemic that
 reaches roughly 0.95 by the end of the season but is still near 0.11 at
 808 degree-days, which is a much slower rise than either the sensor or
 the humidity surrogate implies.
+
+---
+
+## Cheongyang and Chuncheon 2024 on a nearby station's record
+
+```
+python3 -I make_proxy_weather.py <Y25O011.xlsx> <Y25O004.xlsx>
+Rscript proxy_compare.R
+```
+
+Two proxy station records were supplied, `Y25O011` and `Y25O004`, each
+carrying `data_dt_str`, `ta`, `hm` and `rn_60m` and **no leaf wetness**.
+Which station belongs to which site was settled from the data rather than
+the file names: hourly temperature correlates 0.973 between Y25O011 and
+Cheongyang and 0.956 between Y25O004 and Chuncheon, and less well with
+every other pairing. Each file was trimmed to the window its on-site
+record covers, so degree-days still start where they did, and wetness was
+estimated from it with the same rule, RH ≥ 90 % or raining.
+
+| site | record | mean temp | rain mm | rain h | max RH | h RH≥95 | wet % sensor | wet % estimated |
+|---|---|---|---|---|---|---|---|---|
+| Cheongyang | on-site | 23.7 | 771 | 312 | **95.5** | **37** | 8.0 | 32.3 |
+| Cheongyang | proxy | 22.7 | 711 | 183 | **99.6** | **597** | — | 43.2 |
+| Chuncheon | on-site | 23.3 | 717 | 215 | 100.0 | 464 | 5.3 | 38.4 |
+| Chuncheon | proxy | 22.8 | 616 | 171 | 98.2 | 295 | — | 30.9 |
+
+**The proxy confirms the reading of the two humidity records.** At
+Cheongyang the nearby station spent 597 hours at or above 95 % while the
+on-site sensor managed 37 and never passed 95.5 %, which is the cap
+suspected earlier. At Chuncheon the two humidity records agree to within
+the difference two stations would be expected to show, 295 hours against
+464, so Chuncheon's humidity was sound and only its wetness sensor was
+not. Both proxies record less rain over fewer hours, as an off-site gauge
+would, and run about half a degree to a degree cooler.
+
+**Neither site is rescued.** Predictions below are read at each record's
+own degree-day scale; the dd column is the on-site one, for reference.
+
+Cheongyang:
+
+| dd | observed freq | sensor | on-site RH | proxy | observed inci | sensor | on-site RH | proxy |
+|---|---|---|---|---|---|---|---|---|
+| 808 | 0.350 | 0.350 | 0.353 | 0.354 | 0.109 | 0.014 | 1.000 | 0.852 |
+| 935 | 0.240 | 0.350 | 0.735 | 0.801 | 0.317 | 0.029 | 1.000 | 1.000 |
+| 1058 | 0.304 | 0.350 | 0.876 | 0.938 | 0.846 | 0.034 | 1.000 | 1.000 |
+| 1186 | 0.375 | 0.350 | 0.901 | 0.958 | 0.950 | 0.036 | 1.000 | 1.000 |
+
+Chuncheon:
+
+| dd | observed freq | sensor | on-site RH | proxy | observed inci | sensor | on-site RH | proxy |
+|---|---|---|---|---|---|---|---|---|
+| 738 | 0.000 | 0.001 | 0.001 | 0.001 | 0.064 | 0.000 | 0.035 | 0.021 |
+| 786 | 0.083 | 0.001 | 0.001 | 0.001 | 0.033 | 0.000 | 0.077 | 0.046 |
+| 902 | 0.240 | 0.004 | 0.021 | 0.020 | 0.288 | 0.000 | 0.156 | 0.095 |
+| 1022 | 0.182 | 0.004 | 0.150 | 0.124 | 0.958 | 0.000 | 0.221 | 0.133 |
+| 1146 | 0.080 | 0.004 | 0.433 | 0.381 | 0.983 | 0.000 | 0.296 | 0.174 |
+
+Cheongyang still saturates long before the field did: incidence 0.852 at
+the first assessment, where the field stood at 0.109, and 1.000 from the
+second on. The proxy is wetter than the on-site humidity, 43.2 % against
+32.3 %, so it arrives at the ceiling sooner still. Chuncheon still runs
+far too slow: 0.174 against an observed 0.983, and slightly worse than
+the on-site humidity gave, because the proxy is the drier of the two.
+
+| site | series | record | *R*² | CCC | RMSE |
+|---|---|---|---|---|---|
+| Cheongyang | incidence | sensor | 0.833 | 0.014 | 0.630 |
+| Cheongyang | incidence | on-site RH | 0.535 | 0.000 | 0.567 |
+| Cheongyang | incidence | proxy | 0.535 | 0.112 | 0.511 |
+| Chuncheon | incidence | sensor | 0.738 | 0.000005 | 0.628 |
+| Chuncheon | incidence | on-site RH | 0.880 | 0.265 | 0.455 |
+| Chuncheon | incidence | proxy | 0.883 | 0.139 | 0.524 |
+
+The frequency series is not improved at either site by either substitute.
+
+**What this settles and what it does not.** It settles that Cheongyang's
+on-site humidity is capped and its wetness sensor under-reports, and that
+Chuncheon's humidity is sound while its wetness sensor under-reports. It
+does not make either site-year usable: Cheongyang's epidemic is too fast
+for any of the three records and Chuncheon's too slow for all three, and
+the gap is not in the same direction at the two sites, so a single
+missing factor in the weather does not explain both. Both stay out.
