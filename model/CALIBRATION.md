@@ -556,27 +556,33 @@ simulated; cheongyangR, jeonjuR and suwonR 2024 are the resistant-cultivar
 plots and the model does not apply to them. No incidence was assessed in
 2023.
 
-The truncation rule removed nothing here. Observed incidence rose
-monotonically at every site-year, so the date of the maximum is the last
-assessment and the two rules coincide. The rule is kept all the same.
+**The pair is taken on the resistant-strain pairing date**, read from
+`Output/resistance_allsites_paired.csv`, so the two scatters describe the
+same moment of the same season; `resistance_allsites.R` has to be run
+first. That date is the one of the highest observed *frequency*, which is
+not in general the date of the highest observed *incidence*. It matters at
+Chuncheon 2024, where the frequency peaked three weeks before the end of
+the season and incidence was still 0.29 rather than the 0.98 it reached
+later. At Cheongyang the two dates coincide. The four full-season
+site-years are paired at their last assessment as before.
 
 | site-year | pair | dd | observed | simulated |
 |---|---|---|---|---|
 | busan_2024 | #5 | 1213 | 0.947 | 1.000 |
 | cheongyang_2024 | #5 | 1186 | 0.979 | 0.036 |
-| chuncheon_2024 | #5 | 1146 | 0.983 | 0.000 |
+| chuncheon_2024 | #3 | 902 | 0.287 | 0.000 |
 | jeonju_2024 | #5 | 1182 | 0.960 | 0.989 |
 | suwon_2024 | #6 | 1128 | 0.978 | 1.000 |
 | suwon_2025 | #6 | 1566 | 0.177 | 0.133 |
 
-*n* = 6, *R*² 0.119, CCC 0.237, RMSE 0.557. Without Cheongyang and
+*n* = 6, *R*² 0.444, CCC 0.573, RMSE 0.404. Without Cheongyang and
 Chuncheon: *n* = 4, *R*² 0.999, CCC 0.994, RMSE 0.039.
 
 **Two points carry the whole-set statistics.** Cheongyang and Chuncheon
 2024 report leaf wetness for 8 % and 5 % of hours against 28-36 %
 everywhere else. Infection risk accrues only in wet hours, so their
 epidemics barely start and the model puts incidence at 0.04 and 0.000
-against an observed 0.98. Nothing about the incidence submodel is being
+against an observed 0.98 and 0.29. Nothing about the incidence submodel is being
 tested at those two sites; their weather record is. Both figures are
 reported, and the figure carries both.
 

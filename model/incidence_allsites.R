@@ -15,11 +15,12 @@
 # WHERE THE PAIR IS TAKEN
 #   For the four site-years whose whole season is trusted (Suwon, Jeonju and
 #   Busan 2024, Suwon 2025) the pair is the last assessment. For every other
-#   site-year the model is run only as far as the date of the HIGHEST
-#   observed incidence and the pair is taken there. Observed incidence rose
-#   monotonically everywhere, so the two rules happen to coincide at every
-#   site-year; the rule is kept all the same, to match the treatment of the
-#   resistant-strain frequency.
+#   site-year the pair is taken on the DATE THE RESISTANT-STRAIN PAIR WAS
+#   TAKEN ON, read from Output/resistance_allsites_paired.csv, so that the
+#   two scatters describe the same moment of the same season. That date is
+#   the one of the highest observed frequency, which is not in general the
+#   date of the highest observed incidence: at Chuncheon 2024 it is three
+#   weeks earlier. Run resistance_allsites.R first.
 
 # WHAT IS LEFT OUT, AND WHY
 #   cheongyangR, jeonjuR and suwonR 2024 are the resistant-CULTIVAR plots.
@@ -42,6 +43,11 @@ fitted_theta <- readRDS(fitFile)$best$pars$theta
 FULL_SEASON <- c("suwon_2024", "jeonju_2024", "busan_2024", "suwon_2025")
 EXCLUDE     <- c("cheongyangR", "jeonjuR", "suwonR")   # resistant cultivar
 
+ratioFile <- file.path(rootDir, "Output", "resistance_allsites_paired.csv")
+if (!file.exists(ratioFile)) stop("run resistance_allsites.R first: ", ratioFile)
+ratioPair <- read.csv(ratioFile, stringsAsFactors = FALSE)
+ratioDate <- setNames(ratioPair$paired_date, ratioPair$site_year)
+
 prepareAllWeather(rootDir)
 
 tab  <- read.csv(file.path(rootDir, "Input", "obs_total_info.csv"),
@@ -55,6 +61,20 @@ pick <- function(site, year, what) {
   r[order(num(r$num)), "value"]
 }
 
+# Which assessment is the pair taken at? The last one for a full season,
+# otherwise the one falling on the resistant-strain pairing date.
+pairIndex <- function(key, obsv, dts) {
+  if (key %in% FULL_SEASON) return(max(which(is.finite(obsv))))
+  d <- ratioDate[[key]]
+  if (is.null(d) || is.na(d))
+    stop(key, " has no resistant-strain pair to synchronise with")
+  j <- which(as.character(dts) == d & is.finite(obsv))
+  if (!length(j))
+    stop(key, ": no incidence assessment on ", d,
+         ", the date the resistant-strain pair was taken on")
+  max(j)
+}
+
 runOne <- function(site, year, rule) {
   key <- paste(site, year, sep = "_")
   o <- try(loadObservations(rootDir, site, year), silent = TRUE)
@@ -63,8 +83,7 @@ runOne <- function(site, year, rule) {
   n    <- min(length(o$inci), length(dts))
   obsv <- o$inci[seq_len(n)]; dts <- dts[seq_len(n)]
 
-  j <- if (rule == "last assessment") max(which(is.finite(obsv))) else
-       which.max(replace(obsv, !is.finite(obsv), -Inf))
+  j <- pairIndex(key, obsv, dts)
 
   # real reading dates where they can be used; Chuncheon 2024's last one
   # falls past the end of its own weather record, so fall back there
@@ -110,9 +129,11 @@ for (i in seq_len(nrow(have))) {
   dts  <- if (length(rd) >= length(inc)) rd[seq_len(length(inc))] else
           c(rd, rep(NA, length(inc) - length(rd)))
 
-  rule <- if (key %in% FULL_SEASON) "last assessment" else "maximum observed"
-  keep <- if (rule == "last assessment") max(which(is.finite(inc))) else
-          which.max(replace(inc, !is.finite(inc), -Inf))
+  rule <- if (key %in% FULL_SEASON) "last assessment" else
+          "resistant-strain pairing date"
+  keep <- if (site %in% EXCLUDE) max(which(is.finite(inc))) else
+          tryCatch(pairIndex(key, inc, dts), error = function(e) NA_integer_)
+  if (is.na(keep)) keep <- max(which(is.finite(inc)))
 
   # the observation list stops at the assessment the site-year is paired at
   allobs <- rbind(allobs, data.frame(

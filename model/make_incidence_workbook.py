@@ -51,13 +51,15 @@ put(ws, [["item", "description"]] + [
            "Suwon 2024 and Jeonju 2024. rho_base 0.1435, kappa 44.81, p 2.443, "
            "beta 0.11 and half-life 75 held fixed."],
  ["pairing rule", "Suwon, Jeonju and Busan 2024 and Suwon 2025 are paired at the last "
-                  "assessment. Every other site-year is run only as far as the date of its "
-                  "HIGHEST observed incidence and paired there. Observed incidence rose "
-                  "monotonically everywhere, so the two rules happen to coincide at every "
-                  "site-year and nothing was dropped; the rule is kept to match the "
-                  "treatment of the resistant-strain frequency."],
- ["observations sheet", "Each site-year stops at the assessment it is paired at. Anything "
-                        "after the maximum would have been removed; there was none."],
+                  "assessment. Every other site-year is paired on the date its "
+                  "RESISTANT-STRAIN pair was taken on, read from "
+                  "Output/resistance_allsites_paired.csv, so the two scatters describe the "
+                  "same moment of the same season. That date is the one of the highest "
+                  "observed frequency, which is not in general the date of the highest "
+                  "observed incidence: at Chuncheon 2024 it is three weeks earlier, and "
+                  "incidence there was still 0.29 rather than the 0.98 it reached later."],
+ ["observations sheet", "Each site-year stops at the assessment it is paired at, so "
+                        "Chuncheon 2024 ends at its third."],
  ["not simulated", "cheongyangR, jeonjuR and suwonR 2024 are the resistant-CULTIVAR plots. "
                    "The growth curve, the inoculated area, rho and the incidence link were "
                    "estimated on the susceptible cultivar, so the model does not apply to "
