@@ -593,3 +593,49 @@ reaches full infection when the field nearly did. Only Suwon 2025, at
 0.133 against 0.177, tests the link away from its ceiling. An *R*² of
 0.999 over four points, three of them at the top and one near the bottom,
 should not be read as four independent confirmations.
+
+---
+
+## Dose and application-number scenarios
+
+```
+Rscript scenarios.R            # or: Rscript scenarios.R <site> <year>
+```
+
+writes `Output/scenarios_suwon_2024.png` (Fig. 8),
+`Output/scenarios_suwon_2024_theta0.01.png` and three CSVs. Every
+parameter is at its calibrated value; the spray schedule, the inoculation
+date and the weather are Suwon 2024's own. The eight-application schedule
+spreads eight sprays evenly in degree-days between the first and the last
+of the four recorded dates.
+
+| scenario | θ = 0.156: freq | inci | dd to half | θ = 0.01: freq | inci |
+|---|---|---|---|---|---|
+| no fungicide | 0.156 | 1.000 | 771 | 0.010 | 1.000 |
+| 0.5× (25 µg/mL) | 0.834 | 1.000 | 825 | 0.222 | 0.800 |
+| 1× (50 µg/mL) | 0.915 | 1.000 | 844 | 0.382 | 0.532 |
+| 2× (100 µg/mL) | 0.931 | 1.000 | 851 | 0.439 | 0.464 |
+| 4× (200 µg/mL) | 0.932 | 1.000 | 851 | 0.444 | 0.459 |
+| 2 sprays, early+middle | 0.746 | 1.000 | 829 | 0.142 | 0.911 |
+| 2 sprays, middle+late | 0.736 | 1.000 | 772 | 0.137 | 0.997 |
+| 4 sprays, as applied | 0.915 | 1.000 | 844 | 0.382 | 0.532 |
+| 8 sprays | 0.931 | 1.000 | 850 | 0.440 | 0.464 |
+
+**The starting frequency decides whether the programme is worth running.**
+At the calibrated θ = 0.156, incidence reaches 1.000 in every scenario
+including the untreated one; the heaviest programme buys 80 degree-days,
+about six days, to half incidence while taking the resistant fraction from
+0.156 to 0.932. From θ = 0.01 the same programme halves incidence. The
+fungicide is not weaker in the first case; the population it is applied to
+is.
+
+Dose saturates sharply. Going from 0.5× to 1× adds 0.08 to the final
+resistant fraction; quadrupling beyond that adds 0.017 and nothing to
+control. That is Eqn (11) once α is already near zero for the sensitive
+strain, and it matches the flat β profile of Section 3.2.2.
+
+The two two-application schedules end at nearly the same resistant
+fraction, 0.746 and 0.736, but not at the same disease: the early pair
+delays half incidence by 58 degree-days, the late pair by one. Timing
+moves disease without moving selection much, which is the one lever in
+these scenarios that does not trade one against the other.
