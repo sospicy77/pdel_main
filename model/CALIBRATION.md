@@ -729,11 +729,11 @@ applied here.
 
 Two other corrections came with the same workbook. **Cheongyang's first
 resistant-strain assessment became 0** where it had been 0.350, which
-drops θ to its 0.001 floor. And **Chuncheon's first application moved
-from 2024-07-13 to 2024-07-09**, on the grounds that the schedule ran at
-about seven-day intervals and 07-13 left a three-day gap; its assessment
-dates are unchanged, so the first spray now precedes the first
-assessment, at 676 degree-days against 738.
+drops θ to its 0.001 floor. And **Chuncheon's first assessment and first
+application both moved from 2024-07-13 to 2024-07-09**, on the grounds
+that the schedule ran at about seven-day intervals and 07-13 left a
+three-day gap. The first pair therefore now sits at 676 degree-days
+rather than 738.
 
 | site-year | hours | wet hours | % |
 |---|---|---|---|
@@ -758,7 +758,7 @@ Chuncheon, θ = 0.001, inoculation 350 dd, sprays at 676, 786, 902 and
 
 | dd | observed freq | simulated | observed inci | simulated |
 |---|---|---|---|---|
-| 738 | 0.000 | 0.002 | 0.064 | 0.022 |
+| 676 | 0.000 | 0.001 | 0.064 | 0.006 |
 | 786 | 0.083 | 0.002 | 0.033 | 0.034 |
 | 902 | 0.240 | 0.047 | 0.288 | 0.057 |
 | 1022 | 0.182 | 0.279 | 0.958 | 0.090 |
@@ -768,8 +768,8 @@ Chuncheon, θ = 0.001, inoculation 350 dd, sprays at 676, 786, 902 and
 |---|---|---|---|---|
 | Cheongyang | frequency | 0.541 | 0.162 | 0.221 |
 | Cheongyang | incidence | undefined | 0.000 | 0.567 |
-| Chuncheon | frequency | 0.00000002 | 0.0001 | 0.269 |
-| Chuncheon | incidence | 0.837 | 0.104 | 0.549 |
+| Chuncheon | frequency | 0.000002 | 0.0007 | 0.269 |
+| Chuncheon | incidence | 0.824 | 0.111 | 0.549 |
 
 Cheongyang's incidence *R*² is undefined because the prediction is the
 constant 1.000 at all four assessments, so the regression has nothing to
