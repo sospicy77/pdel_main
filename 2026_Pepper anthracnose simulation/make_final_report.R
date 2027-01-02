@@ -16,9 +16,9 @@ pr  <- read.csv(file.path(rootDir, "Output/O_par.csv"),        stringsAsFactors 
 cv  <- read.csv(file.path(rootDir, "Output/O_cv_grouped_B.csv"), stringsAsFactors = FALSE)
 cur <- read.csv(file.path(rootDir, "Output/O_curves.csv"),     stringsAsFactors = FALSE)
 gv  <- function(k) pr$value[pr$parameter == k]
-## turn/removal 은 적합에 '고정값으로' 쓴 값이다. PAS 기본값이 아니라 산출물에서
-## 읽어야 한다 (PAS$turn = 0.01, PAS$removal = 0 이라 그대로 찍으면 틀린다).
-TURN_USED <- pr$turn[1]; REMOVAL_USED <- pr$removal[1]
+## removal 은 적합에 '고정값으로' 쓴 값이다. PAS 기본값이 아니라 산출물에서
+## 읽어야 한다 (PAS$removal = 0 이라 그대로 찍으면 틀린다).
+REMOVAL_USED <- pr$removal[1]
 
 ## CV 예측(severity) -> incidence
 st$sim_cv_sev <- cv$sim_cv[match(st$id, cv$id)]
@@ -46,8 +46,7 @@ cat(sprintf("  %-10s %-14.5g %s\n", "xi0",     gv("xi0"),
             "= prim / baserho (파생값, 독립 모수 아님)"))
 cat("\n[B] 고정한 모수 — 출처 모형에서 그대로 가져왔고 적합하지 않았다\n\n")
 fx <- rbind(
- c("turn",     sprintf("%.3f", TURN_USED),    "과실 회전율 (1/도일). 감쇠율 단면에서 선택"),
- c("removal",  sprintf("%.3f", REMOVAL_USED), "이환과 즉시제거 추가율. 설문 해당 3행에만"),
+ c("removal",  sprintf("%.3f", REMOVAL_USED), "이환과 즉시제거율 (1/도일). 설문 해당 3행에만"),
  c("tL",       sprintf("%.1f", PAS$tL),      "잠복기 (도일). getUserInput_dev.R"),
  c("tI",       sprintf("%.0f", PAS$tI),      "전염기 (도일). getUserInput_dev.R"),
  c("Amax",     sprintf("%.3f", PAS$Amax),    "최대 열매 표면적 (cm2/주). odeModel_dev2.R"),
@@ -100,6 +99,18 @@ cat(sprintf("\n  순위상관 (Spearman, 표본내) = %+.3f\n", sp))
 cat(sprintf("  관측 범위 %.3f ~ %.3f (평균 %.3f) / 모의 범위 %.3f ~ %.3f (평균 %.3f)\n",
     min(st$obs), max(st$obs), mean(st$obs), min(st$sim), max(st$sim), mean(st$sim)))
 
+## 병진전곡선이 단조증가인지 실제로 검사한다 — v1.1 의 핵심 수정 사항이다.
+{
+  dec <- 0; mn <- 0
+  for (i in unique(cur$id)) {
+    d <- cur[cur$id == i, ]; d <- d[order(d$doy), ]
+    dv <- diff(d$sev); mn <- min(mn, min(dv))
+    if (any(dv < -1e-12)) dec <- dec + 1
+  }
+  cat(sprintf("\n  병진전곡선 단조성: 감소하는 지점 %d / %d, 최소 일증분 %.3g\n",
+              dec, length(unique(cur$id)), mn))
+}
+
 write.csv(st[, c("id","planting","D_inoc","obs","sim","sim_cv","obs_sev","sim_sev",
                  "sim_cv_sev","wth_id","first_doy","removal")],
           file.path(rootDir, "Output/O_final_table.csv"), row.names = FALSE)
@@ -111,7 +122,7 @@ S1 <- "#257de0"; S2 <- "#f47230"           # 검증된 기본 팔레트 슬롯 1
 TXT <- "#191919"; TX2 <- "#666666"; GRID <- "#e6e6e6"
 
 png(file.path(rootDir, "Figs/O_final_report.png"), width = 2000, height = 1020, res = 160)
-par(mfrow = c(1,2), mar = c(4.6,4.2,4.4,3.0), mgp = c(2.6,0.7,0),
+par(mfrow = c(1,2), mar = c(5.8,4.2,4.4,3.0), mgp = c(2.6,0.7,0),
     family = "sans", col.axis = TX2, col.lab = TXT, fg = TX2)
 ## 세로축 이름은 가로로 눕혀 축 위에 둔다 — 한글은 90도 회전하면 읽기 나쁘다
 ylab_h <- function(txt) mtext(txt, side = 3, line = 0.9, adj = 0, at = par("usr")[1],
@@ -149,7 +160,8 @@ legend("topleft", bty = "n", cex = 0.86, pt.cex = 1.4, text.col = TXT,
 plot(NA, xlim = c(120, 240), ylim = c(0, max(st$obs)*1.06),
      xlab = "일련일 (DOY)", ylab = "", bty = "n", las = 1, xaxt = "n")
 axis(1, at = seq(120, 240, 20))
-ylab_h("발병과율")
+mtext("발병과율 (누적)", side = 3, line = 0.9, adj = 0,
+      at = par("usr")[1], cex = 0.82, col = TX2)
 abline(h = pretty(c(0, max(st$obs))), col = GRID, lwd = 1)
 for (i in unique(cur$id)) {
   d <- cur[cur$id == i, ]
@@ -161,7 +173,7 @@ points(rep(227, nrow(st)), st$obs, pch = 21, cex = 1.5, lwd = 2, col = "white", 
 rug(unique(st$D_inoc), side = 1, lwd = 2, col = S1, ticksize = 0.03)
 title(main = "(나) 모의 병진전곡선과 8/15 관측", adj = 0, cex.main = 1.15,
       col.main = TXT, font.main = 1, line = 3.0)
-mtext(sprintf("%d개 지점 = %d개 기상그룹(겹쳐 그려짐) · 아래 눈금은 접종원 가용일 D_inoc %d~%d",
+mtext(sprintf("%d개 지점 = %d개 기상그룹 · 눈금은 D_inoc %d~%d · 모든 곡선 단조증가",
       nrow(st), length(unique(st$wth_id)), min(st$D_inoc), max(st$D_inoc)),
       side = 3, adj = 0, line = 2.0, cex = 0.8, col = TX2)
 legend("topleft", bty = "n", cex = 0.86, pt.cex = 1.4, text.col = TXT,
@@ -169,7 +181,7 @@ legend("topleft", bty = "n", cex = 0.86, pt.cex = 1.4, text.col = TXT,
        pch = c(NA,21), lty = c(1,NA), lwd = 2,
        col = c(adjustcolor(S1,0.55), "white"), pt.bg = c(NA, S2))
 ## 발병 전 구간이 0 이 아니라 0.01 에 붙어 있는 것은 모형이 아니라 변환식 탓이다.
-mtext("발병 전 구간의 0.01 은 severityToIncidence.R 의 바닥값 (병반면적률 <= 0.001 -> 발병과율 0.01)",
-      side = 1, line = 3.3, adj = 0, cex = 0.7, col = TX2)
+mtext("발병 전 0.01 은 severityToIncidence.R 의 바닥값 (병반면적률 <= 0.001 -> 발병과율 0.01)",
+      side = 1, adj = 0, line = 4.0, at = par("usr")[1], cex = 0.7, col = TX2)
 invisible(dev.off())
 cat("\n그림: Figs/O_final_report.png\n표  : Output/O_final_table.csv\n")

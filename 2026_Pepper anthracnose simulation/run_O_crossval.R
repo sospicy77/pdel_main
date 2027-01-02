@@ -21,8 +21,10 @@ rootDir <- tryCatch(dirname(normalizePath(sys.frame(1)$ofile)), error = function
 source(file.path(rootDir, "severityToIncidence.R"))
 source(file.path(rootDir, "pepperAnthracnoseSim_v1.R"))
 
-TURN <- 0.001; REMOVAL <- 0.010
 CK   <- file.path(rootDir, "Output", sprintf("O_cv_folds_%s.csv", MODEL))
+## 이환과 즉시제거율. run_O_calibration.R 의 REMOVAL 과 같은 값이어야 한다.
+## (turn 은 v1.1 에서 모형에서 제거했다 — FINDINGS.md §11)
+REMOVAL <- 0.010
 OUT  <- file.path(rootDir, "Output", sprintf("O_cv_grouped_%s.csv", MODEL))
 dir.create(file.path(rootDir, "Output"), showWarnings = FALSE)
 
@@ -42,11 +44,11 @@ grp <- srv$wth_id; ug <- unique(grp)
 
 ## A 와 B 는 시작점 수·고정값을 똑같이 맞춘다. 다른 점은 xi_decay 뿐이다.
 if (MODEL == "B") {
-  FIX <- list(link="s2i", turn=TURN, removal=REMOVAL, baserho=1e-4)
+  FIX <- list(link="s2i", removal=REMOVAL, baserho=1e-4)
   PAR0 <- c(prim = 0.05, xi_decay = 0.02)
   ST   <- list(c(prim=1, xi_decay=0.01), c(prim=10, xi_decay=0.005))
 } else {
-  FIX <- list(link="s2i", turn=TURN, removal=REMOVAL, xi_decay=0)
+  FIX <- list(link="s2i", removal=REMOVAL, xi_decay=0)
   PAR0 <- c(baserho = 0.21, prim = 0.05)
   ST   <- list(c(baserho=0.01, prim=1), c(baserho=1e-3, prim=10))
 }
@@ -61,7 +63,7 @@ for (g in todo) {
   tr <- which(grp != g); te <- which(grp == g)
   cc <- pas_calibrate(sites[tr], par0 = PAR0, loss = "sse", fixed = FIX,
                       cache = cache[tr], fit_space = "severity", starts = ST)
-  a  <- list(turn = TURN, removal = REMOVAL, xi0 = cc$par[["xi0"]],
+  a  <- list(removal = REMOVAL, xi0 = cc$par[["xi0"]],
              hourly_cache = cache[te])
   a$baserho  <- if ("baserho" %in% names(cc$par)) cc$par[["baserho"]] else 1e-4
   a$xi_decay <- if ("xi_decay" %in% names(cc$par)) cc$par[["xi_decay"]] else 0

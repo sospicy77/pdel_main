@@ -42,8 +42,9 @@ SUBSET    <- NA          # ID 접두사로 부분집합을 보고 싶을 때만 
                          #   시간기상(2026-05-01~08-19)이 전 행에 올바르게 대응한다.
 
 ## 감쇠 기작 (§.pas_deriv). 아래 값은 O_damping_profile.csv 단면의 최적점이다.
-TURN     <- 0.001        # 과실 회전율 (1/도일)
-REMOVAL  <- 0.010        # 이환과 즉시제거 추가율 (removal = 1 인 지점에만)
+## turn (과실 회전율) 은 v1.1 에서 모형에서 제거했다 — 병든 면적을 건전
+## 면적으로 되돌려 병진전곡선을 감소시켰기 때문이다. FINDINGS.md §11 참고.
+REMOVAL  <- 0.010        # 이환과 즉시제거율 (설문 removal = 1 인 지점에만)
 ## 적합 모수 — 2026 O계열 22행에서 식별 가능한 조합 (FINDINGS.md §8)
 ##   baserho  최대 감염률. 어떤 설정에서도 하한에 붙는다 = 자료는 단환을 지지한다
 ##   prim     baserho * xi0 (§재매개화). 척도
@@ -62,8 +63,7 @@ STARTS <- local({
   })
 })
 
-RUN_PROFILE  <- FALSE    # TRUE 면 감쇠율 단면을 다시 계산한다 (약 40분)
-PROF_TURN    <- c(0, 0.001, 0.003, 0.01, 0.03, 0.10)
+RUN_PROFILE  <- FALSE    # TRUE 면 제거율 단면을 다시 계산한다 (약 15분)
 PROF_REMOVAL <- c(0, 0.01, 0.05, 0.20)
 ################################################################################
 
@@ -127,35 +127,31 @@ cat(sprintf("\nD_inoc 검증: 초발기록 %d건 중 위반(D_inoc > 초발일) 
             min(inoc$margin, na.rm = TRUE), max(inoc$margin, na.rm = TRUE)))
 
 
-## 3. 감쇠율 단면 (선택) --------------------------------------------------------
-## 각 (turn, removal) 에서 baserho 와 prim 만 적합한다. 2모수라 수렴이 빠르고
-## 결과가 단면표로 읽혀 해석이 된다. 4모수 동시 탐색은 고원에서 멈춘다.
+## 3. 제거율 단면 (선택) --------------------------------------------------------
+## 각 removal 에서 baserho 와 prim 만 적합한다. 2모수라 수렴이 빠르고 결과가
+## 단면표로 읽혀 해석이 된다.
 if (RUN_PROFILE) {
-  cat("\n=== 감쇠율 단면 ===\n")
-  one <- function(tu, rm_) {
+  cat("\n=== 제거율 단면 ===\n")
+  one <- function(rm_) {
     cc <- pas_calibrate(sites, par0 = PAR0, loss = LOSS,
-                        fixed = list(link = LINK, turn = tu, removal = rm_),
+                        fixed = list(link = LINK, removal = rm_),
                         cache = cache, fit_space = FIT_SPACE,
                         starts = STARTS)
-    cat(sprintf("  turn=%-6.3f removal=%-5.3f baserho=%-8.4f xi0=%-10.4g | sev RMSE=%.4f R2=%+.3f\n",
-                tu, rm_, cc$par[["baserho"]], cc$par[["xi0"]],
+    cat(sprintf("  removal=%-5.3f baserho=%-8.4f xi0=%-10.4g | sev RMSE=%.4f R2=%+.3f\n",
+                rm_, cc$par[["baserho"]], cc$par[["xi0"]],
                 cc$fit_sev[["RMSE"]], cc$fit_sev[["R2"]]))
     flush.console()
-    data.frame(turn = tu, removal = rm_, baserho = cc$par[["baserho"]],
+    data.frame(removal = rm_, baserho = cc$par[["baserho"]],
                prim = cc$par[["prim"]], xi0 = cc$par[["xi0"]],
                sev_RMSE = cc$fit_sev[["RMSE"]], sev_r = cc$fit_sev[["r"]],
                sev_R2 = cc$fit_sev[["R2"]], inc_RMSE = cc$fit[["RMSE"]],
                inc_r = cc$fit[["r"]], inc_R2 = cc$fit[["R2"]])
   }
-  P1 <- do.call(rbind, lapply(PROF_TURN, one, rm_ = 0))
-  tu <- P1$turn[which.min(P1$sev_RMSE)]
-  P2 <- do.call(rbind, lapply(setdiff(PROF_REMOVAL, 0), one, tu = tu))
-  prof <- rbind(P1, P2)
+  prof <- do.call(rbind, lapply(PROF_REMOVAL, one))
   write.csv(prof, file.path(rootDir, "Output", "O_damping_profile.csv"),
             row.names = FALSE)
-  k <- which.min(prof$sev_RMSE)
-  TURN <- prof$turn[k]; REMOVAL <- prof$removal[k]
-  cat(sprintf("단면 최적: turn=%.3f removal=%.3f\n", TURN, REMOVAL))
+  REMOVAL <- prof$removal[which.min(prof$sev_RMSE)]
+  cat(sprintf("단면 최적: removal=%.3f\n", REMOVAL))
 }
 
 
@@ -173,10 +169,9 @@ if (RUN_PROFILE) {
 
 
 ## 4. 캘리브레이션 -------------------------------------------------------------
-cat(sprintf("\n=== 캘리브레이션 · turn=%.3f removal=%.3f ===\n",
-            TURN, REMOVAL))
+cat(sprintf("\n=== 캘리브레이션 · removal=%.3f ===\n", REMOVAL))
 cal <- pas_calibrate(sites, par0 = PAR0, loss = LOSS,
-                     fixed = list(link = LINK, turn = TURN, removal = REMOVAL),
+                     fixed = list(link = LINK, removal = REMOVAL),
                      cache = cache, fit_space = FIT_SPACE,
                      starts = STARTS)
 cat("\n적합 모수:\n"); print(signif(cal$par, 5))
@@ -195,7 +190,7 @@ write.csv(data.frame(
                 paste0("inc_", names(cal$fit))),
   value = c(cal$par, cal$fit_sev, cal$fit),
   link = LINK, loss = LOSS, fit_space = FIT_SPACE,
-  turn = TURN, removal = REMOVAL, convergence = cal$conv),
+  removal = REMOVAL, convergence = cal$conv),
   file.path(rootDir, "Output", "O_par.csv"), row.names = FALSE)
 write.csv(res, file.path(rootDir, "Output", "O_sites.csv"), row.names = FALSE)
 cat("\n지점별 결과:\n")
@@ -207,7 +202,7 @@ print(res[, c("id", "planting", "D_inoc", "obs_sev", "sim_sev", "obs", "sim", "r
 curves <- do.call(rbind, lapply(seq_len(nrow(srv)), function(i) {
   r <- pas_simulate(NULL, planting_doy = srv$planting_doy[i], hourly = cache[[i]],
                     baserho = cal$par[["baserho"]], xi0 = cal$par[["xi0"]],
-                    turn = TURN, removal = REMOVAL, removal_flag = rflag[i],
+                    removal = REMOVAL, removal_flag = rflag[i],
                     link = LINK)
   cbind(id = srv$id[i], obs = srv$obs_incidence[i], r$daily)
 }))

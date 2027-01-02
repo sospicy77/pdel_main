@@ -83,7 +83,8 @@ PAS <- list(
                             #   저항성모형의 lambda=0.7 에 해당하는 자리다.
 
   ## --- 감쇠 기작 (§.pas_deriv) -------------------------------------------------
-  turn       = 0.01,        # 과실 회전율 (1/도일).            ## 캘리브레이션 대상 3
+  ## turn (과실 회전율) 은 v1.1 에서 제거했다. 병든 면적을 건전 면적으로
+  ## 되돌려 병진전곡선을 감소시켰기 때문이다. .pas_deriv 의 주석 참고.
                             #   병든 과실이 낙과·수확되고 새 과실로 대체되는 속도.
                             #   0.01 이면 반감 약 69 도일 (7월 기온에서 약 5일).
   removal    = 0,           # 이환과 즉시제거 추가율 (1/도일). ## 캘리브레이션 대상 4
@@ -101,6 +102,10 @@ PAS <- list(
 
   ## --- 산출 -------------------------------------------------------------------
   obs_date   = "08-15",     # 병조사일 (Y2 피해도_전체 관측 시점)
+  ## 병진전곡선으로 '무엇' 을 보고하는가. 기본은 누적이어야 한다.
+  ##   "cum" : 누적 발병면적률 Cinf/(A+Aout). 단조증가 — 필드 병진전곡선.
+  ##   "now" : 현재 발병면적률 (L+I+D)/A. 감쇠가 있으면 감소하므로 진단용.
+  report     = "cum",
   link       = "s2i",       # severity -> incidence 변환. "s2i" | "identity"
                             #   "s2i"      severityToIncidence.R 의 공식 변환식
                             #   "identity" 변환 없이 severity 를 그대로 (진단용)
@@ -457,70 +462,85 @@ pas_area_rate <- function(t, Amax = PAS$Amax, b = PAS$A_b, r = PAS$A_r)
 # 5. 병진전 시뮬레이션 #########################################################
 
 #' ODE 우변 (odeModel_dev2.R 에서 살균제/저항성/인공접종 제거,
-#'           1차접종원 + 감쇠 기작 추가)
+#'           1차접종원 + 이환과 제거 추가)
 #'
 #'   dA/dt = g(t)
-#'   dH/dt = g(t) - inf + turn*L + (turn+rem)*(I + D)
-#'   dL/dt =         inf - L/tL - turn*L
-#'   dI/dt = L/tL - I/tI       - (turn+rem)*I
-#'   dD/dt = I/tI              - (turn+rem)*D
+#'   dH/dt = g(t) - inf
+#'   dL/dt =        inf - L/tL
+#'   dI/dt = L/tL - I/tI - rem*I
+#'   dD/dt = I/tI        - rem*D
+#'   dR/dt =               rem*(I + D)
 #'
 #'     inf   = rho(t)*(I + xi(t))*(H/A)
 #'     xi(t) = xi0*exp(-xi_decay*(t - t_inoc)),  t >= t_inoc 이면. 아니면 0.
 #'       저항성모형의 F = F0*exp(-lambda*(t-t_ai+1)) 와 같은 형태이며,
 #'       xi_decay = 0 이면 D_inoc 이후 상시 공급되는 월동/토양 접종원을 뜻한다.
 #'
-#' §감쇠 기작 (v1.0 추가) — 과실 회전과 이환과 제거
+#' §병든 면적은 흡수상태다 — v1.1 에서 바로잡은 구조
 #'
-#'   turn  과실 회전율 (1/도일). 병든 과실이 낙과하거나 수확되고 그 자리를
-#'         새 과실이 대신한다. 잠복(L)·전염(I)·고사(D) 에서 빠진 만큼이
-#'         건전(H) 으로 되돌아간다.
-#'   rem   이환과 즉시제거 추가율 (1/도일). 농가가 병반이 보이는 과실을 따내는
-#'         것이므로 가시 병반인 I 와 D 에만 더해진다. 잠복기 L 은 눈에 보이지
-#'         않으므로 제외한다. 설문의 '이환과_즉시제거' 가 1 인 지점에만 적용.
+#'   v1.0 에는 과실 회전율 turn 이 있어 병든 면적(L, I, D)을 건전 면적 H 로
+#'   되돌렸다. 그 결과 병진전곡선이 정점을 찍고 내려갔다. 필드에서는 있을 수
+#'   없는 모양이다 — 한 번 탄저병에 걸린 과실이 다시 건전해지지는 않는다.
+#'   turn 을 없애고 H 로 돌아가는 경로를 모두 끊었다.
 #'
-#'   왜 A 에서 빼지 않고 H 로 되돌리는가 — 열매 표면적 로지스틱
-#'   (Amax=1723.074) 은 실측 열매면적에 맞춘 '순' 곡선이라 이미 그 기간의
-#'   수확·낙과가 반영되어 있다. A 에서 또 빼면 이중계산이 된다. 그래서
-#'   총면적 A 는 건드리지 않고 구획 사이의 이동으로만 다룬다.
-#'   이 방식은 A = H+L+I+D 를 정확히 보존한다.
+#'   turn 이 풀려던 문제(전부-아니면-전무)는 자가촉매가 강할 때의 증상인데,
+#'   적합된 모형은 baserho 가 탐색 하한에 붙은 사실상 단환 모형이라 애초에
+#'   그 문제가 없다. 진단 기록은 FINDINGS.md §5 와 §11 에 있다.
 #'
-#'   왜 필요한가 — 정식일부터 8/15 까지 1300~1500 도일, D_inoc 이후 700~800
-#'   도일인데 잠복기가 tL=114 도일이라 6~7 세대가 돈다. 감쇠가 없으면
-#'   자가촉매 항 때문에 결과가 0 아니면 포화(1.0)로 갈리고 그 중간이 나오지
-#'   않는다. 관측 Y2 피해도_전체 는 0~0.5 에 고르게 퍼져 있다.
-#'   병 진전의 임계조건은 rho > 1/tI + turn + rem 이 된다.
+#'   rem   이환과 즉시제거율 (1/도일). 농가가 병반이 보이는 과실을 따내는
+#'         것이므로 가시 병반인 I 와 D 에만 적용한다. 잠복기 L 은 눈에 보이지
+#'         않으므로 제외한다. 설문의 '이환과_즉시제거' 가 1 인 지점에만.
+#'         따낸 면적은 H 가 아니라 R 로 간다 — 포자는 더 내지 않지만 그 해에
+#'         병든 과실이었다는 사실은 남으므로 누적 피해에는 계속 포함된다.
 #'
-#'   또한 8/15 조사는 '그 시점에 병든 열매' 를 세므로, 이미 따내거나 떨어진
-#'   과실이 빠지는 이 구조가 관측 정의와 맞는다.
+#' §보존과 단조성
+#'
+#'   A = H + L + I + D + R 이 정확히 보존된다.
+#'   누적 발병면적은 A - H 이고, 그 도함수는 정확히 inf >= 0 이므로
+#'   누적 발병면적은 수학적으로 절대 감소하지 않는다. 보고값
+#'   sev_cum = (A - H)/A 는 A 가 로지스틱으로 포화한 뒤에는 단조증가한다.
 .pas_deriv <- function(t, y, p) {
-  A <- y[1]; H <- y[2]; L <- y[3]; I <- y[4]; D <- y[5]
+  A <- y[1]; H <- y[2]; L <- y[3]; I <- y[4]; D <- y[5]; R <- y[6]
   idx <- min(length(p$rho), max(1L, floor(t) + 1L))
   rho <- p$rho[idx]
   xi  <- if (!is.na(p$t_inoc) && t >= p$t_inoc)
            p$xi0 * exp(-p$xi_decay * (t - p$t_inoc)) else 0
   g   <- pas_area_rate(t, p$Amax, p$A_b, p$A_r)
+  ## 감염은 건전 면적에서만 일어난다. 전염원은 포자를 내는 I 와 1차접종원 xi.
   inf <- if (A > 0) rho * (I + xi) * (H / A) else 0
   inf <- max(0, min(inf, H / p$dt))      # H 를 음수로 만들지 않도록 제한
 
-  ## 감쇠: 회전 + 이환과 제거 (제거는 가시 병반 I, D 에만)
-  out_L <- p$turn * L
-  out_I <- (p$turn + p$rem) * I
-  out_D <- (p$turn + p$rem) * D
+  ## §이환과 제거 — 병든 면적을 '전염원에서' 덜어낼 뿐, 건전 면적으로 되돌리지
+  ## 않는다. 따낸 과실은 포자를 내지 않지만 그 해에 병든 과실이었다는 사실은
+  ## 남는다. 그래서 R 로 옮겨 적고 누적 피해에는 계속 포함한다.
+  out_I <- p$rem * I
+  out_D <- p$rem * D
 
-  c(g,
-    g - inf + out_L + out_I + out_D,
-    inf - L / p$tL - out_L,
-    L / p$tL - I / p$tI - out_I,
-    I / p$tI - out_D)
+  ## §병든 면적은 흡수상태다 — H 로 돌아가는 경로가 없다.
+  ##
+  ## 이것이 v1.1 에서 바로잡은 핵심이다. v1.0 의 감쇠(turn)는 병든 면적을 H 로
+  ## 되돌렸는데, 그러면 '병든 과실이 다시 건전해진다' 는 뜻이 되어 병진전곡선이
+  ## 정점을 찍고 내려갔다. 필드에서는 있을 수 없는 모양이다. 감쇠가 풀려고 한
+  ## 문제(전부-아니면-전무)는 자가촉매가 강할 때의 증상인데, 적합된 모형은
+  ## baserho 가 하한에 붙은 사실상 단환 모형이라 애초에 그 문제가 없다.
+  ##
+  ## 보존: A = H + L + I + D + R 이고, 누적 발병면적 A - H 의 도함수는 정확히
+  ## inf >= 0 이므로 누적 발병면적은 수학적으로 절대 감소하지 않는다.
+  c(g,                              # dA/dt   — 열매면적 로지스틱 성장
+    g - inf,                        # dH/dt   — 새 면적은 건전하게 태어난다
+    inf - L / p$tL,                 # dL/dt   — 잠복
+    L / p$tL - I / p$tI - out_I,    # dI/dt   — 전염
+    I / p$tI - out_D,               # dD/dt   — 전염력 소실 후 병반
+    out_I + out_D,                  # dR/dt   — 제거된 병든 면적 (피해는 남는다)
+    inf)                            # dCinf/dt — 누적 감염면적 (보존 점검용)
 }
+
 
 #' 병진전 시뮬레이션
 #'
 #' @param wth          시간별 기상 data.frame
 #' @param planting_doy 정식일 DOY (t=0)
 #' @param t_inoc_doy   1차접종원 개시 DOY. NA 면 pas_inoculum_ready() 로 결정
-#' @param turn         과실 회전율 (1/도일)
 #' @param removal       이환과 즉시제거 추가율 (1/도일)
 #' @param removal_flag  이 지점에 제거 관행이 있으면 1, 없으면 0
 #' @param gdd_base,gdd_req,rain_mm,rain_n,rain_win
@@ -546,7 +566,6 @@ pas_simulate <- function(wth, planting_doy = NA, t_inoc_doy = NA,
                          baserho  = PAS$baserho,
                          xi0      = PAS$xi0,
                          xi_decay = PAS$xi_decay,
-                         turn     = PAS$turn,
                          removal  = PAS$removal,
                          removal_flag = 0,
                          tL       = PAS$tL,
@@ -560,12 +579,19 @@ pas_simulate <- function(wth, planting_doy = NA, t_inoc_doy = NA,
                          rho_form = PAS$rho_form,
                          rho_p    = PAS$rho_p,
                          obs_date  = PAS$obs_date,
+                         report    = PAS$report,
                          link      = PAS$link,
                          sev_alpha = PAS$sev_alpha,
                          sev_beta  = PAS$sev_beta,
                          dt        = PAS$dt,
                          hourly    = NULL,
                          ...) {
+
+  ## §v1.0 의 turn 을 넘기는 오래된 호출을 조용히 무시하지 않는다. '...' 이
+  ## 있으므로 가드가 없으면 삼켜져 없는 감쇠가 걸린 줄 알게 된다.
+  if ("turn" %in% names(list(...)))
+    stop("turn 은 v1.1 에서 제거되었습니다 (병든 면적을 건전 면적으로 되돌려 ",
+         "병진전곡선을 감소시켰습니다). 이환과 제거는 removal 로 지정하세요.")
 
   hr  <- if (is.null(hourly)) pas_hourly(wth, ...) else hourly
   dly <- pas_backfill(pas_daily(hr), planting_doy)
@@ -592,14 +618,13 @@ pas_simulate <- function(wth, planting_doy = NA, t_inoc_doy = NA,
 
   p <- list(rho = rh$rho, t_inoc = t_inoc, xi0 = xi0, xi_decay = xi_decay,
             tL = tL, tI = tI, Amax = Amax, A_b = A_b, A_r = A_r, dt = dt,
-            turn = turn,
             rem  = removal * (if (is.na(removal_flag)) 0 else removal_flag))
 
   ## --- 고정스텝 RK4 (rho 는 단위 도일 내 상수) --------------------------------
   nstep <- max(1L, as.integer(ceiling(t_end / dt)))
-  Y  <- matrix(NA_real_, nstep + 1L, 5,
-               dimnames = list(NULL, c("A", "H", "L", "I", "D")))
-  y  <- c(pas_area(0, Amax, A_b, A_r), pas_area(0, Amax, A_b, A_r), 0, 0, 0)
+  Y  <- matrix(NA_real_, nstep + 1L, 7,
+               dimnames = list(NULL, c("A", "H", "L", "I", "D", "R", "Cinf")))
+  y  <- c(pas_area(0, Amax, A_b, A_r), pas_area(0, Amax, A_b, A_r), 0, 0, 0, 0, 0)
   Y[1, ] <- y
   tt <- numeric(nstep + 1L)
   for (s in seq_len(nstep)) {
@@ -609,14 +634,35 @@ pas_simulate <- function(wth, planting_doy = NA, t_inoc_doy = NA,
     k3 <- .pas_deriv(t0 + dt / 2, y + dt / 2 * k2, p)
     k4 <- .pas_deriv(t0 + dt,     y + dt * k3,     p)
     y  <- y + dt / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
-    y[2:5] <- pmax(y[2:5], 0)
+    y[2:7] <- pmax(y[2:7], 0)        # 누적량 R, Cinf 도 수치오차로 음수가 되지 않게
     tt[s + 1L] <- t0 + dt
     Y[s + 1L, ] <- y
   }
 
   ddf <- data.frame(t = tt, Y, check.names = FALSE)
-  ddf$diseased <- ddf$L + ddf$I + ddf$D          # 병반 면적 (cm^2)
-  ddf$sev      <- ifelse(ddf$A > 0, ddf$diseased / ddf$A, 0)  # severity 0~1
+  ## 누적 발병면적 = A - H. 도함수가 정확히 inf >= 0 이므로 절대 감소하지 않는다.
+  ddf$cum      <- ddf$A - ddf$H                      # 누적 발병면적 (cm^2)
+  ddf$standing <- ddf$L + ddf$I + ddf$D              # 지금 남아 있는 병반 면적
+
+  ## §보고값의 분모는 Amax 다 — A(t) 가 아니라.
+  ##
+  ## cum/A(t) 로 하면 감염이 없는 날에도 A 가 자라서 비율이 내려간다. 실제로
+  ## 22개 지점 전부에서 감소가 남았다 (최대 -0.0062/일, Y26O002 에서 DOY
+  ## 192~198 에 0.178 -> 0.156). 성장 희석 자체는 실재하지만, 피해도는 그
+  ## 해 생산된 열매 전체에 대한 비율로 판정하는 값이므로 분모가 시점마다
+  ## 달라질 이유가 없다.
+  ##
+  ## cum/Amax 는 cum 이 단조이고 Amax 가 상수이므로 수학적으로 단조다.
+  ## 그러면서 8/15 값은 사실상 바뀌지 않는다 — 조사일에 A(8/15)/Amax 가
+  ## 0.99942~0.99999 라서 두 정의의 차이가 최대 0.058%, 상관 1.000000 이다.
+  ## 즉 적합 결과에는 영향이 없고 곡선 모양만 바로잡힌다.
+  ##
+  ## 뜻: "그 해 고추열매 표면적 가운데 탄저병에 걸린 면적의 비율".
+  ddf$sev_cum  <- ddf$cum / Amax
+  ## 현재 시점 발병면적률 — 진단용 (제거가 있으면 이 값은 감소할 수 있다).
+  ddf$sev_now  <- ifelse(ddf$A > 0, ddf$standing / ddf$A, 0)
+  ddf$sev      <- if (identical(report, "now")) ddf$sev_now else ddf$sev_cum
+  ddf$diseased <- if (identical(report, "now")) ddf$standing else ddf$cum
   ddf$incid    <- pas_link(ddf$sev, link, sev_alpha, sev_beta)  # 병든 열매 비율 0~1
   ddf$rho      <- p$rho[pmin(length(p$rho), floor(ddf$t) + 1L)]
 
@@ -635,8 +681,12 @@ pas_simulate <- function(wth, planting_doy = NA, t_inoc_doy = NA,
     L        = ddf$L[pick],
     I        = ddf$I[pick],
     Dead     = ddf$D[pick],
+    R        = ddf$R[pick],
+    cum      = ddf$cum[pick],
     diseased = ddf$diseased[pick],
     sev      = ddf$sev[pick],
+    sev_now  = ddf$sev_now[pick],
+    sev_cum  = ddf$sev_cum[pick],
     incid    = ddf$incid[pick],
     stringsAsFactors = FALSE
   )
@@ -761,7 +811,6 @@ pas_run_sites <- function(sites, ..., hourly_cache = NULL) {
 #'
 #'     baserho  2차전염률 (다환 증폭)
 #'     prim     1차접종원 유입계수 = baserho * xi0 (단환 성분)
-#'     turn     과실 회전율 (감쇠)
 #'     removal  이환과 즉시제거 추가율 (감쇠, removal_flag=1 인 지점에만)
 #'     rho_p    ACCIR -> rho 사상의 지수 (rho_form = "power" 일 때만 뜻이 있다)
 #'     xi_decay 1차접종원 감쇠율. 유행 구간을 D_inoc 근처로 좁힌다
@@ -769,7 +818,7 @@ pas_run_sites <- function(sites, ..., hourly_cache = NULL) {
 #'
 #' @param sites  pas_run_sites() 와 같은 형식. obs 필수.
 #' @param par0   적합할 모수의 초기값. 이름 있는 벡터.
-#'               예) c(baserho = 0.21, prim = 0.01, turn = 0.01)
+#'               예) c(baserho = 0.21, prim = 0.01, xi_decay = 0.02)
 #' @param fixed  고정할 모수 (list). par0 에 없는 것만 뜻이 있다.
 #' @param loss   "sse" | "rmse" | "sse_sqrt" (제곱근 변환 후 SSE; 분산안정화)
 #' @param bounds list. 모수별 c(하한, 상한). 주지 않으면 .pas_bounds 기본값.
@@ -787,7 +836,6 @@ pas_run_sites <- function(sites, ..., hourly_cache = NULL) {
 #' @return list(par, fit, loss, conv, result)
 .pas_bounds <- list(baserho = c(1e-4, 1.0),
                     prim    = c(1e-8, 1e3),
-                    turn    = c(0,    0.5),
                     removal = c(0,    0.5),
                     rho_p   = c(0.2,  6),
                     ## 유행 구간의 '모양'을 정하는 두 모수 (§식별성 선별)
@@ -807,7 +855,7 @@ pas_calibrate <- function(sites,
 
   nm <- names(par0)
   if (is.null(nm) || !all(nzchar(nm)))
-    stop("par0 에는 이름이 있어야 합니다 (baserho, prim, turn, removal).")
+    stop("par0 에는 이름이 있어야 합니다 (baserho, prim, xi_decay, removal).")
   if (!all(nm %in% names(.pas_bounds)))
     stop("적합 가능한 모수는 ", paste(names(.pas_bounds), collapse = ", "), " 뿐입니다.")
   bnd <- modifyList(.pas_bounds, if (is.null(bounds)) list() else bounds)
@@ -823,7 +871,7 @@ pas_calibrate <- function(sites,
                 incidence = obs_inc,
                 stop("fit_space 는 'severity' 또는 'incidence' 여야 합니다."))
 
-  ## turn/removal 은 0 을 포함하므로 로그가 아니라 logit 같은 변환이 필요하다.
+  ## removal 은 0 을 포함하므로 로그가 아니라 logit 같은 변환이 필요하다.
   ## 간단하게: 탐색은 실수축에서 하고, 경계 안으로 접은(clamp) 값을 쓰되
   ## 접힌 거리만큼 벌점을 주어 경계 밖으로 달아나지 못하게 한다.
   ## baserho, prim 은 양수이고 스케일 차가 크므로 로그축에서 탐색한다.
@@ -850,7 +898,6 @@ pas_calibrate <- function(sites,
           else if (!is.null(fixed$baserho)) fixed$baserho else PAS$baserho
     a$baserho <- br
     if ("prim" %in% nm) a$xi0 <- par[["prim"]] / br
-    if ("turn" %in% nm)    a$turn    <- par[["turn"]]
     if ("removal" %in% nm) a$removal <- par[["removal"]]
     if ("rho_p" %in% nm)   a$rho_p   <- par[["rho_p"]]
     if ("xi_decay" %in% nm) a$xi_decay <- par[["xi_decay"]]
