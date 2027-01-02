@@ -178,20 +178,20 @@ write.csv(allobs,  file.path(rootDir,"Output","resistance_allsites_observations.
 write.csv(stats,   file.path(rootDir,"Output","resistance_allsites_stats.csv"), row.names = FALSE)
 
 # scatter ---------------------------------------------------------------
+# One fill for every point: which of the two pairing rules a site-year
+# followed is in the workbook, not on the figure.
 png(file.path(rootDir,"Output","resistance_allsites_scatter.png"),
     width = 6.8, height = 6.8, units = "in", res = 220)
 op <- par(mar = c(4.4, 4.6, 2.6, 1.2), mgp = c(2.6, 0.7, 0), las = 1)
 yrs  <- sort(unique(paired$year))
 pchs <- c(21, 22, 24)[match(paired$year, yrs)]
-cols <- ifelse(paired$rule == "last assessment", "#1f6feb", "#d1561b")
 plot(paired$observed, paired$simulated, xlim = c(0,1.02), ylim = c(0,1.02),
-     pch = pchs, bg = cols, col = "black", cex = 1.7,
+     pch = pchs, bg = "#1f6feb", col = "black", cex = 1.7,
      xlab = "observed frequency of the resistant strain",
      ylab = "simulated frequency of the resistant strain",
      main = "Every site-year with a resistant-strain assessment")
 abline(0, 1, lwd = 1.6)
 abline(lmfit, lty = 2, col = "grey40")
-# labels inside the panel: to the left of a point in the right-hand half
 lpos <- ifelse(paired$observed > 0.55, 2, 4)
 lpos[paired$site_year == "suwon_2024"] <- 1      # clear of busan_2024
 text(paired$observed, paired$simulated, labels = paired$site_year,
@@ -203,13 +203,12 @@ legend("topleft", bty = "n", cex = 0.85, y.intersp = 1.15,
                   sprintf("RMSE = %.3f", g[["RMSE"]]),
                   sprintf("bias = %+.3f", bias),
                   sprintf("slope = %.2f (P = %.2f vs 1)", cf["observed","Estimate"], p_slope)))
-legend(x = 0.02, y = 0.70, bty = "n", cex = 0.78, y.intersp = 1.2,
-       legend = c(paste(yrs), "paired at the last assessment",
-                  "paired at the maximum observed", "1:1", "least squares"),
-       pch    = c(rep(NA, 0), c(21,22,24)[seq_along(yrs)], 21, 21, NA, NA),
-       pt.bg  = c(rep("grey75", length(yrs)), "#1f6feb", "#d1561b", NA, NA),
-       pt.cex = 1.2,
-       lty    = c(rep(NA, length(yrs) + 2), 1, 2),
-       col    = c(rep("black", length(yrs) + 2), "black", "grey40"))
+legend(x = 0.02, y = 0.66, bty = "n", cex = 0.8, y.intersp = 1.2,
+       legend = c(paste(yrs), "1:1", "least squares"),
+       pch    = c(c(21,22,24)[seq_along(yrs)], NA, NA),
+       pt.bg  = c(rep("#1f6feb", length(yrs)), NA, NA),
+       pt.cex = 1.3,
+       lty    = c(rep(NA, length(yrs)), 1, 2),
+       col    = c(rep("black", length(yrs)), "black", "grey40"))
 par(op); dev.off()
 cat("\nwritten: Output/resistance_allsites_{paired,observations,stats}.csv and _scatter.png\n")
