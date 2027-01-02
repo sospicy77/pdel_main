@@ -1,9 +1,9 @@
 "series","date","degree_days","observed","predicted"
 "resistant strain frequency","2024-07-11",762,0.173,0.173
 "resistant strain frequency","2024-07-16",826,0.33499,0.362527398003058
-"resistant strain frequency","2024-07-23",946,0.83968,0.556856087672368
+"resistant strain frequency","2024-07-23",946,0.46657,0.556856087672368
 "resistant strain frequency","2024-07-30",1077,0.56748,0.781924127965904
-"resistant strain frequency","2024-08-06",1213,0.46657,0.922052312634504
+"resistant strain frequency","2024-08-06",1213,0.83968,0.922052312634504
 "disease incidence","2024-07-11",762,0.249709606,0.287660393991189
 "disease incidence","2024-07-16",826,0.476666667,0.720218744787971
 "disease incidence","2024-07-23",946,0.825,0.997493676778286
