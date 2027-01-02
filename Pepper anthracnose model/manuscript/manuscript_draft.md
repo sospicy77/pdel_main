@@ -11,13 +11,17 @@
 
 **Corresponding author:** <Name>; E-mail: <address>
 
+**Funding:** <Grant numbers and funding bodies. Plant Disease prints this as a separate item in the first-page footnote block, not in the Acknowledgments, and the details are supplied at manuscript upload.>
+
+**e-Xtra:** <Supplementary material, if any.> The author(s) declare no conflict of interest.
+
 ---
 
 ## Abstract
 
 Forecasters for pepper anthracnose tell growers when conditions favour infection, but not when the spray season should begin. Korean growers start within weeks of transplanting, and a forecaster switched on then inherits the problem: early-season weather is often conducive before inoculum is available. We added one gating rule to an hourly infection model. The season starts on the inoculum-availability date *D*~inoc~, the first day on which heat accumulated since transplanting reaches 560 degree-days (base 10 °C) **and** two daily rainfalls of at least 10 mm have fallen within the preceding 14 days. It was derived on 18 unsprayed plots; no sprayed farm or application count entered the derivation. Applied to 179 commercial farms surveyed in 2025 and 2026, beginning protection at *D*~inoc~ would have removed 737 of the 1,420 applications recorded up to the survey's close on 15 August: all 151 made in May and 98% of those in June, against 19% in July. Growers spray into September, so the count is complete but the percentage an upper bound. The removed applications showed no measurable benefit, May–June application number being unrelated to fruit severity (pooled ρ = −0.022, *P* = 0.77). *D*~inoc~ preceded observed onset at all 95 farm-seasons with a recorded onset date, the smallest margin 3 days. The rainfall term carried the advantage: a thermal-only rule matched it on the derivation plots, yet saved less out-of-sample and moved earlier, not later, in the drier season. At equal margin the best fixed calendar date avoided 634 applications against the rule's 737.
 
-**Keywords:** *Colletotrichum scovillei*, disease forecasting, decision support system, inoculum availability, fungicide reduction, *Capsicum annuum*
+**Keywords:** *Capsicum annuum*, *Colletotrichum scovillei*, decision support system, disease forecasting, fungicide reduction, inoculum availability
 
 ---
 
@@ -228,43 +232,43 @@ Finally, a limitation of scope. This work addresses when the season should begin
 
 ## Acknowledgments
 
-The authors thank the growers who took part in the surveys, and <names> for assistance with field observations. <Funding is supplied at manuscript upload and is deliberately omitted here, as the APS submission guidelines direct.>
+The authors thank the growers who took part in the surveys for their time and for access to their fields, and <names> for assistance with the disease assessments.
 
 ---
 
 ## Literature Cited
 
-Ahn, M. I., et al. 2008. Plant Pathol. J. 24:46. doi:10.5423/PPJ.2008.24.1.046
+Ahn, M. I., Kang, W. S., Park, E. W., and Yun, S. C. 2008. Validation of an anthracnose forecaster to schedule fungicide spraying for pepper. Plant Pathol. J. 24:46–51.
 
-De Silva, D. D., et al. 2017. Fungal Biol. Rev. 31:155. doi:10.1016/j.fbr.2017.05.001
+De Silva, D. D., Crous, P. W., Ades, P. K., Hyde, K. D., and Taylor, P. W. J. 2017. Life styles of *Colletotrichum* species and implications for plant biosecurity. Fungal Biol. Rev. 31:155–168.
 
-Kang, B. K., et al. 2009. Plant Pathol. J. 25:128. doi:10.5423/PPJ.2009.25.2.128
+Kang, B. K., Kim, J. H., Lee, K. Y., Lim, S. W., Ji, J. J., Lee, J. T., and Kim, H. T. 2009. Effects of temperature and moisture on the survival of *Colletotrichum acutatum*, the causal agent of pepper anthracnose, in soil and pepper fruit debris. Plant Pathol. J. 25:128–135.
 
-Kang, W. S., et al. 2010. Plant Pathol. J. 26:17. doi:10.5423/PPJ.2010.26.1.017
+Kang, W. S., Yun, S. C., and Park, E. W. 2010. Nonlinear regression analysis to determine infection models of *Colletotrichum acutatum* causing anthracnose of chili pepper using logistic equation. Plant Pathol. J. 26:17–24.
 
-Kim, J. S., and Yun, S. C. 2013. Plant Pathol. J. 29:294. doi:10.5423/PPJ.OA.01.2013.0002
+Kim, J. S., and Yun, S. C. 2013. A three-year field validation study to improve the integrated pest management of hot pepper. Plant Pathol. J. 29:294–304.
 
-Kim, J. T., et al. 2008. Plant Pathol. J. 24:17. doi:10.5423/PPJ.2008.24.1.017
+Kim, J. T., Park, S. Y., Choi, W., Lee, Y. H., and Kim, H. T. 2008. Characterization of *Colletotrichum* isolates causing anthracnose of pepper in Korea. Plant Pathol. J. 24:17–23.
 
-Kim, S. T., et al. 2010. Res. Plant Dis. 16:66. doi:10.5423/RPD.2010.16.1.066
+Kim, S. T., Ahn, M. I., and Yun, S. C. 2010. Evaluation of anthracnose forecaster of an integrated pest management system on hot pepper in the fields. Res. Plant Dis. 16:66–73.
 
-Madden, L. V., et al. 1996. Phytopathology. 86:864. doi:10.1094/Phyto-86-864
+Madden, L. V., Yang, X., and Wilson, L. L. 1996. Effects of rain intensity on splash dispersal of *Colletotrichum acutatum*. Phytopathology 86:864–874.
 
-Ntahimpera, N., et al. 1997. Phytopathology. 87:649. doi:10.1094/PHYTO.1997.87.6.649
+Ntahimpera, N., Madden, L. V., and Wilson, L. L. 1997. Effect of rain distribution alteration on splash dispersal of *Colletotrichum acutatum*. Phytopathology 87:649–655.
 
-Oo, M. M., et al. 2017. Mycobiology. 45:184. doi:10.5941/MYCO.2017.45.3.184
+Oo, M. M., Lim, G., Jang, H. A., and Oh, S. K. 2017. Characterization and pathogenicity of new record of anthracnose on various chili varieties caused by *Colletotrichum scovillei* in Korea. Mycobiology 45:184–191.
 
-Peres, N. A., et al. 2005. Plant Dis. 89:784. doi:10.1094/PD-89-0784
+Peres, N. A., Timmer, L. W., Adaskaveg, J. E., and Correll, J. C. 2005. Lifestyles of *Colletotrichum acutatum*. Plant Dis. 89:784–796.
 
-Ranathunge, N. P., et al. 2012. Australas. Plant Pathol. 41:463. doi:10.1007/s13313-012-0156-0
+Ranathunge, N. P., Mongkolporn, O., Ford, R., and Taylor, P. W. J. 2012. *Colletotrichum truncatum* pathosystem on *Capsicum* spp.: infection, colonization and defence mechanisms. Australas. Plant Pathol. 41:463–473.
 
-Rossi, V., et al. 2014. Comput. Electron. Agric. 100:88. doi:10.1016/j.compag.2013.10.011
+Rossi, V., Salinari, F., Poni, S., Caffi, T., and Bettati, T. 2014. Addressing the implementation problem in agricultural decision support systems: the example of vite.net®. Comput. Electron. Agric. 100:88–99.
 
-Shtienberg, D. 2013. Annu. Rev. Phytopathol. 51:1. doi:10.1146/annurev-phyto-082712-102244
+Shtienberg, D. 2013. Will decision-support systems be widely used for the management of plant diseases? Annu. Rev. Phytopathol. 51:1–16.
 
-Than, P. P., et al. 2008. J. Zhejiang Univ. Sci. B. 9:764. doi:10.1631/jzus.B0860007
+Than, P. P., Prihastuti, H., Phoulivong, S., Taylor, P. W. J., and Hyde, K. D. 2008. Chilli anthracnose disease caused by *Colletotrichum* species. J. Zhejiang Univ. Sci. B 9:764–778.
 
-Yang, X., et al. 1990. Phytopathology. 80:1115. doi:10.1094/Phyto-80-1115
+Yang, X., Madden, L. V., Reichard, D. L., Fox, R. D., and Ellis, M. A. 1990. Effects of surface topography and rain intensity on splash dispersal of *Colletotrichum acutatum*. Phytopathology 80:1115–1120.
 
 ---
 
