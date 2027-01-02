@@ -211,7 +211,9 @@ plot(paired$observed, paired$simulated, xlim = c(0,1.02), ylim = c(0,1.02),
      ylab = "simulated frequency of the resistant strain",
      main = "Every site-year with a resistant-strain assessment")
 abline(0, 1, lwd = 1.6)
-abline(lmfit, lty = 2, col = "grey40")
+# The least-squares line is not drawn: the slope and intercept are reported
+# to the console and written to the stats CSV, and a line without them on
+# the figure is only decoration. The 1:1 line is what the figure is about.
 lpos <- ifelse(paired$observed > 0.55, 2, 4)
 lpos[paired$site_year == "suwon_2024"] <- 1      # clear of busan_2024
 text(paired$observed, paired$simulated, labels = paired$site_year,
@@ -222,11 +224,11 @@ legend("topleft", bty = "n", cex = 0.85, y.intersp = 1.15,
                   sprintf("CCC = %.3f", g[["CCC"]]),
                   sprintf("RMSE = %.3f", g[["RMSE"]])))
 legend(x = 0.02, y = 0.66, bty = "n", cex = 0.8, y.intersp = 1.2,
-       legend = c(paste(yrs), "1:1", "least squares"),
-       pch    = c(ypch, NA, NA),
-       pt.bg  = c(rep("#1f6feb", length(yrs)), NA, NA),
+       legend = c(paste(yrs), "1:1"),
+       pch    = c(ypch, NA),
+       pt.bg  = c(rep("#1f6feb", length(yrs)), NA),
        pt.cex = 1.3,
-       lty    = c(rep(NA, length(yrs)), 1, 2),
-       col    = c(rep("black", length(yrs)), "black", "grey40"))
+       lty    = c(rep(NA, length(yrs)), 1),
+       col    = c(rep("black", length(yrs)), "black"))
 par(op); dev.off()
 cat("\nwritten: Output/resistance_allsites_{paired,observations,stats}.csv and _scatter.png\n")
