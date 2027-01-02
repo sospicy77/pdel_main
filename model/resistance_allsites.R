@@ -1,0 +1,215 @@
+# header ####################################################
+# 'resistance_allsites.R'
+
+# Title: Every site-year with a resistant-strain frequency, paired
+# Description: Runs the calibrated model on every site-year for which the
+#   frequency of the resistant strain was assessed, pairs the final observed
+#   frequency with the simulated one, and writes the paired set, the full
+#   observation list and a scatter plot.
+
+#   Rscript resistance_allsites.R
+
+# R version: 4.2.1
+# Script version: 1.0
+
+# WHERE THE PAIR IS TAKEN
+#   For the four site-years whose whole season is trusted (Suwon, Jeonju and
+#   Busan 2024, Suwon 2025) the pair is the last assessment of the season.
+#   For every other site-year the model is run only as far as the date of the
+#   HIGHEST observed frequency and the pair is taken there, so that the late
+#   drops seen at several sites, which a model without mutation, migration or
+#   a fitness penalty cannot produce, do not enter the comparison. Where the
+#   maximum falls on the last assessment the two rules coincide.
+
+# WHAT IS LEFT OUT, AND WHY
+#   jeonjuR and suwonR 2024 are the resistant-CULTIVAR plots. The growth
+#   curve, the inoculated area and rho were all estimated on the susceptible
+#   cultivar, so running this model on them would not test it. They are in
+#   the workbook, marked, but not simulated.
+#   Chuncheon 2023 has six assessments in the source workbook but no hourly
+#   weather, so it cannot be run and is not in the observation list either.
+
+# THETA, AND WHY TWO VARIANTS ARE REPORTED
+#   theta is an initial condition, not a process parameter, and the model is
+#   sensitive to it. Two rules are run. "manuscript" is what Sections 3.2 and
+#   3.3 use: the value fitted jointly at the two calibration sites, the first
+#   observed frequency everywhere else. "uniform" takes the first observed
+#   frequency everywhere. They differ only at Suwon and Jeonju 2024, and they
+#   differ a great deal at Jeonju, whose first observation is zero: floored at
+#   0.001 it is fifty times below the fitted 0.0489. That is a property of the
+#   data, not of the model, and both are reported rather than one chosen.
+
+# Script start #################################################
+suppressPackageStartupMessages({library(deSolve); library(dplyr)})
+
+rootDir <- normalizePath(".")
+source(file.path(rootDir, "Scripts", "loadScripts.R"))
+
+fitFile <- file.path(rootDir, "Output", "fit_2024.rds")
+if (!file.exists(fitFile)) stop("run calibrate_2024.R first")
+shared <- readRDS(fitFile)$best$pars$shared
+
+FULL_SEASON <- c("suwon_2024", "jeonju_2024", "busan_2024", "suwon_2025")
+
+prepareAllWeather(rootDir)
+
+obsFile <- file.path(rootDir, "Input", "obs_total_info.csv")
+tab <- read.csv(obsFile, stringsAsFactors = FALSE)
+have <- unique(tab[tab$valuename == "resistantRatio", c("year", "site")])
+have <- have[order(have$year, have$site), ]
+
+EXCLUDE <- c("jeonjuR", "suwonR")          # resistant-cultivar plots
+fitted_theta <- readRDS(fitFile)$best$pars$theta
+
+# --- every assessment, from the table itself, so that the site-years the
+# --- model cannot run still appear in the record
+num <- function(x) as.numeric(sub("^num", "", x))
+allobs <- data.frame()
+for (i in seq_len(nrow(have))) {
+  site <- have$site[i]; year <- have$year[i]
+  rr <- tab[tab$valuename == "resistantRatio" & tab$site == site & tab$year == year, ]
+  rr <- rr[order(num(rr$num)), ]
+  sd_ <- tab[tab$valuename == "samplingDate" & tab$site == site & tab$year == year, ]
+  sd_ <- sd_[order(num(sd_$num)), ]
+  dts <- if (nrow(sd_) >= nrow(rr)) sd_$value[seq_len(nrow(rr))] else
+         c(sd_$value, rep(NA, nrow(rr) - nrow(sd_)))
+  allobs <- rbind(allobs, data.frame(
+    site = site, year = year, assessment = seq_len(nrow(rr)),
+    date = dts, observed_ratio = as.numeric(rr$value)))
+}
+
+runOne <- function(site, year, rule, thetaRule) {
+  key <- paste(site, year, sep = "_")
+  o <- try(loadObservations(rootDir, site, year), silent = TRUE)
+  if (inherits(o, "try-error")) return(conditionMessage(attr(o, "condition")))
+  n <- min(length(o$ratio), length(o$sampling))
+  obsv <- o$ratio[seq_len(n)]; dts <- o$sampling[seq_len(n)]
+  j <- if (rule == "last assessment") max(which(is.finite(obsv))) else
+       which.max(replace(obsv, !is.finite(obsv), -Inf))
+
+  b <- try(buildSiteYear(rootDir, site, year,
+                         pars = c(shared, list(baserho = shared$baserho)),
+                         use_read_dates = FALSE), silent = TRUE)
+  if (inherits(b, "try-error")) return(conditionMessage(attr(b, "condition")))
+
+  dd_pair <- b$dd_sampling[j]
+  b$l_input$t_end <- round(dd_pair)       # run only as far as the paired date
+
+  th <- if (thetaRule == "manuscript" && key %in% names(fitted_theta))
+          fitted_theta[[key]] else max(obsv[is.finite(obsv)][1], 0.001)
+  r <- suppressWarnings(runSiteYear(rootDir, site, year,
+                                    pars = c(shared, list(theta = th)), built = b))
+  data.frame(site = site, year = year, site_year = key, rule = rule,
+             assessments = n, paired_assessment = j,
+             paired_date = as.character(dts[j]), degree_days = round(dd_pair),
+             theta = th,
+             theta_source = if (thetaRule == "manuscript" &&
+                                key %in% names(fitted_theta))
+                              "fitted in calibration" else "first observation",
+             observed = obsv[j], simulated = r$m$freq[nrow(r$m)],
+             residual = r$m$freq[nrow(r$m)] - obsv[j])
+}
+
+collect <- function(thetaRule) {
+  out <- data.frame()
+  for (i in seq_len(nrow(have))) {
+    site <- have$site[i]; year <- have$year[i]
+    key  <- paste(site, year, sep = "_")
+    if (site %in% EXCLUDE) {
+      if (thetaRule == "manuscript")
+        cat(sprintf("%-16s not simulated: resistant-cultivar plot\n", key))
+      next
+    }
+    rule <- if (key %in% FULL_SEASON) "last assessment" else "maximum observed"
+    r <- runOne(site, year, rule, thetaRule)
+    if (is.character(r)) {
+      if (thetaRule == "manuscript") cat(sprintf("%-16s not simulated: %s\n", key, r))
+      next
+    }
+    out <- rbind(out, r)
+    if (thetaRule == "manuscript")
+      cat(sprintf("%-16s %-16s n=%d  pair #%d (%s)  theta %.4f (%s)  obs %.3f  sim %.3f\n",
+                  key, rule, r$assessments, r$paired_assessment, r$paired_date,
+                  r$theta, r$theta_source, r$observed, r$simulated))
+  }
+  out
+}
+
+paired  <- collect("manuscript")
+paired2 <- collect("uniform")
+
+g <- gofStats(paired$observed, paired$simulated)
+lmfit <- lm(simulated ~ observed, data = paired)
+cf <- summary(lmfit)$coefficients
+bias <- mean(paired$simulated - paired$observed)
+mae  <- mean(abs(paired$simulated - paired$observed))
+# is the relationship distinguishable from the 1:1 line?
+t_slope <- (cf["observed","Estimate"] - 1) / cf["observed","Std. Error"]
+t_icept <- (cf["(Intercept)","Estimate"] - 0) / cf["(Intercept)","Std. Error"]
+dfree   <- df.residual(lmfit)
+p_slope <- 2 * pt(abs(t_slope), dfree, lower.tail = FALSE)
+p_icept <- 2 * pt(abs(t_icept), dfree, lower.tail = FALSE)
+
+cat("\n== all paired site-years ==\n")
+cat(sprintf("  n = %d   R2 = %.3f   CCC = %.3f   RMSE = %.3f   MAE = %.3f   bias = %+.3f\n",
+            g[["n"]], g[["R2"]], g[["CCC"]], g[["RMSE"]], mae, bias))
+cat(sprintf("  slope = %.3f (SE %.3f, P = %.3f against 1)   intercept = %+.3f (SE %.3f, P = %.3f against 0)\n",
+            cf["observed","Estimate"], cf["observed","Std. Error"], p_slope,
+            cf["(Intercept)","Estimate"], cf["(Intercept)","Std. Error"], p_icept))
+
+stats <- data.frame(
+  statistic = c("n","R2","CCC","RMSE","MAE","mean bias","regression slope",
+                "slope SE","P(slope = 1)","regression intercept","intercept SE",
+                "P(intercept = 0)"),
+  value = c(g[["n"]], g[["R2"]], g[["CCC"]], g[["RMSE"]], mae, bias,
+            cf["observed","Estimate"], cf["observed","Std. Error"], p_slope,
+            cf["(Intercept)","Estimate"], cf["(Intercept)","Std. Error"], p_icept))
+
+g2 <- gofStats(paired2$observed, paired2$simulated)
+cat(sprintf("\n  with the first observation as theta everywhere: n = %d   R2 = %.3f   CCC = %.3f   RMSE = %.3f\n",
+            g2[["n"]], g2[["R2"]], g2[["CCC"]], g2[["RMSE"]]))
+stats <- rbind(stats, data.frame(
+  statistic = c("uniform theta: R2","uniform theta: CCC","uniform theta: RMSE"),
+  value = c(g2[["R2"]], g2[["CCC"]], g2[["RMSE"]])))
+
+write.csv(paired2, file.path(rootDir,"Output","resistance_allsites_paired_uniformTheta.csv"), row.names = FALSE)
+write.csv(paired,  file.path(rootDir,"Output","resistance_allsites_paired.csv"), row.names = FALSE)
+write.csv(allobs,  file.path(rootDir,"Output","resistance_allsites_observations.csv"), row.names = FALSE)
+write.csv(stats,   file.path(rootDir,"Output","resistance_allsites_stats.csv"), row.names = FALSE)
+
+# scatter ---------------------------------------------------------------
+png(file.path(rootDir,"Output","resistance_allsites_scatter.png"),
+    width = 6.8, height = 6.8, units = "in", res = 220)
+op <- par(mar = c(4.4, 4.6, 2.6, 1.2), mgp = c(2.6, 0.7, 0), las = 1)
+yrs  <- sort(unique(paired$year))
+pchs <- c(21, 22, 24)[match(paired$year, yrs)]
+cols <- ifelse(paired$rule == "last assessment", "#1f6feb", "#d1561b")
+plot(paired$observed, paired$simulated, xlim = c(0,1.02), ylim = c(0,1.02),
+     pch = pchs, bg = cols, col = "black", cex = 1.7,
+     xlab = "observed frequency of the resistant strain",
+     ylab = "simulated frequency of the resistant strain",
+     main = "Every site-year with a resistant-strain assessment")
+abline(0, 1, lwd = 1.6)
+abline(lmfit, lty = 2, col = "grey40")
+# labels inside the panel: to the left of a point in the right-hand half
+lpos <- ifelse(paired$observed > 0.55, 2, 4)
+lpos[paired$site_year == "suwon_2024"] <- 1      # clear of busan_2024
+text(paired$observed, paired$simulated, labels = paired$site_year,
+     pos = lpos, offset = 0.65, cex = 0.66, col = "grey25")
+legend("topleft", bty = "n", cex = 0.85, y.intersp = 1.15,
+       legend = c(sprintf("n = %d", g[["n"]]),
+                  sprintf("R2 = %.3f", g[["R2"]]),
+                  sprintf("CCC = %.3f", g[["CCC"]]),
+                  sprintf("RMSE = %.3f", g[["RMSE"]]),
+                  sprintf("bias = %+.3f", bias),
+                  sprintf("slope = %.2f (P = %.2f vs 1)", cf["observed","Estimate"], p_slope)))
+legend(x = 0.02, y = 0.70, bty = "n", cex = 0.78, y.intersp = 1.2,
+       legend = c(paste(yrs), "paired at the last assessment",
+                  "paired at the maximum observed", "1:1", "least squares"),
+       pch    = c(rep(NA, 0), c(21,22,24)[seq_along(yrs)], 21, 21, NA, NA),
+       pt.bg  = c(rep("grey75", length(yrs)), "#1f6feb", "#d1561b", NA, NA),
+       pt.cex = 1.2,
+       lty    = c(rep(NA, length(yrs) + 2), 1, 2),
+       col    = c(rep("black", length(yrs) + 2), "black", "grey40"))
+par(op); dev.off()
+cat("\nwritten: Output/resistance_allsites_{paired,observations,stats}.csv and _scatter.png\n")

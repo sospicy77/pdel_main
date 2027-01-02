@@ -464,3 +464,68 @@ that α~max~ dominates the resistant fraction does.
 
 Section 3.5 of the manuscript, the dose and frequency scenarios, has **not**
 been recomputed and still rests on the old parameter set.
+
+---
+
+## Every site-year with a resistant-strain assessment
+
+```
+Rscript resistance_allsites.R && python3 -I make_resistance_workbook.py
+```
+
+writes `Output/resistance_allsites.xlsx` (README, observations, paired,
+paired_uniform_theta, statistics, scatter), the three CSVs behind it and
+`Output/resistance_allsites_scatter.png`.
+
+Eleven site-years carry a frequency. Nine are simulated. jeonjuR and
+suwonR 2024 are the resistant-cultivar plots, and the growth curve, the
+inoculated area and ρ were all estimated on the susceptible cultivar, so
+the model does not apply to them; they are in the observation sheet,
+unsimulated. Chuncheon 2023 has six assessments in the source workbook but
+no hourly weather and does not appear at all.
+
+**Where the pair is taken.** Suwon, Jeonju and Busan 2024 and Suwon 2025 are
+paired at the last assessment. Every other site-year is run only as far as
+the date of its highest observed frequency and paired there, so that the
+late falls do not enter the comparison. The rule moves the pair at two
+site-years: Suwon 2023, from the fifth assessment to the fourth
+(0.522 rather than 0.500), and Chuncheon 2024, from the fifth to the third
+(0.240 rather than 0.080). At the other five the maximum already falls last.
+
+| site-year | rule | pair | dd | θ | observed | simulated |
+|---|---|---|---|---|---|---|
+| busan_2023 | maximum | #5 | 1348 | 0.130 | 0.857 | 0.968 |
+| jeonju_2023 | maximum | #5 | 1456 | 0.167 | 1.000 | 0.998 |
+| suwon_2023 | maximum | #4 | 1186 | 0.001 | 0.522 | 0.157 |
+| busan_2024 | last | #5 | 1213 | 0.173 | 0.840 | 0.938 |
+| cheongyang_2024 | maximum | #4 | 1186 | 0.350 | 0.375 | 0.350 |
+| chuncheon_2024 | maximum | #3 | 902 | 0.001 | 0.240 | 0.004 |
+| jeonju_2024 | last | #5 | 1182 | 0.049 | 0.570 | 0.649 |
+| suwon_2024 | last | #5 | 1128 | 0.156 | 0.973 | 0.924 |
+| suwon_2025 | last | #6 | 1566 | 0.001 | 0.290 | 0.296 |
+
+*n* = 9, *R*² 0.863, CCC 0.886, RMSE 0.156, MAE 0.108, bias −0.043. The
+least-squares line has slope 1.23 (SE 0.19) and intercept −0.19 (SE 0.13),
+neither distinguishable from the 1:1 line (*P* = 0.26 and 0.19).
+
+**θ is the weak point, not the process.** The two site-years that miss
+badly, Suwon 2023 (0.157 against 0.522) and Chuncheon 2024 (0.004 against
+0.240), are the two whose first observation was zero, so θ fell to the floor
+of 0.001. The model has no mutation term and cannot recover from a start it
+was not given: an initial frequency of zero means no resistant strain for
+the season. Both sites plainly carried resistant isolates below the
+detection of roughly 24 isolates per assessment. Chuncheon compounds this
+with a weather record reporting 5 % wet hours.
+
+Replacing the fitted θ at the two calibration sites with their first
+observation as well, which is the uniform rule, lowers the fit to *R*² 0.777
+and CCC 0.784. The difference is almost all Jeonju 2024, whose first
+observation of zero floors θ at 0.001 against the fitted 0.0489. Both
+variants are in the workbook; neither is hidden.
+
+**What the comparison does and does not show.** It shows that, given a
+usable starting frequency, the model carries selection over a season to
+within about 0.1 of the observed endpoint across three seasons and five
+sites, with no parameter refitted outside the two calibration site-years.
+It does not show that the model would predict a season in advance, because
+θ still has to be supplied from an assay at the start of it.

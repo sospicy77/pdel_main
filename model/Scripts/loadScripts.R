@@ -43,7 +43,7 @@ source(file.path(rootDir, "Scripts", "odeModel_dev_no_resistant_strain.R"))
 ### Output and plotting scripts.
 ### These were not among the files handed over; source them when present so
 ### that the pipeline still loads without them.
-for (f in c("createOutput.R", "plotStatevariables1.R", "plotStatevariables2.R",
+for (f in c("createOutput.R", "plotStateVariables1.R", "plotStateVariables2.R",
             "plotFreqResistance.R", "plotFungicideConc.R")) {
   p <- file.path(rootDir, "Scripts", f)
   if (file.exists(p)) source(p) else message("loadScripts.R: ", f, " not found; skipped.")

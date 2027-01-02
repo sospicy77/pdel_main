@@ -21,7 +21,13 @@
 
 # Script start #################################################
 
-buildSiteYear <- function(rootDir, site, year, pars = list(), verbose = FALSE) {
+# use_read_dates = FALSE ignores the reading dates and scores incidence on
+# the sampling dates instead. It exists for Chuncheon 2024, whose last
+# reading date, 2024-08-08, falls after its own end of season and past the
+# end of its weather record, so that dateToDegreeDay() refuses it and the
+# whole site-year is lost even when only the resistant frequency is wanted.
+buildSiteYear <- function(rootDir, site, year, pars = list(), verbose = FALSE,
+                          use_read_dates = TRUE) {
 
   obs <- loadObservations(rootDir, site, year)
 
@@ -68,7 +74,7 @@ buildSiteYear <- function(rootDir, site, year, pars = list(), verbose = FALSE) {
   l_input$v_dose   <- if (is.null(pars$dose)) rep(50, length(obs$spray)) else pars$dose
 
   dd_sampling <- vapply(obs$sampling, function(d) as.numeric(dd(d)), numeric(1))
-  dd_read     <- if (is.null(obs$read)) dd_sampling else
+  dd_read     <- if (is.null(obs$read) || !use_read_dates) dd_sampling else
                  vapply(obs$read, function(d) as.numeric(dd(d)), numeric(1))
 
   # Degree-days of the applications, for plotting. l_input$v_tSpray holds
@@ -169,7 +175,9 @@ runSiteYear <- function(rootDir, site, year, pars = list(), built = NULL,
                        obs = fit_len(obs$ratio, n_r), pred = pred_ratio,
                        sd = fit_len(obs$ratio_sd, n_r)),
     inci  = data.frame(dd = built$dd_read,
-                       date = if (is.null(obs$read)) obs$sampling else obs$read,
+                       date = if (is.null(obs$read) ||
+                                  length(obs$read) != length(built$dd_read))
+                                obs$sampling else obs$read,
                        obs = fit_len(obs$inci, n_i), pred = pred_inci,
                        sd = fit_len(obs$inci_sd, n_i))
   )
