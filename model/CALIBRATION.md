@@ -703,15 +703,19 @@ should be cleaned before it is used for anything else.
 
 ```
 python3 -I make_weather_from_workbook.py <workbook.xlsx>
-python3 -I make_proxy_weather.py <Y25O011.xlsx> <Y25O004.xlsx>
 Rscript estimated_wetness_sites.R
 ```
 
-Both wetness sensors were found faulty and **the lwet column was removed
-from both sheets at source**, so there is no sensor record left to run
-and the earlier sensor-versus-estimate comparison no longer has two sides
-(`chuncheon_rh.R` is gone; what it showed is summarised below). Wetness
-is now estimated in `make_weather_from_workbook.py` as RH >= 90 % or
+Both wetness sensors were found faulty and the lwet column was withdrawn
+from both sheets at source. Their humidity was then **replaced outright
+by that of the nearby station** supplied for each site, so each record
+now carries the site's own temperature and rain with the station's
+humidity. There is one record per site-year and nothing is compared
+against anything: `make_proxy_weather.py` and `proxy_compare.R` are gone,
+the separate proxy files with them, and what they showed is summarised
+below.
+
+Wetness is estimated in `make_weather_from_workbook.py` as RH >= 90 % or
 raining, the rule chosen on the **seven sound site-years** as the one
 whose hour-by-hour agreement with their sensors is highest, and only then
 applied here.
@@ -723,82 +727,78 @@ applied here.
 | RH >= 91 % or raining | 0.873 | 0.822 | -0.057 |
 | RH >= 89 % | 0.865 | 0.832 | -0.027 |
 
-Two things changed with the January 2027 workbook besides the deletion of
-lwet. **Cheongyang's first resistant-strain assessment was corrected from
-0.350 to 0**, which moves θ from 0.350 to the 0.001 floor and so changes
-that site-year's whole frequency trajectory. And **Chuncheon's humidity
-was replaced**: 871 of its 2152 hours now read differently, all of them
-higher, which lifts its estimated wet fraction from 38.4 % to 42.1 %.
-Cheongyang's humidity is unchanged and still tops out at exactly 95.5 %
-across a season with 771 mm of rain, so its upper end is still flattened
-and its estimate is still the weaker of the two.
+Two other corrections came with the same workbook. **Cheongyang's first
+resistant-strain assessment became 0** where it had been 0.350, which
+drops θ to its 0.001 floor. And **Chuncheon's first application moved
+from 2024-07-13 to 2024-07-09**, on the grounds that the schedule ran at
+about seven-day intervals and 07-13 left a three-day gap; its assessment
+dates are unchanged, so the first spray now precedes the first
+assessment, at 676 degree-days against 738.
 
-The nearby station supplied for each site is run alongside as a second
-reading of the same weather. It carries no wetness either, so the same
-rule was applied to it by `make_proxy_weather.py`. Which station belongs
-to which site was settled from hourly temperature, 0.973 for Y25O011 with
-Cheongyang and 0.956 for Y25O004 with Chuncheon, not from the file names.
-Both proxies record less rain over fewer hours, as an off-site gauge
-would, and run about half a degree to a degree cooler, so the same
-calendar dates convert to fewer degree-days.
+| site-year | hours | wet hours | % |
+|---|---|---|---|
+| Suwon 2024 | 2103 | 621 | 29.5 (sensor) |
+| Jeonju 2024 | 2869 | 806 | 28.1 (sensor) |
+| Busan 2024 | 2269 | 666 | 29.4 (sensor) |
+| Cheongyang 2024 | 2263 | 1038 | **45.9 (estimated)** |
+| Chuncheon 2024 | 2245 | 733 | **32.7 (estimated)** |
 
 Cheongyang, θ = 0.001, inoculation 358 dd, sprays at 808, 935 and 1058,
 season ends 1179:
 
-| dd | observed freq | on-site | proxy | observed inci | on-site | proxy |
-|---|---|---|---|---|---|---|
-| 808 | 0.000 | 0.001 | 0.001 | 0.109 | 1.000 | 0.852 |
-| 935 | 0.240 | 0.006 | 0.008 | 0.317 | 1.000 | 1.000 |
-| 1058 | 0.304 | 0.034 | 0.058 | 0.846 | 1.000 | 1.000 |
-| 1186 | 0.375 | 0.115 | 0.242 | 0.950 | 1.000 | 1.000 |
+| dd | observed freq | simulated | observed inci | simulated |
+|---|---|---|---|---|
+| 808 | 0.000 | 0.001 | 0.109 | 1.000 |
+| 935 | 0.240 | 0.006 | 0.317 | 1.000 |
+| 1058 | 0.304 | 0.033 | 0.846 | 1.000 |
+| 1186 | 0.375 | 0.115 | 0.950 | 1.000 |
 
-Chuncheon, θ = 0.001, inoculation 350 dd, sprays at 738, 786, 902 and
+Chuncheon, θ = 0.001, inoculation 350 dd, sprays at 676, 786, 902 and
 1022, season ends 1137:
 
-| dd | observed freq | on-site | proxy | observed inci | on-site | proxy |
-|---|---|---|---|---|---|---|
-| 738 | 0.000 | 0.001 | 0.001 | 0.064 | 0.325 | 0.021 |
-| 786 | 0.083 | 0.001 | 0.001 | 0.033 | 0.676 | 0.046 |
-| 902 | 0.240 | 0.033 | 0.020 | 0.288 | 0.938 | 0.095 |
-| 1022 | 0.182 | 0.303 | 0.124 | 0.958 | 0.994 | 0.133 |
-| 1146 | 0.080 | 0.816 | 1.000 | 0.983 | 1.000 | 0.174 |
+| dd | observed freq | simulated | observed inci | simulated |
+|---|---|---|---|---|
+| 738 | 0.000 | 0.002 | 0.064 | 0.022 |
+| 786 | 0.083 | 0.002 | 0.033 | 0.034 |
+| 902 | 0.240 | 0.047 | 0.288 | 0.057 |
+| 1022 | 0.182 | 0.279 | 0.958 | 0.090 |
+| 1146 | 0.080 | 0.635 | 0.983 | 0.148 |
 
-| site | series | record | *R*² | CCC | RMSE |
-|---|---|---|---|---|---|
-| Cheongyang | frequency | on-site | 0.549 | 0.163 | 0.221 |
-| Cheongyang | frequency | proxy | 0.510 | 0.374 | 0.182 |
-| Cheongyang | incidence | on-site | 0.535 | 0.0000000002 | 0.567 |
-| Cheongyang | incidence | proxy | 0.535 | 0.112 | 0.511 |
-| Chuncheon | frequency | on-site | 0.003 | -0.023 | 0.348 |
-| Chuncheon | frequency | proxy | 0.004 | -0.054 | 0.173 |
-| Chuncheon | incidence | on-site | 0.585 | **0.481** | 0.426 |
-| Chuncheon | incidence | proxy | 0.883 | 0.139 | 0.524 |
+| site | series | *R*² | CCC | RMSE |
+|---|---|---|---|---|
+| Cheongyang | frequency | 0.541 | 0.162 | 0.221 |
+| Cheongyang | incidence | undefined | 0.000 | 0.567 |
+| Chuncheon | frequency | 0.00000002 | 0.0001 | 0.269 |
+| Chuncheon | incidence | 0.837 | 0.104 | 0.549 |
 
-**Chuncheon's incidence is now broadly right and Cheongyang's is not.**
-With the corrected humidity Chuncheon reaches 1.000 against an observed
-0.983 and passes through the last two assessments; its CCC rises from
-effectively zero under the old sensor, and from 0.265 under the old
-humidity, to 0.481. What it gets wrong is the timing: it predicts 0.676
-at 786 dd where the field had 0.033, so the simulated epidemic starts
-about 200 degree-days too early and then waits at the ceiling. Cheongyang
-still saturates before the first assessment, 1.000 against an observed
-0.109, and the proxy, being wetter still, saturates sooner.
+Cheongyang's incidence *R*² is undefined because the prediction is the
+constant 1.000 at all four assessments, so the regression has nothing to
+work with. That is the whole of the problem there: at 45.9 % of hours wet
+the epidemic saturates at about 730 degree-days, before the first
+assessment, where the field stood at 0.109 and did not reach 0.95 until
+the end of the season.
 
-**Neither frequency series is usable.** Cheongyang now starts from the
-0.001 floor, because its corrected first assessment found no resistant
-isolates, and the model has no mutation term, so it can only climb to
-0.115 against an observed 0.375: it cannot manufacture resistance that
-was not given to it. Chuncheon overshoots in the other direction, 0.816
-against an observed 0.080, and its observed series still runs 0, 0.083,
-0.240, 0.182, 0.080, peaking and then falling by two thirds, which this
-model cannot produce at all.
+**Chuncheon has swapped one failure for another.** Under the humidity it
+carried in the previous workbook, 42.1 % of hours wet, its incidence
+reached the right level too early. Under the station's humidity, 32.7 %,
+it is 0.148 against an observed 0.983 and never leaves the floor. The two
+site-years now fail in the same direction as each other only in the sense
+that both are wrong; Cheongyang is far too fast and Chuncheon far too
+slow, on records built the same way from the same source.
 
-So the corrected weather helps one series at one site and nothing else.
+Neither frequency series is reproduced. Cheongyang cannot rise, because
+its corrected first assessment found no resistant isolates, θ sits at the
+floor and the model has no mutation term: 0.115 against an observed
+0.375. Chuncheon overshoots, 0.635 against 0.080, and its observed series
+still runs 0, 0.083, 0.240, 0.182, 0.080, peaking and then falling by two
+thirds, which this model cannot produce at all. The earlier spray makes
+the overshoot worse, as it lengthens the period under selection.
+
 Both site-years stay out of the analysis. What a usable record would have
-to do is now sharper than before: at Cheongyang, an epidemic near 0.11 at
-808 degree-days and near 0.95 by the end, a far slower rise than any of
-the three records gives; at Chuncheon, the same end point but with the
-rise held back some 200 degree-days.
+to do is now sharply specified: at Cheongyang an epidemic near 0.11 at
+808 degree-days rising to near 0.95 at 1186, and at Chuncheon near 0.29
+at 902 rising to near 0.98 at 1146. No version of the humidity tried so
+far, on-site or station, produces either.
 
 For the record, before the lwet column was deleted, the faulty sensors
 read wet in 58 % and 55 % of raining hours where the seven sound sites
@@ -806,7 +806,9 @@ read 84 to 99 %, in 21.6 % and 15.5 % of hours above 95 % humidity where
 the others read 89 to 100 %, and in 6.1 % and 5.8 % of night hours where
 the others read 47 to 65 %. The missing dew was what gave them away.
 Running on those records, Chuncheon produced no epidemic whatever and
-Cheongyang crawled to 0.036 against an observed 0.950.
+Cheongyang crawled to 0.036 against an observed 0.950. Cheongyang's own
+humidity, since replaced, never passed 95.5 % in a season of 771 mm of
+rain, against 597 hours at or above 95 % at the station.
 
 ## Why the frequency curve leapt to theta at inoculation
 

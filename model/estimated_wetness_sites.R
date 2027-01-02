@@ -12,11 +12,12 @@
 # R version: 4.2.1
 # Script version: 1.0
 
-# Wetness comes from the rule in make_weather_from_workbook.py, RH >= 90 %
-# or raining, the rule that agrees best with the seven sound sensors. The
-# nearby station supplied for each site is drawn alongside, as a second
-# reading of the same weather; it carries no wetness either, so the same
-# rule was applied to it by make_proxy_weather.py.
+# Both records now carry the site's own temperature and rain with the
+# humidity of the nearby station, which replaced the on-site humidity at
+# source. Wetness comes from the rule in make_weather_from_workbook.py,
+# RH >= 90 % or raining, the rule that agrees best hour by hour with the
+# seven sound sensors. There is one record per site-year, so nothing is
+# compared against anything here.
 
 # Script start #################################################
 suppressPackageStartupMessages({library(deSolve); library(dplyr)})
@@ -41,9 +42,7 @@ runOn <- function(site, wf) {
 
 all <- list(); gof <- data.frame(); tabs <- list()
 for (s in SITES) {
-  rec <- list("on-site" = NULL,
-              "proxy station" = file.path("Input",
-                 sprintf("hourly_%sProxy_%d.csv", s, YEAR)))
+  rec <- list("simulated" = NULL)
   fits <- lapply(rec, function(wf) runOn(s, wf))
   all[[s]] <- fits
   cat(sprintf("\n== %s %d: theta %.3f, inoculation %d dd, sprays at %s dd, ends %d dd ==\n",
@@ -75,8 +74,8 @@ png(file.path(rootDir, "Output", "estimated_wetness_sites.png"),
     width = 9, height = 8.4, units = "in", res = 220)
 op <- par(mfrow = c(2, 2), mar = c(4.3, 4.6, 2.8, 0.8), mgp = c(2.5, 0.7, 0),
           las = 1, cex = 0.85)
-cols <- c("on-site" = "#1f6feb", "proxy station" = "#d1561b")
-lt   <- c("on-site" = 1, "proxy station" = 4)
+cols <- c("simulated" = "#1f6feb")
+lt   <- c("simulated" = 1)
 for (s in SITES) for (what in c("freq", "inci")) {
   fits <- all[[s]]
   o  <- fits[[1]]$r[[if (what == "freq") "ratio" else "inci"]]
@@ -98,9 +97,9 @@ for (s in SITES) for (what in c("freq", "inci")) {
                             angle = 90, code = 3, length = 0.03, col = "grey45"))
   points(o$dd, o$obs, pch = 21, bg = "white", col = "black", cex = 1.3)
   legend("topleft", bty = "n", cex = 0.76,
-         legend = c("observed", paste(names(fits), "weather")),
-         pch = c(21, NA, NA), pt.bg = c("white", NA, NA),
-         lty = c(NA, lt[names(fits)]), lwd = c(NA, 2.1, 2.1),
+         legend = c("observed", "simulated"),
+         pch = c(21, NA), pt.bg = c("white", NA),
+         lty = c(NA, lt[names(fits)]), lwd = c(NA, 2.1),
          col = c("black", cols[names(fits)]))
 }
 par(op); dev.off()
