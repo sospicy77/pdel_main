@@ -713,42 +713,65 @@ reconstruction rather than a parameter fitted to the answer.
 
 | rule | agreement | worst site | bias in wet fraction |
 |---|---|---|---|
-| **RH ≥ 90 % or raining** | **0.877** | 0.832 | −0.030 |
-| RH ≥ 89 % or raining | 0.877 | 0.839 | −0.006 |
-| RH ≥ 91 % or raining | 0.873 | 0.822 | −0.057 |
-| RH ≥ 89 % | 0.865 | 0.832 | −0.027 |
+| **RH >= 90 % or raining** | **0.877** | 0.832 | -0.030 |
+| RH >= 89 % or raining | 0.877 | 0.839 | -0.006 |
+| RH >= 91 % or raining | 0.873 | 0.822 | -0.057 |
+| RH >= 89 % | 0.865 | 0.832 | -0.027 |
 
 The estimate puts Chuncheon at 38.4 % of hours wet against the sensor's
 5.3 %, which is where the other site-years sit.
 
+Chuncheon's real spray dates were found afterwards and are now in
+`obs_total_info.csv`: 2024-07-03, 07-09, 07-16, 07-24 and 07-31, which is
+**five** applications, the first two of them earlier than the four that
+had been assumed from the assessment dates. On the degree-day scale they
+fall at 595, 676, 786, 902 and 1022, against inoculation at 350 and the
+end of the season at 1137.
+
 | dd | date | observed freq | sensor | estimate | observed inci | sensor | estimate |
 |---|---|---|---|---|---|---|---|
-| 738 | 07-13 | 0.000 | 0.001 | 0.001 | 0.064 | 0.000 | 0.035 |
-| 786 | 07-16 | 0.083 | 0.001 | 0.001 | 0.033 | 0.000 | 0.077 |
-| 902 | 07-24 | 0.240 | 0.004 | 0.021 | 0.288 | 0.000 | 0.156 |
-| 1022 | 07-31 | 0.182 | 0.004 | 0.150 | 0.958 | 0.000 | 0.221 |
-| 1146 | 08-07 | 0.080 | 0.004 | 0.433 | 0.983 | 0.000 | 0.296 |
+| 738 | 07-13 | 0.000 | 0.001 | 0.007 | 0.064 | 0.000 | 0.003 |
+| 786 | 07-16 | 0.083 | 0.001 | 0.008 | 0.033 | 0.000 | 0.003 |
+| 902 | 07-24 | 0.240 | 0.004 | 0.137 | 0.288 | 0.000 | 0.005 |
+| 1022 | 07-31 | 0.182 | 0.004 | 0.571 | 0.958 | 0.000 | 0.008 |
+| 1146 | 08-07 | 0.080 | 0.004 | 0.854 | 0.983 | 0.000 | 0.020 |
 
-**The wetness record explains part of the failure, not all of it.** With
-the sensor the model produces no epidemic whatever: incidence 0.000 at
-every reading. With the estimate an epidemic starts, at about the right
-time, and reaches 0.296 against an observed 0.983. *R*² for incidence
-rises from 0.738 to 0.880 — the shape is now right — but CCC only from
-0.000005 to 0.265 and RMSE from 0.628 to 0.455, so the level is still far
-out. Observed incidence went from 0.288 to 0.958 in one week, which the
-model does not approach even when wet hours are restored.
+**Repairing the weather did not rescue the site-year, and the real spray
+dates made the disagreement sharper rather than softer.** With the sensor
+record the model produces nothing at all: incidence 0.000 at every
+reading. With the estimated wetness and the five real applications it
+produces an epidemic that is almost entirely resistant, frequency 0.854,
+and almost no disease, incidence 0.020, against an observed 0.080 and
+0.983. The earlier run, on four assumed spray dates, gave 0.433 and 0.296;
+the two extra early applications tighten the fungicide's grip on the
+sensitive strain and push both numbers further apart.
 
-For the frequency the estimate is no better: 0.433 against an observed
-0.080. Two things sit behind that. Chuncheon records **no spray dates at
-all**; the four in `obs_total_info.csv` are v5's assumption, its
-assessment dates with the last excluded, so the selection pressure driving
-that curve is itself assumed. And the observed series runs 0, 0.083,
-0.240, 0.182, 0.080 — it peaks and then falls by two thirds, which no
-version of this model can produce.
+The model is now saying something definite and testable: a field sprayed
+five times from 245 degree-days after inoculation, starting from a
+resistant frequency of 0.001, should have had almost no anthracnose. The
+field had 98 %. Scanning the initial frequency shows what would reconcile
+them.
 
-So Chuncheon is not rescued by repairing the weather. It needs its real
-spray dates as well, and its late frequencies explained, before it can
-test anything. It stays out of the analysis, now for a reason that has
-been looked into rather than assumed. `Input/hourly_chuncheon_2024_rh.csv`
-holds the reconstructed record; `buildSiteYear(..., weather_file = )`
-takes it.
+| θ | final frequency | final incidence |
+|---|---|---|
+| 0.001 | 0.854 | 0.020 |
+| 0.01 | 0.983 | 0.584 |
+| 0.05 | 0.996 | 1.000 |
+| 0.1 | 0.998 | 1.000 |
+| observed | 0.080 | 0.983 |
+
+No initial frequency fits both. The incidence asks for θ of roughly 0.02
+to 0.05; any θ that produces that much disease also produces a population
+that is essentially all resistant by the end, because under continuous
+cover only the resistant strain can sustain the epidemic. The observed
+final frequency is 0.080.
+
+Something other than the wetness record and the spray dates is wrong at
+Chuncheon. The candidates are the frequency assay itself, which ran 0,
+0.083, 0.240, 0.182, 0.080 and so peaks and falls by two thirds on about
+25 isolates a time; the assumption that the applications achieved label
+efficacy; and the inoculum terms, which are no better founded here than
+anywhere else. The site-year stays out of the analysis, and it stays out
+for a reason that has now been tested twice rather than assumed.
+`Input/hourly_chuncheon_2024_rh.csv` holds the reconstructed weather;
+`buildSiteYear(..., weather_file = )` takes it.

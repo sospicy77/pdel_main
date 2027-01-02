@@ -127,8 +127,31 @@ print(cbind(show(rSensor, "inci", "sensor")[, -1],
 gof <- function(r) rbind(
   data.frame(series = "frequency", t(gofStats(r$ratio$obs, r$ratio$pred))),
   data.frame(series = "incidence", t(gofStats(r$inci$obs, r$inci$pred))))
+bEst <- buildSiteYear(rootDir, TARGET_SITE, TARGET_YEAR,
+                      pars = c(shared, list(baserho = shared$baserho)),
+                      use_read_dates = FALSE, weather_file = outTmp)
+cat(sprintf("\nsprays at %s dd; inoculation %d dd; season ends %d dd\n",
+            paste(round(bEst$dd_spray), collapse = ", "),
+            bEst$l_input$t_ai, bEst$l_input$t_end))
 cat("\n-- with the sensor record --\n");   print(gof(rSensor), digits = 3, row.names = FALSE)
 cat("\n-- with the estimate --\n");        print(gof(rEst),    digits = 3, row.names = FALSE)
+
+# --- what starting frequency would the observations need? -------------
+# With five applications from 18 days after inoculation, a field starting
+# at theta = 0.001 should have had almost no disease. It had 0.98. The
+# scan asks what initial frequency would reconcile the two.
+cat("\n-- initial resistant frequency against the two endpoints --\n")
+scan <- do.call(rbind, lapply(c(0.001, 0.01, 0.05, 0.1, 0.2, 0.4, 0.6, 0.8), function(t0) {
+  b <- buildSiteYear(rootDir, TARGET_SITE, TARGET_YEAR,
+                     pars = c(shared, list(baserho = shared$baserho)),
+                     use_read_dates = FALSE, weather_file = outTmp)
+  r <- suppressWarnings(runSiteYear(rootDir, TARGET_SITE, TARGET_YEAR,
+                                    pars = c(shared, list(theta = t0)), built = b))
+  data.frame(theta = t0, final_frequency = tail(r$m$freq, 1),
+             final_incidence = tail(r$m$inci, 1))
+}))
+print(scan, digits = 3, row.names = FALSE)
+cat("observed at the last assessment: frequency 0.080, incidence 0.983\n")
 
 write.csv(data.frame(
   series = c(rep("frequency", nrow(rEst$ratio)), rep("incidence", nrow(rEst$inci))),
