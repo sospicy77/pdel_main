@@ -14,7 +14,7 @@
 
 # WHERE THE PAIR IS TAKEN
 #   For the four site-years whose whole season is trusted (Suwon, Jeonju and
-#   Busan 2024, Suwon 2025) the pair is the last assessment. For every other
+#   Busan 2024, Suwon 2025) that date is the last assessment. For every other
 #   site-year the pair is taken on the DATE THE RESISTANT-STRAIN PAIR WAS
 #   TAKEN ON, read from Output/resistance_allsites_paired.csv, so that the
 #   two scatters describe the same moment of the same season. That date is
@@ -61,10 +61,9 @@ pick <- function(site, year, what) {
   r[order(num(r$num)), "value"]
 }
 
-# Which assessment is the pair taken at? The last one for a full season,
-# otherwise the one falling on the resistant-strain pairing date.
+# Which assessment is the pair taken at? The one falling on the
+# resistant-strain pairing date, for every site-year alike.
 pairIndex <- function(key, obsv, dts) {
-  if (key %in% FULL_SEASON) return(max(which(is.finite(obsv))))
   d <- ratioDate[[key]]
   if (is.null(d) || is.na(d))
     stop(key, " has no resistant-strain pair to synchronise with")
@@ -129,8 +128,9 @@ for (i in seq_len(nrow(have))) {
   dts  <- if (length(rd) >= length(inc)) rd[seq_len(length(inc))] else
           c(rd, rep(NA, length(inc) - length(rd)))
 
-  rule <- if (key %in% FULL_SEASON) "last assessment" else
-          "resistant-strain pairing date"
+  rule <- if (key %in% FULL_SEASON)
+            "resistant-strain pairing date (= last)" else
+            "resistant-strain pairing date"
   keep <- if (site %in% EXCLUDE) max(which(is.finite(inc))) else
           tryCatch(pairIndex(key, inc, dts), error = function(e) NA_integer_)
   if (is.na(keep)) keep <- max(which(is.finite(inc)))

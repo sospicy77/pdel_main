@@ -14,12 +14,13 @@
 
 # WHERE THE PAIR IS TAKEN
 #   For the four site-years whose whole season is trusted (Suwon, Jeonju and
-#   Busan 2024, Suwon 2025) the pair is the last assessment of the season.
+#   Busan 2024, Suwon 2025) the pair is also the last assessment, because
 #   For every other site-year the model is run only as far as the date of the
 #   HIGHEST observed frequency and the pair is taken there, so that the late
 #   drops seen at several sites, which a model without mutation, migration or
 #   a fitness penalty cannot produce, do not enter the comparison. Where the
-#   maximum falls on the last assessment the two rules coincide.
+#   maximum falls on the last assessment the two rules coincide, which is
+#   the case at all four.
 
 # WHAT IS LEFT OUT, AND WHY
 #   jeonjuR and suwonR 2024 are the resistant-CULTIVAR plots. The growth
@@ -49,6 +50,10 @@ fitFile <- file.path(rootDir, "Output", "fit_2024.rds")
 if (!file.exists(fitFile)) stop("run calibrate_2024.R first")
 shared <- readRDS(fitFile)$best$pars$shared
 
+# Every site-year is now paired at its maximum observed frequency. The four
+# that were calibrated or validated over the whole season reach their maximum
+# at the last assessment anyway, so nothing about their pair changes; they are
+# kept in this vector only to label the rule they fall under.
 FULL_SEASON <- c("suwon_2024", "jeonju_2024", "busan_2024", "suwon_2025")
 
 prepareAllWeather(rootDir)
@@ -76,8 +81,7 @@ runOne <- function(site, year, rule, thetaRule) {
   if (inherits(o, "try-error")) return(conditionMessage(attr(o, "condition")))
   n <- min(length(o$ratio), length(o$sampling))
   obsv <- o$ratio[seq_len(n)]; dts <- o$sampling[seq_len(n)]
-  j <- if (rule == "last assessment") max(which(is.finite(obsv))) else
-       which.max(replace(obsv, !is.finite(obsv), -Inf))
+  j <- which.max(replace(obsv, !is.finite(obsv), -Inf))
 
   b <- try(buildSiteYear(rootDir, site, year,
                          pars = c(shared, list(baserho = shared$baserho)),
@@ -112,7 +116,8 @@ collect <- function(thetaRule) {
         cat(sprintf("%-16s not simulated: resistant-cultivar plot\n", key))
       next
     }
-    rule <- if (key %in% FULL_SEASON) "last assessment" else "maximum observed"
+    rule <- if (key %in% FULL_SEASON) "maximum observed (= last)" else
+            "maximum observed"
     r <- runOne(site, year, rule, thetaRule)
     if (is.character(r)) {
       if (thetaRule == "manuscript") cat(sprintf("%-16s not simulated: %s\n", key, r))

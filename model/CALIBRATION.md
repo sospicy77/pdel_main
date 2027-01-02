@@ -1324,3 +1324,27 @@ The workbook has no block-level incidence for Chuncheon or Cheongyang
 in `incidence_구역별`, only for Suwon and Jeonju 2024, so the real
 deviations cannot be recovered here. If the per-replicate records turn
 up, put them back.
+
+
+---
+
+## The pairing rule is now the same for every site-year
+
+Both scatters pair each site-year at **the assessment where the
+observed resistant-strain frequency is highest**, and the model is run
+only to that date; the incidence scatter pairs on the same date, so the
+two figures describe the same moment of the same season.
+
+The four site-years that were calibrated or validated over the whole
+season, Suwon 2024, Jeonju 2024, Busan 2024 and Suwon 2025, used to be
+paired at their last assessment instead. Their frequencies rise to the
+end, so the maximum *is* the last assessment at all four and not one
+pair moves; only the label in the `rule` column changes. The special
+case has been taken out of both scripts rather than left as a branch
+that never fires.
+
+Paired at the maximum, the frequency scatter is *n* = 9, *R*² 0.707,
+CCC 0.835, RMSE 0.170, slope 0.938 and intercept 0.053, neither
+distinguishable from 1 and 0. The incidence scatter is *n* = 6, *R*²
+0.974, CCC 0.964, RMSE 0.103, and 0.999, 0.994 and 0.039 once
+Cheongyang and Chuncheon are set aside.
