@@ -47,8 +47,8 @@ ax.axvline(mT, color=C2, lw=2.6, ls='--', zorder=5)
 ax.axvline(mK, color=C1, lw=2.6, ls='--', zorder=5)
 ax.annotate('', xy=(mK, 48), xytext=(mT, 48),
             arrowprops=dict(arrowstyle='->', color=TXT, lw=2.2), zorder=6)
-ax.text((mT + mK) / 2, 50, '%.1f \u2192 %.1f' % (mT, mK), ha='center',
-        fontsize=FS_BASE + 1, color=TXT, fontweight='bold')
+ax.text((mT + mK) / 2, 50, '%.1f \u2190 %.1f' % (mK, mT), ha='center',
+        fontsize=(FS_BASE + 1) * 2, color=TXT, fontweight='bold')
 ax.set_xlabel('Applications per farm'); ax.set_ylabel('Number of farms')
 ax.set_xlim(-.5, 17); ax.set_ylim(0, 58)
 ax.set_xticks([0, 4, 8, 12, 16])
