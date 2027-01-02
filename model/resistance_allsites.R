@@ -198,8 +198,13 @@ write.csv(stats,   file.path(rootDir,"Output","resistance_allsites_stats.csv"), 
 png(file.path(rootDir,"Output","resistance_allsites_scatter.png"),
     width = 6.8, height = 6.8, units = "in", res = 220)
 op <- par(mar = c(4.4, 4.6, 2.6, 1.2), mgp = c(2.6, 0.7, 0), las = 1)
+# One symbol per year, fixed, so the two scatters can be read side by side:
+# 2023 a circle, 2024 a square, 2025 a triangle, whichever years a figure
+# happens to hold.
+YEAR_PCH <- c("2023" = 21, "2024" = 22, "2025" = 24)
 yrs  <- sort(unique(paired$year))
-pchs <- c(21, 22, 24)[match(paired$year, yrs)]
+pchs <- unname(YEAR_PCH[as.character(paired$year)])
+ypch <- unname(YEAR_PCH[as.character(yrs)])
 plot(paired$observed, paired$simulated, xlim = c(0,1.02), ylim = c(0,1.02),
      pch = pchs, bg = "#1f6feb", col = "black", cex = 1.7,
      xlab = "observed frequency of the resistant strain",
@@ -218,7 +223,7 @@ legend("topleft", bty = "n", cex = 0.85, y.intersp = 1.15,
                   sprintf("RMSE = %.3f", g[["RMSE"]])))
 legend(x = 0.02, y = 0.66, bty = "n", cex = 0.8, y.intersp = 1.2,
        legend = c(paste(yrs), "1:1", "least squares"),
-       pch    = c(c(21,22,24)[seq_along(yrs)], NA, NA),
+       pch    = c(ypch, NA, NA),
        pt.bg  = c(rep("#1f6feb", length(yrs)), NA, NA),
        pt.cex = 1.3,
        lty    = c(rep(NA, length(yrs)), 1, 2),

@@ -1348,3 +1348,10 @@ CCC 0.835, RMSE 0.170, slope 0.938 and intercept 0.053, neither
 distinguishable from 1 and 0. The incidence scatter is *n* = 6, *R*²
 0.974, CCC 0.964, RMSE 0.103, and 0.999, 0.994 and 0.039 once
 Cheongyang and Chuncheon are set aside.
+
+
+Year symbols are fixed in both scripts, 2023 a circle, 2024 a square and
+2025 a triangle, so a mark means the same year in either scatter. They
+used to be assigned by position among the years a figure held, which
+gave 2024 a circle in the incidence scatter, where there is no 2023, and
+a square in the frequency one.
