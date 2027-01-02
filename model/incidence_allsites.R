@@ -217,12 +217,7 @@ legend("topleft", bty = "n", cex = 0.85, y.intersp = 1.15,
        legend = c(sprintf("n = %d", g[["n"]]),
                   sprintf("R2 = %.3f", g[["R2"]]),
                   sprintf("CCC = %.3f", g[["CCC"]]),
-                  sprintf("RMSE = %.3f", g[["RMSE"]]),
-                  "",
-                  "without Cheongyang and Chuncheon,",
-                  "whose leaf wetness record is suspect:",
-                  sprintf("n = %d, R2 = %.3f, CCC = %.3f, RMSE = %.3f",
-                          gs[["n"]], gs[["R2"]], gs[["CCC"]], gs[["RMSE"]])))
+                  sprintf("RMSE = %.3f", g[["RMSE"]])))
 legend(x = 0.02, y = 0.55, bty = "n", cex = 0.8, y.intersp = 1.2,
        legend = c(paste(yrs), "1:1"),
        pch    = c(ypch, NA),
