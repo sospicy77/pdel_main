@@ -914,3 +914,77 @@ does not make either site-year usable: Cheongyang's epidemic is too fast
 for any of the three records and Chuncheon's too slow for all three, and
 the gap is not in the same direction at the two sites, so a single
 missing factor in the weather does not explain both. Both stay out.
+
+---
+
+## Why the frequency curve leapt to theta at inoculation
+
+It was not selection, and it was not a dynamic of the model. It was a
+0/0 convention in the plotting, and it is fixed.
+
+`runSiteYear.R` reports the frequency as
+
+```
+lesion  <- Ls + Is + Lr + Ir
+m$freq  <- (Lr + Ir) / lesion
+```
+
+Before the artificial inoculation every one of those four compartments is
+exactly zero: `rhoAt()` returns 0 for `t < t_ai`, so no natural infection
+occurs, and the inoculum term `area_ai * F` is likewise zero. The ratio is
+therefore undefined, and the old line `m$freq[!is.finite(m$freq)] <- 0`
+filled it with a zero. A plot drew that fill as a real prediction of no
+resistance, and the curve appeared to jump vertically from 0 to θ the
+instant the inoculation happened.
+
+What actually happens at `t_ai` is that the first lesions come into
+existence, and they are the inoculum, which `odeModel_fit()` splits by
+construction:
+
+```
+dIs/dt  <- ... + area_ai * (1 - theta) * F
+dIr/dt  <- ... + area_ai *      theta  * F
+```
+
+so the very first instant at which the ratio is defined, it equals θ
+exactly. At Cheongyang, θ = 0.350 taken from the first assessment:
+
+| dd | Is | Ir | freq |
+|---|---|---|---|
+| 356 | 0 | 0 | undefined (was drawn as 0) |
+| 357 | 0 | 0 | undefined (was drawn as 0) |
+| **358 = t_ai** | 7.32e-07 | 3.94e-07 | **0.350** |
+| 359 | 0.390 | 0.210 | 0.350 |
+| 500 | 0.481 | 0.259 | 0.350 |
+| 700 | 0.762 | 0.410 | 0.350 |
+| 803 | 3.55 | 1.91 | 0.350 |
+| 808 = first spray | 3.60 | 1.94 | 0.350 |
+| 828 | 3.78 | 2.03 | 0.350 |
+
+`m$freq` is now left NA before `t_ai`, so the curve simply starts at the
+inoculation. Nothing else changes: no observation falls before `t_ai`, so
+no fitted or reported number moves, and the smoke test still passes at 26
+of 26.
+
+**The flat stretch afterwards is the more interesting half.** From
+inoculation until the first application the frequency does not move at
+all, to four decimal places, even while the lesion area rises and falls
+by a factor of two. With `fitnessCost` at 0 the sensitive and resistant
+equations are identical except for `alpha`, and `alpha` is exactly 1
+while the concentration is 0, so both strains are multiplied by the same
+factor at every step and their ratio is conserved. **In this model the
+fungicide is the only thing that can move the frequency.** Weather enters
+only through how much secondary infection happens while a spray is still
+active.
+
+That is also why neither substitute weather record improved the frequency
+series at Cheongyang or Chuncheon, while both changed the incidence: the
+frequency is set by θ and the spray schedule, and the weather can only
+modulate it.
+
+The two records step at different degree-days, 307 against 358, because
+the proxy runs about a degree cooler, so the same calendar date converts
+to fewer degree-days. The spray dates move with it, 728, 852 and 970
+against 808, 935 and 1058. The rise begins at the first application on
+either scale: on the proxy the frequency is 0.3500 at 728 dd and 0.5045
+at 748.

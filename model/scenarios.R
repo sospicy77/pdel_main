@@ -66,7 +66,7 @@ runScenario <- function(dd_at, dose) {
                            l_input = b$l_input, l_output = l_output))
   colnames(m) <- c("t", "A", "H", "Ls", "Is", "Lr", "Ir", "D", "Cs")
   lesion <- m$Ls + m$Is + m$Lr + m$Ir
-  m$freq <- ifelse(lesion > 0, (m$Lr + m$Ir) / lesion, NA_real_)
+  m$freq <- ifelse(lesion > 0, (m$Lr + m$Ir) / lesion, NA_real_)  # NA before t_ai
   m$inci <- incidenceFromCumArea(m$Cs, shared$kappa, shape = shared$shape)
   m$conc <- l_output$v_conc[seq_len(nrow(m))]
   m

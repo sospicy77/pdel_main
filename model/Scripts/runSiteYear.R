@@ -140,9 +140,13 @@ runSiteYear <- function(rootDir, site, year, pars = list(), built = NULL,
   m <- as.data.frame(m)
   colnames(m) <- c("t", "A", "H", "Ls", "Is", "Lr", "Ir", "D", "Cs")
 
+  # Before the artificial inoculation every lesion compartment is exactly
+  # zero, so the frequency is 0/0. It is left NA rather than filled with a
+  # zero, which a plot would draw as a real observation of no resistance
+  # and which made the curve appear to leap from 0 to theta at t_ai. The
+  # leap is the first defined value, not a burst of selection.
   lesion <- m$Ls + m$Is + m$Lr + m$Ir
   m$freq <- ifelse(lesion > 0, (m$Lr + m$Ir) / lesion, NA_real_)
-  m$freq[!is.finite(m$freq)] <- 0
 
   kappa <- if (is.null(pars$kappa)) 60 else pars$kappa
   aggr  <- if (is.null(pars$aggregation)) Inf else pars$aggregation
